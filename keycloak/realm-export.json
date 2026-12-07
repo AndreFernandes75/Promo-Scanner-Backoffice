@@ -61,7 +61,6 @@
         "+"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:4200/*##http://159.173.143.87:4200/*"
       },
       "defaultClientScopes": [

@@ -175,8 +175,8 @@
       "message": "Os dados locais de exemplo foram restaurados."
     },
     "keycloakError": {
-      "title": "Keycloak indisponível",
-      "message": "Não foi possível contactar o servidor Keycloak em localhost:8085. Inicia o Docker Compose ou usa o botão Demo Admin."
+      "title": "Erro de autenticação Keycloak",
+      "message": "Não foi possível iniciar sessão no servidor Keycloak configurado. Verifica a ligação e tenta novamente."
     }
   },
   "drive": {

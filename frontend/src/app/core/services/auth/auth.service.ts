@@ -37,8 +37,12 @@ export class AuthService {
     if (!appSettings) {
       return undefined;
     }
+    const hasWebCrypto =
+      typeof window !== 'undefined' &&
+      Boolean(window.isSecureContext && window.crypto?.subtle);
     const settings: UserManagerSettings = {
       ...appSettings.keycloak.auth,
+      disablePKCE: !hasWebCrypto,
       userStore: new WebStorageStateStore({
         store: window.localStorage,
       }),

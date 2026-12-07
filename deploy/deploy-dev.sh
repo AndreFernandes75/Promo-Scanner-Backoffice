@@ -18,7 +18,9 @@ if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
   fi
 fi
 
-echo "==> [2/3] Subir containers Docker ($MODE)..."
+echo "==> [2/3] Preparar volume Keycloak (UID 1000) e subir containers Docker ($MODE)..."
+docker volume create promo-scanner-backoffice_keycloak_data >/dev/null 2>&1 || true
+docker run --rm -v promo-scanner-backoffice_keycloak_data:/h2 alpine chown -R 1000:1000 /h2
 if [ "$MODE" = "infra" ]; then
   docker compose -f docker-compose.dev.yml up -d --build keycloak minio
 else
