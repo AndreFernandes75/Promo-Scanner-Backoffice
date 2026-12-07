@@ -1,0 +1,224 @@
+{
+  "app": {
+    "title": "Promo-Scanner Backoffice",
+    "subtitle": "Gestão de Tabelas de Base de Dados",
+    "mockBadge": "MODO MOCK LOCAL",
+    "footer": "Promo-Scanner Backoffice — Gestão de Recolhas & Cabazes"
+  },
+  "navbar": {
+    "buttons": {
+      "dashboard": "Painel",
+      "operations": "Tabelas BD",
+      "drive": "Drive (MinIO)"
+    },
+    "auth": {
+      "loginKeycloak": "Entrar (Keycloak)",
+      "demoAdmin": "Demo Admin",
+      "logout": "Sair",
+      "profile": "Conta Keycloak"
+    }
+  },
+  "sidebar": {
+    "expand": "Expandir menu",
+    "collapse": "Recolher menu",
+    "buttons": {
+      "dashboard": "Painel Geral",
+      "cabaz-recolha": "Recolhas",
+      "cabaz-semanal": "Cabaz Semanal",
+      "artigos-concorrencia": "Concorrência",
+      "lojas-insignias": "Lojas & Insígnias",
+      "drive": "Drive (MinIO)"
+    },
+    "descriptions": {
+      "cabaz-recolha": "Consultar, corrigir preços, promoções, packs e observações na tabela cabaz_recolha.",
+      "cabaz-semanal": "Gerir artigos, áreas, categorias e cabazes (Central 230 e Parafarmácia) em cabaz_semanal.",
+      "artigos-concorrencia": "Configurar descrições concorrentes, quantidades líquidas e fatores de conversão (com isolamento Madeira).",
+      "lojas-insignias": "Gerir as lojas e insígnias concorrentes ativas (Continente, Continente Madeira, Mercadona, Lidl, Auchan, etc.).",
+      "drive": "Carregar e organizar ficheiros Excel, relatórios e anexos diretamente no MinIO (S3)."
+    }
+  },
+  "dashboard": {
+    "title": "Bem-vindo ao Backoffice Promo-Scanner",
+    "subtitle": "Gere as tabelas operacionais de recolha de preços, cabazes semanais e concorrência com autenticação Keycloak.",
+    "loginBannerTitle": "Sessão não iniciada",
+    "loginBannerText": "Inicia sessão via Keycloak para aceder às tabelas de base de dados. Enquanto o Keycloak não estiver a correr localmente, podes testar com o botão \"Demo Admin\".",
+    "cards": {
+      "recolhas": "Recolhas (cabaz_recolha)",
+      "cabaz": "Artigos no Cabaz (cabaz_semanal)",
+      "concorrencia": "Concorrência (artigos_concorrencia)",
+      "lojas": "Lojas & Insígnias (lojas_insignias)"
+    },
+    "openTable": "Abrir tabela",
+    "goToTables": "Explorar Todas as Tabelas",
+    "resetMock": "Repor Dados de Exemplo"
+  },
+  "operations": {
+    "title": "Gestão de Tabelas da Base de Dados",
+    "subtitle": "Seleciona uma tabela abaixo para pesquisar, criar, editar ou eliminar registos.",
+    "cta-button": "Gerir Tabela",
+    "table": {
+      "columns": {
+        "actions": "Ações"
+      },
+      "no-results": "Nenhum registo encontrado.",
+      "search": {
+        "placeholder": "Filtrar..."
+      },
+      "exportCsv": "Exportar CSV",
+      "showing": "A mostrar {{from}}–{{to}} de {{total}} registos",
+      "prev": "Anterior",
+      "next": "Seguinte"
+    },
+    "actions": {
+      "edit": "Editar registo",
+      "delete": "Eliminar registo",
+      "create": "Novo Registo",
+      "save": "Guardar",
+      "cancel": "Cancelar"
+    },
+    "confirmDelete": {
+      "title": "Confirmar Eliminação",
+      "message": "Tens a certeza que pretendes eliminar o registo \"{{label}}\"? Esta ação não pode ser desfeita.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    },
+    "recolha": {
+      "title": "Tabela: cabaz_recolha",
+      "subtitle": "Registos de preços recolhidos pelas shoppers por semana, loja e artigo.",
+      "create": "Nova Recolha",
+      "editTitle": "Editar Recolha #{{id}}",
+      "createTitle": "Criar Nova Recolha",
+      "columns": {
+        "id": "ID",
+        "semana": "Semana",
+        "username": "Shopper",
+        "loja": "Loja / Insígnia",
+        "codigoArtigo": "Cód. Artigo",
+        "precoRegular": "PVP Normal",
+        "precoPromocao": "PVP Promo",
+        "precoConvertido": "PVP Conv.",
+        "pack": "Pack",
+        "semEtiqueta": "Sem Etiq.",
+        "observacoes": "Observações"
+      }
+    },
+    "cabaz": {
+      "title": "Tabela: cabaz_semanal",
+      "subtitle": "Estrutura de artigos a recolher por semana, número de cabaz (Central 230 / Parafarmácia) e estrutura mercadológica.",
+      "create": "Novo Artigo no Cabaz",
+      "editTitle": "Editar Artigo do Cabaz #{{id}}",
+      "createTitle": "Adicionar Artigo ao Cabaz",
+      "columns": {
+        "id": "ID",
+        "semana": "Semana",
+        "numeroCabaz": "Nº Cabaz",
+        "codigoArtigo": "Cód. Artigo",
+        "descricaoArtigo": "Descrição Artigo",
+        "tipoMarca": "Tipo Marca",
+        "quantidadeLiquida": "Qtd. Líq.",
+        "umv": "UMV",
+        "descricaoArea": "Área",
+        "descricaoCategoria": "Categoria"
+      }
+    },
+    "concorrencia": {
+      "title": "Tabela: artigos_concorrencia",
+      "subtitle": "Mapeamento de artigos concorrentes e fatores de conversão por insígnia (com isolamento estrito de Continente Madeira).",
+      "create": "Novo Mapeamento",
+      "editTitle": "Editar Concorrência #{{id}}",
+      "createTitle": "Criar Mapeamento de Concorrência",
+      "columns": {
+        "id": "ID",
+        "insignia": "Insígnia",
+        "codigoArtigo": "Cód. Artigo",
+        "descricaoArtigoConcorrente": "Descrição Concorrente",
+        "quantidadeLiquida": "Qtd. Conc.",
+        "quantidadeLiquidaPd": "Qtd. PD",
+        "fatorConversao": "Fator Conv.",
+        "pesoVariavelPermitido": "Peso Var."
+      }
+    },
+    "lojas": {
+      "title": "Tabela: lojas_insignias",
+      "subtitle": "Catálogo de lojas e insígnias disponíveis para recolha.",
+      "create": "Nova Loja",
+      "editTitle": "Editar Loja #{{id}}",
+      "createTitle": "Adicionar Loja / Insígnia",
+      "columns": {
+        "id": "ID",
+        "insignia": "Insígnia",
+        "loja": "Loja"
+      }
+    }
+  },
+  "snackbar": {
+    "unauthorization": {
+      "error": {
+        "title": "Acesso não autorizado",
+        "message": "Inicia sessão com uma conta com permissões adequadas para aceder a esta secção."
+      }
+    },
+    "saved": {
+      "title": "Guardado",
+      "message": "Registo atualizado com sucesso."
+    },
+    "created": {
+      "title": "Criado",
+      "message": "Novo registo criado com sucesso."
+    },
+    "deleted": {
+      "title": "Eliminado",
+      "message": "Registo eliminado com sucesso."
+    },
+    "resetMock": {
+      "title": "Dados Repostos",
+      "message": "Os dados locais de exemplo foram restaurados."
+    },
+    "keycloakError": {
+      "title": "Keycloak indisponível",
+      "message": "Não foi possível contactar o servidor Keycloak em localhost:8085. Inicia o Docker Compose ou usa o botão Demo Admin."
+    }
+  },
+  "drive": {
+    "title": "Drive de Ficheiros (MinIO)",
+    "subtitle": "Organiza pastas e submete ficheiros diretamente para o bucket S3 no MinIO para consumo pelo backend.",
+    "root": "Raiz",
+    "newFolder": "Nova Pasta",
+    "uploadFiles": "Carregar Ficheiros",
+    "openMinioConsole": "Consola MinIO",
+    "refresh": "Atualizar",
+    "searchPlaceholder": "Pesquisar pastas ou ficheiros nesta pasta...",
+    "dropTitle": "Arrasta ficheiros para aqui ou clica para selecionar",
+    "dropSubtitle": "Excel (.xlsx), CSV, PDF, imagens — gravados diretamente no bucket MinIO",
+    "uploading": "A enviar ficheiros para o MinIO...",
+    "foldersTitle": "Pastas",
+    "filesTitle": "Ficheiros",
+    "emptyFolder": "Esta pasta está vazia. Cria uma subpasta ou carrega um ficheiro acima.",
+    "columns": {
+      "name": "Nome",
+      "size": "Tamanho",
+      "modified": "Última Modificação",
+      "actions": "Ações"
+    },
+    "modal": {
+      "newFolderTitle": "Criar Nova Pasta",
+      "folderNameLabel": "Nome da Pasta",
+      "folderNamePlaceholder": "Ex.: W49-2026",
+      "create": "Criar Pasta",
+      "cancel": "Cancelar"
+    },
+    "confirmDelete": {
+      "title": "Eliminar do MinIO",
+      "message": "Tens a certeza que pretendes eliminar \"{{label}}\" do bucket MinIO?",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    },
+    "messages": {
+      "folderCreated": "Pasta criada no MinIO com sucesso.",
+      "uploaded": "Ficheiro(s) submetido(s) no MinIO com sucesso.",
+      "deleted": "Removido do MinIO com sucesso.",
+      "errorTitle": "Erro MinIO",
+      "loadError": "Não foi possível ligar ao MinIO. Verifica se o serviço está a correr em localhost:9000."
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "id": "promoscanner",
+  "realm": "promoscanner",
+  "displayName": "Promo-Scanner Backoffice",
+  "loginTheme": "promoscanner",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt", "en"],
+  "defaultLocale": "pt",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Administrador com acesso total a todas as tabelas do backoffice"
+      },
+      {
+        "name": "operator",
+        "description": "Gestor / Cliente com permissão para consultar e editar recolhas, cabazes e concorrência"
+      },
+      {
+        "name": "viewer",
+        "description": "Utilizador apenas com permissão de leitura nas tabelas do backoffice"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "promoscanner-backoffice",
+      "name": "Promo-Scanner Backoffice (Angular SPA)",
+      "description": "Cliente OIDC público (Authorization Code + PKCE) para o frontend Angular do backoffice",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200",
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:4200/auth-callback",
+        "http://localhost:4200/silent-callback"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@promoscanner.local",
+      "firstName": "Administrador",
+      "lastName": "PromoScanner",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin",
+        "operator",
+        "viewer"
+      ]
+    },
+    {
+      "username": "cliente",
+      "email": "cliente@promoscanner.local",
+      "firstName": "Cliente",
+      "lastName": "Pingo Doce",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "cliente123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "operator",
+        "viewer"
+      ]
+    },
+    {
+      "username": "viewer",
+      "email": "viewer@promoscanner.local",
+      "firstName": "Consulta",
+      "lastName": "Leitura",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "viewer123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer"
+      ]
+    }
+  ]
+}

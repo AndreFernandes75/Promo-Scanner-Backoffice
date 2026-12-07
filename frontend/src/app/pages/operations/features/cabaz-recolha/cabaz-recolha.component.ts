@@ -1,0 +1,314 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import {
+  CabazRecolha,
+  CabazRecolhaService,
+  ConfirmationDialogService,
+  FormFieldConfig,
+  RoleMappingService,
+  SNACKBAR_DURATION_DEFAULT,
+  SnackbarService,
+  TableAction,
+  TableColumn,
+} from 'core';
+import { TableComponent } from 'pages/operations/components/table/table.component';
+import { RecordFormModalComponent } from 'pages/operations/components/record-form-modal/record-form-modal.component';
+
+@Component({
+  selector: 'app-cabaz-recolha',
+  standalone: true,
+  imports: [TranslateModule, TableComponent, RecordFormModalComponent],
+  template: `
+    <div class="mx-auto max-w-7xl p-6">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-primary-700">
+          {{ 'operations.recolha.title' | translate }}
+        </h1>
+        <p class="mt-1 text-sm text-gray-600">
+          {{ 'operations.recolha.subtitle' | translate }}
+        </p>
+      </div>
+
+      <app-table
+        [items]="items()"
+        [columns]="columns"
+        [actions]="actions()"
+        [createLabelKey]="canWrite() ? 'operations.recolha.create' : undefined"
+        [exportFileName]="'cabaz_recolha.csv'"
+        (create)="openCreate()"
+      ></app-table>
+
+      @if (modalOpen()) {
+        <app-record-form-modal
+          [title]="modalTitle()"
+          [fields]="formFields"
+          [initialValue]="editingRecord() ?? defaultRecord"
+          [isEditMode]="!!editingRecord()"
+          (saved)="onSave($event)"
+          (cancelled)="closeModal()"
+        ></app-record-form-modal>
+      }
+    </div>
+  `,
+})
+export class CabazRecolhaComponent implements OnInit {
+  private service = inject(CabazRecolhaService);
+  private confirmationDialog = inject(ConfirmationDialogService);
+  private snackbar = inject(SnackbarService);
+  private translate = inject(TranslateService);
+  private roleMapping = inject(RoleMappingService);
+
+  protected items = this.service.items;
+  protected modalOpen = signal(false);
+  protected editingRecord = signal<CabazRecolha | null>(null);
+
+  protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
+  protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));
+
+  protected modalTitle = computed(() => {
+    const rec = this.editingRecord();
+    return rec
+      ? this.translate.instant('operations.recolha.editTitle', { id: rec.id })
+      : this.translate.instant('operations.recolha.createTitle');
+  });
+
+  protected defaultRecord: Partial<CabazRecolha> = {
+    semana: '202648',
+    username: 'claudia',
+    insignia: 'Continente',
+    loja: 'Loures',
+    tipoMarca: 'Própria',
+    umv: 'KG',
+    pack: 'UN',
+    recolhido: true,
+    temPromocao: false,
+    semEtiqueta: false,
+    pesoVariavel: false,
+  };
+
+  protected columns: TableColumn[] = [
+    {
+      key: 'id',
+      labelKey: 'operations.recolha.columns.id',
+      searchable: true,
+      value: (item: CabazRecolha) => String(item.id),
+    },
+    {
+      key: 'semana',
+      labelKey: 'operations.recolha.columns.semana',
+      searchable: true,
+      value: (item: CabazRecolha) => item.semana ?? '',
+    },
+    {
+      key: 'username',
+      labelKey: 'operations.recolha.columns.username',
+      searchable: true,
+      value: (item: CabazRecolha) => item.username ?? '',
+    },
+    {
+      key: 'loja',
+      labelKey: 'operations.recolha.columns.loja',
+      searchable: true,
+      value: (item: CabazRecolha) => `${item.insignia} — ${item.loja}`,
+    },
+    {
+      key: 'codigoArtigo',
+      labelKey: 'operations.recolha.columns.codigoArtigo',
+      searchable: true,
+      value: (item: CabazRecolha) => item.codigoArtigo ?? '',
+    },
+    {
+      key: 'precoRegular',
+      labelKey: 'operations.recolha.columns.precoRegular',
+      value: (item: CabazRecolha) =>
+        item.precoRegular !== null && item.precoRegular !== undefined
+          ? `${item.precoRegular.toFixed(2)} €`
+          : '—',
+    },
+    {
+      key: 'precoPromocao',
+      labelKey: 'operations.recolha.columns.precoPromocao',
+      value: (item: CabazRecolha) =>
+        item.precoPromocao !== null && item.precoPromocao !== undefined
+          ? `${item.precoPromocao.toFixed(2)} €`
+          : '—',
+    },
+    {
+      key: 'precoConvertido',
+      labelKey: 'operations.recolha.columns.precoConvertido',
+      value: (item: CabazRecolha) =>
+        item.precoConvertido !== null && item.precoConvertido !== undefined
+          ? `${item.precoConvertido.toFixed(2)} €`
+          : '—',
+    },
+    {
+      key: 'pack',
+      labelKey: 'operations.recolha.columns.pack',
+      searchable: true,
+      value: (item: CabazRecolha) => item.pack ?? 'UN',
+    },
+    {
+      key: 'semEtiqueta',
+      labelKey: 'operations.recolha.columns.semEtiqueta',
+      value: (item: CabazRecolha) => (item.semEtiqueta ? 'Sim' : 'Não'),
+    },
+    {
+      key: 'observacoes',
+      labelKey: 'operations.recolha.columns.observacoes',
+      searchable: true,
+      value: (item: CabazRecolha) => item.observacoes ?? '',
+    },
+  ];
+
+  protected formFields: FormFieldConfig[] = [
+    { key: 'semana', labelKey: 'operations.recolha.columns.semana', type: 'text', required: true },
+    { key: 'username', labelKey: 'operations.recolha.columns.username', type: 'text', required: true },
+    {
+      key: 'insignia',
+      labelKey: 'operations.concorrencia.columns.insignia',
+      type: 'select',
+      required: true,
+      options: ['Continente', 'Cnt Bom Dia', 'Cnt Modelo', 'Continente Madeira', 'Mercadona', 'Auchan', 'Intermarché', 'Lidl', 'Aldi'],
+    },
+    { key: 'loja', labelKey: 'operations.lojas.columns.loja', type: 'text', required: true },
+    { key: 'codigoArtigo', labelKey: 'operations.recolha.columns.codigoArtigo', type: 'text', required: true },
+    { key: 'precoRegular', labelKey: 'operations.recolha.columns.precoRegular', type: 'number', step: '0.01' },
+    { key: 'precoPromocao', labelKey: 'operations.recolha.columns.precoPromocao', type: 'number', step: '0.01' },
+    { key: 'precoConvertido', labelKey: 'operations.recolha.columns.precoConvertido', type: 'number', step: '0.01' },
+    {
+      key: 'pack',
+      labelKey: 'operations.recolha.columns.pack',
+      type: 'select',
+      options: ['UN', 'PK2', 'PK3', 'PK4', 'PK6', 'PK8', 'PK10', 'PK12', 'PK24'],
+    },
+    { key: 'semEtiqueta', labelKey: 'operations.recolha.columns.semEtiqueta', type: 'checkbox' },
+    { key: 'observacoes', labelKey: 'operations.recolha.columns.observacoes', type: 'textarea' },
+  ];
+
+  protected actions = computed<TableAction[]>(() => {
+    const list: TableAction[] = [];
+    if (this.canWrite()) {
+      list.push({
+        id: 'edit',
+        icon: faPenToSquare,
+        tooltipKey: 'operations.actions.edit',
+        iconClass: 'text-primary-600',
+        handler: (item: CabazRecolha) => this.openEdit(item),
+      });
+    }
+    if (this.canDelete()) {
+      list.push({
+        id: 'delete',
+        icon: faTrashCan,
+        tooltipKey: 'operations.actions.delete',
+        iconClass: 'text-red-600',
+        handler: (item: CabazRecolha) => this.confirmDelete(item),
+      });
+    }
+    return list;
+  });
+
+  ngOnInit(): void {
+    this.service.getAll().subscribe();
+  }
+
+  protected openCreate(): void {
+    this.editingRecord.set(null);
+    this.modalOpen.set(true);
+  }
+
+  protected openEdit(item: CabazRecolha): void {
+    this.editingRecord.set(item);
+    this.modalOpen.set(true);
+  }
+
+  protected closeModal(): void {
+    this.modalOpen.set(false);
+    this.editingRecord.set(null);
+  }
+
+  protected onSave(payload: Record<string, any>): void {
+    const current = this.editingRecord();
+    const temPromocao =
+      payload['precoPromocao'] !== null &&
+      payload['precoPromocao'] !== undefined &&
+      Number(payload['precoPromocao']) > 0;
+
+    if (current) {
+      this.service
+        .update(current.id, { ...payload, temPromocao })
+        .subscribe(() => {
+          this.closeModal();
+          this.snackbar
+            .success(
+              this.translate.instant('snackbar.saved.title'),
+              this.translate.instant('snackbar.saved.message'),
+            )
+            .during(SNACKBAR_DURATION_DEFAULT)
+            .show();
+        });
+    } else {
+      const now = new Date().toISOString();
+      this.service
+        .create({
+          userId: 1,
+          username: payload['username'] || 'admin',
+          lojaInsigniaId: 1,
+          insignia: payload['insignia'] || 'Continente',
+          loja: payload['loja'] || '',
+          semana: payload['semana'] || '202648',
+          codigoArtigo: payload['codigoArtigo'] || '',
+          precoRegular: payload['precoRegular'],
+          precoPromocao: payload['precoPromocao'],
+          precoConvertido: payload['precoConvertido'] ?? payload['precoRegular'],
+          precoPromoConvertido: payload['precoPromocao'],
+          temPromocao,
+          recolhido: true,
+          semEtiqueta: Boolean(payload['semEtiqueta']),
+          pesoVariavel: false,
+          dataRecolha: now.slice(0, 19),
+          diaRecolha: now.slice(0, 10),
+          tipoMarca: 'Própria',
+          conteudoLiquido: '',
+          umv: 'UN',
+          pack: payload['pack'] || 'UN',
+          observacoes: payload['observacoes'] || '',
+        })
+        .subscribe(() => {
+          this.closeModal();
+          this.snackbar
+            .success(
+              this.translate.instant('snackbar.created.title'),
+              this.translate.instant('snackbar.created.message'),
+            )
+            .during(SNACKBAR_DURATION_DEFAULT)
+            .show();
+        });
+    }
+  }
+
+  protected async confirmDelete(item: CabazRecolha): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: 'operations.confirmDelete.title',
+      messageKey: 'operations.confirmDelete.message',
+      messageParams: {
+        label: `#${item.id} (${item.codigoArtigo} — ${item.insignia} ${item.loja})`,
+      },
+      confirmLabelKey: 'operations.confirmDelete.confirm',
+      cancelLabelKey: 'operations.confirmDelete.cancel',
+      isDangerousConfirm: true,
+    });
+    if (confirmed) {
+      this.service.delete(item.id).subscribe(() => {
+        this.snackbar
+          .success(
+            this.translate.instant('snackbar.deleted.title'),
+            this.translate.instant('snackbar.deleted.message'),
+          )
+          .during(SNACKBAR_DURATION_DEFAULT)
+          .show();
+      });
+    }
+  }
+}

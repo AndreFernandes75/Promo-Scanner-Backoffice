@@ -1,0 +1,359 @@
+/* ============================================================
+   Promo-Scanner Backoffice — Tema Personalizado Keycloak 26
+   Paleta sincronizada com tailwind.config.js (#6b9435 / #8bc43f)
+   ============================================================ */
+
+:root,
+:root.pf-v5-theme-dark {
+  --ps-primary-50: #f3f8ec;
+  --ps-primary-100: #e2efd1;
+  --ps-primary-200: #c7e1a7;
+  --ps-primary-400: #8bc43f;
+  --ps-primary-500: #6b9435;
+  --ps-primary-600: #537527;
+  --ps-primary-700: #3e591d;
+  --ps-primary-900: #253d06;
+
+  --pf-v5-global--primary-color--100: #6b9435;
+  --pf-v5-global--primary-color--200: #537527;
+  --pf-v5-global--link--Color: #537527;
+  --pf-v5-global--link--Color--hover: #253d06;
+  --pf-v5-global--Color--100: #111827;
+  --pf-v5-global--Color--200: #4b5563;
+  --pf-v5-global--BackgroundColor--100: #ffffff;
+  --pf-v5-global--BackgroundColor--200: #f9fafb;
+  --pf-v5-global--BorderColor--100: #d1d5db;
+  --pf-v5-global--BorderColor--200: #e5e7eb;
+  --pf-v5-global--FontFamily--text: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+html.login-pf,
+html.login-pf.pf-v5-theme-dark,
+body#keycloak-bg {
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--pf-v5-global--FontFamily--text);
+  color: #111827 !important;
+  background-color: #f3f8ec !important;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(139, 196, 63, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(107, 148, 53, 0.18) 0%, transparent 50%),
+    linear-gradient(180deg, #f3f8ec 0%, #f9fafb 100%) !important;
+  background-attachment: fixed;
+}
+
+/* Barra superior verde igual à navbar do Backoffice */
+body#keycloak-bg::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #3e591d 0%, #6b9435 55%, #8bc43f 100%);
+  z-index: 50;
+}
+
+.pf-v5-c-login {
+  min-height: 100vh;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2.5rem 1.25rem !important;
+  background: transparent !important;
+}
+
+.pf-v5-c-login__container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  grid-template-columns: none !important;
+  grid-column-gap: 0 !important;
+  row-gap: 0 !important;
+}
+
+/* Cabeçalho com ícone Promo-Scanner e título com alto contraste */
+#kc-header.pf-v5-c-login__header {
+  width: 100% !important;
+  margin: 0 0 1.75rem 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  color: #253d06 !important;
+}
+
+#kc-header-wrapper,
+#kc-header-wrapper.pf-v5-c-brand {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  color: #253d06 !important;
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.2 !important;
+  padding: 0 !important;
+  text-shadow: none !important;
+}
+
+#kc-header-wrapper.pf-v5-c-brand::before {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 60px;
+  background-image: url('../img/logo.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 15px;
+  box-shadow: 0 12px 26px -6px rgba(107, 148, 53, 0.45);
+}
+
+#kc-header-wrapper.pf-v5-c-brand::after {
+  content: "Gestão de Recolhas, Cabazes & Concorrência";
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #374151;
+  letter-spacing: 0.01em;
+}
+
+/* Cartão principal de credenciais — amplo (520px) e confortável */
+.pf-v5-c-login__main {
+  width: 100% !important;
+  max-width: 520px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-top: 5px solid #6b9435 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 22px 50px -15px rgba(37, 61, 6, 0.16), 0 4px 14px -2px rgba(0, 0, 0, 0.05) !important;
+  overflow: hidden;
+  grid-column: auto !important;
+}
+
+.pf-v5-c-login__main-header {
+  padding: 2rem 2.5rem 0.75rem 2.5rem !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  border-bottom: none !important;
+}
+
+#kc-page-title.pf-v5-c-title {
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+
+/* Seletor de idioma compacto */
+.pf-v5-c-login__main-header-utilities {
+  flex-shrink: 0;
+}
+
+.pf-v5-c-login__main-header-utilities select,
+#login-select-toggle {
+  border-radius: 8px !important;
+  border: 1px solid #d1d5db !important;
+  background-color: #f9fafb !important;
+  color: #374151 !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  padding: 0.35rem 0.75rem !important;
+  min-width: 110px;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 1.25rem 2.5rem 2.25rem 2.5rem !important;
+}
+
+/* Formulário e campos de input com borda completa nos 4 lados */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 1.35rem;
+}
+
+.pf-v5-c-form__label {
+  margin-bottom: 0.4rem;
+}
+
+.pf-v5-c-form__label-text {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #374151 !important;
+}
+
+.pf-v5-c-form-control {
+  background-color: #ffffff !important;
+  border: 1.5px solid #d1d5db !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none !important;
+}
+
+.pf-v5-c-form-control:hover {
+  border-color: #9ca3af !important;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: #6b9435 !important;
+  box-shadow: 0 0 0 3px rgba(107, 148, 53, 0.22) !important;
+}
+
+.pf-v5-c-form-control input {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.98rem !important;
+  height: auto !important;
+  border: none !important;
+  outline: none !important;
+}
+
+/* Botão de mostrar/ocultar palavra-passe integrado */
+.pf-v5-c-input-group {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0.5rem !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  background-color: #f9fafb !important;
+  color: #4b5563 !important;
+  border: 1.5px solid #d1d5db !important;
+  border-radius: 10px !important;
+  padding: 0 1rem !important;
+  min-width: 46px;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::before,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+  display: none !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover {
+  background-color: #f3f8ec !important;
+  color: #3e591d !important;
+  border-color: #6b9435 !important;
+}
+
+/* Links */
+.pf-v5-c-helper-text {
+  margin-top: 0.5rem;
+}
+
+.pf-v5-c-helper-text__item-text a,
+.pf-v5-c-login__main a {
+  color: #537527 !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  text-decoration: none;
+}
+
+.pf-v5-c-helper-text__item-text a:hover,
+.pf-v5-c-login__main a:hover {
+  color: #253d06 !important;
+  text-decoration: underline;
+}
+
+/* Botão principal Iniciar Sessão */
+#kc-login.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-primary {
+  width: 100% !important;
+  background-color: #6b9435 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 0.85rem 1.5rem !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px -4px rgba(107, 148, 53, 0.5) !important;
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+#kc-login.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:hover {
+  background-color: #537527 !important;
+  box-shadow: 0 8px 22px -4px rgba(83, 117, 39, 0.55) !important;
+}
+
+#kc-login.pf-v5-c-button.pf-m-primary:active,
+.pf-v5-c-button.pf-m-primary:active {
+  background-color: #3e591d !important;
+  transform: translateY(1px);
+}
+
+/* Alertas de erro / aviso */
+.pf-v5-c-alert {
+  border-radius: 10px !important;
+  margin-bottom: 1.25rem !important;
+  font-size: 0.88rem !important;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  background-color: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #991b1b !important;
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  background-color: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #92400e !important;
+}
+
+.pf-v5-c-alert.pf-m-success {
+  background-color: #f3f8ec !important;
+  border: 1px solid #c7e1a7 !important;
+  color: #253d06 !important;
+}
+
+/* Rodapé do cartão */
+.pf-v5-c-login__main-footer {
+  padding: 1rem 2.5rem 1.25rem 2.5rem !important;
+  background-color: #f9fafb !important;
+  border-top: 1px solid #f3f4f6 !important;
+  text-align: center !important;
+}
+
+.pf-v5-c-login__main-footer::after {
+  content: "Promo-Scanner Backoffice · Autenticação Segura Keycloak OIDC";
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+/* Responsivo para ecrãs pequenos */
+@media (max-width: 560px) {
+  .pf-v5-c-login__main-header {
+    padding: 1.5rem 1.5rem 0.5rem 1.5rem !important;
+    flex-wrap: wrap !important;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 1rem 1.5rem 1.75rem 1.5rem !important;
+  }
+
+  .pf-v5-c-login__main-footer {
+    padding: 0.85rem 1.5rem 1rem 1.5rem !important;
+  }
+}

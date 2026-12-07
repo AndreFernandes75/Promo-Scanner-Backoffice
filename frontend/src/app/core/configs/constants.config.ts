@@ -1,0 +1,2 @@
+export const SNACKBAR_DURATION_DEFAULT = 3500;
+export const DEFAULT_PAGE_SIZE = 10;

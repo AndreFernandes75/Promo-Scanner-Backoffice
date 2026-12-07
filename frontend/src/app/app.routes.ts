@@ -1,0 +1,41 @@
+import { Routes } from '@angular/router';
+import { AuthCallbackComponent, SilentCallbackComponent } from 'core/callbacks';
+
+export const routes: Routes = [
+  {
+    path: 'auth-callback',
+    component: AuthCallbackComponent,
+  },
+  {
+    path: 'silent-callback',
+    component: SilentCallbackComponent,
+  },
+  {
+    path: 'dashboard',
+    loadChildren: () =>
+      import('./pages/dashboard/dashboard.routes').then(
+        (m) => m.DASHBOARD_ROUTES,
+      ),
+  },
+  {
+    path: 'operations',
+    loadChildren: () =>
+      import('./pages/operations/operations.routes').then(
+        (m) => m.OPERATIONS_ROUTES,
+      ),
+  },
+  {
+    path: 'drive',
+    loadChildren: () =>
+      import('./pages/drive/drive.routes').then((m) => m.DRIVE_ROUTES),
+  },
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
+  {
+    path: '**',
+    redirectTo: 'dashboard',
+  },
+];

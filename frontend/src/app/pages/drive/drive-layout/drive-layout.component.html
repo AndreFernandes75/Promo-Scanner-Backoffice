@@ -1,0 +1,322 @@
+<div class="mx-auto max-w-7xl p-6">
+  <!-- Cabeçalho -->
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold text-primary-700">
+          {{ 'drive.title' | translate }}
+        </h1>
+        <span
+          class="rounded-full bg-primary-100 px-3 py-0.5 text-xs font-bold text-primary-800"
+        >
+          s3://{{ bucketName }}
+        </span>
+      </div>
+      <p class="mt-1 text-sm text-gray-600">
+        {{ 'drive.subtitle' | translate }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <app-button
+        [isSecondary]="true"
+        [leftIcon]="faArrowUpRightFromSquare"
+        [label]="'drive.openMinioConsole' | translate"
+        (buttonClick)="openMinioConsole()"
+      ></app-button>
+
+      <app-button
+        [isSecondary]="true"
+        [leftIcon]="faRotate"
+        [label]="'drive.refresh' | translate"
+        (buttonClick)="loadCurrentFolder()"
+      ></app-button>
+
+      @if (canWrite()) {
+        <app-button
+          [isSecondary]="true"
+          [leftIcon]="faFolderPlus"
+          [label]="'drive.newFolder' | translate"
+          (buttonClick)="openNewFolderModal()"
+        ></app-button>
+
+        <app-button
+          [leftIcon]="faCloudArrowUp"
+          [label]="'drive.uploadFiles' | translate"
+          (buttonClick)="fileInput.click()"
+        ></app-button>
+        <input
+          #fileInput
+          type="file"
+          multiple
+          class="hidden"
+          (change)="onFileInputChange($event)"
+        />
+      }
+    </div>
+  </div>
+
+  <!-- Barra de Breadcrumbs + Pesquisa -->
+  <div
+    class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm"
+  >
+    <div class="flex flex-wrap items-center gap-1.5 text-sm">
+      @if (currentPrefix()) {
+        <button
+          type="button"
+          (click)="goUp()"
+          class="mr-1 rounded-lg p-1.5 text-primary-600 hover:bg-primary-50"
+          title="Voltar"
+        >
+          <fa-icon [icon]="faArrowLeft"></fa-icon>
+        </button>
+      }
+
+      <button
+        type="button"
+        (click)="navigateToPrefix('')"
+        class="rounded-md px-2 py-1 font-semibold transition hover:bg-primary-50"
+        [class]="
+          !currentPrefix() ? 'text-primary-700 bg-primary-50' : 'text-gray-600'
+        "
+      >
+        {{ 'drive.root' | translate }}
+      </button>
+
+      @for (crumb of breadcrumbs(); track crumb.prefix; let last = $last) {
+        <span class="text-gray-400">/</span>
+        <button
+          type="button"
+          (click)="navigateToPrefix(crumb.prefix)"
+          class="rounded-md px-2 py-1 font-semibold transition hover:bg-primary-50"
+          [class]="last ? 'text-primary-700 bg-primary-50' : 'text-gray-600'"
+        >
+          {{ crumb.label }}
+        </button>
+      }
+    </div>
+
+    <div class="w-full sm:w-72">
+      <app-text-input
+        [value]="searchTerm()"
+        (valueChange)="searchTerm.set($event)"
+        [placeholder]="'drive.searchPlaceholder' | translate"
+      ></app-text-input>
+    </div>
+  </div>
+
+  <!-- Zona Drag & Drop -->
+  @if (canWrite()) {
+    <div
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      (click)="dropFileInput.click()"
+      class="mb-6 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-7 text-center transition"
+      [class]="
+        isDragging()
+          ? 'border-primary-500 bg-primary-50'
+          : 'border-gray-300 bg-white hover:border-primary-400 hover:bg-primary-50/40'
+      "
+    >
+      <input
+        #dropFileInput
+        type="file"
+        multiple
+        class="hidden"
+        (change)="onFileInputChange($event)"
+      />
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600"
+      >
+        <fa-icon [icon]="faCloudArrowUp" class="text-xl"></fa-icon>
+      </div>
+      @if (isUploading()) {
+        <p class="mt-3 text-sm font-bold text-primary-700">
+          {{ 'drive.uploading' | translate }}
+        </p>
+      } @else {
+        <p class="mt-3 text-sm font-semibold text-gray-800">
+          {{ 'drive.dropTitle' | translate }}
+        </p>
+        <p class="mt-1 text-xs text-gray-500">
+          {{ 'drive.dropSubtitle' | translate }}
+          (<code>s3://{{ bucketName }}/{{ currentPrefix() }}</code>)
+        </p>
+      }
+    </div>
+  }
+
+  @if (loadError()) {
+    <div
+      class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+    >
+      <strong>{{ 'drive.messages.errorTitle' | translate }}:</strong>
+      {{ loadError() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <app-loading-indicator></app-loading-indicator>
+  } @else {
+    <!-- Pastas -->
+    @if (filteredFolders().length > 0) {
+      <div class="mb-6">
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500">
+          {{ 'drive.foldersTitle' | translate }} ({{ filteredFolders().length }})
+        </h2>
+        <div
+          class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+        >
+          @for (folder of filteredFolders(); track folder.key) {
+            <div
+              (click)="navigateToPrefix(folder.key)"
+              class="group flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3.5 shadow-sm transition hover:border-primary-400 hover:bg-primary-50/40"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                <fa-icon
+                  [icon]="faFolder"
+                  class="text-xl text-primary-500 transition group-hover:text-primary-600"
+                ></fa-icon>
+                <span
+                  class="truncate text-sm font-semibold text-gray-800"
+                  [title]="folder.name"
+                >
+                  {{ folder.name }}
+                </span>
+              </div>
+
+              @if (canDelete()) {
+                <button
+                  type="button"
+                  (click)="deleteEntry(folder, $event)"
+                  class="rounded-lg p-1.5 text-gray-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
+                  [title]="'operations.actions.delete' | translate"
+                >
+                  <fa-icon [icon]="faTrashCan" class="text-xs"></fa-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Ficheiros -->
+    <div>
+      <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500">
+        {{ 'drive.filesTitle' | translate }} ({{ filteredFiles().length }})
+      </h2>
+
+      @if (filteredFiles().length === 0 && filteredFolders().length === 0) {
+        <div
+          class="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center text-sm text-gray-500 shadow-sm"
+        >
+          {{ 'drive.emptyFolder' | translate }}
+        </div>
+      } @else if (filteredFiles().length > 0) {
+        <div
+          class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+        >
+          <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
+            <thead class="bg-primary-500 text-white">
+              <tr>
+                <th class="px-4 py-3 font-semibold">
+                  {{ 'drive.columns.name' | translate }}
+                </th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ 'drive.columns.size' | translate }}
+                </th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ 'drive.columns.modified' | translate }}
+                </th>
+                <th class="px-4 py-3 text-right font-semibold">
+                  {{ 'drive.columns.actions' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (file of filteredFiles(); track file.key) {
+                <tr class="transition hover:bg-primary-50/40">
+                  <td class="px-4 py-3 font-medium text-gray-900">
+                    <div class="flex items-center gap-3">
+                      <fa-icon
+                        [icon]="getFileIcon(file.name)"
+                        class="text-base text-primary-600"
+                      ></fa-icon>
+                      <span class="truncate">{{ file.name }}</span>
+                    </div>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">
+                    {{ formatSize(file.size) }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-gray-600">
+                    {{ formatDate(file.lastModified) }}
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        (click)="download(file)"
+                        class="rounded-lg p-2 text-primary-600 transition hover:bg-primary-50"
+                        title="Transferir"
+                      >
+                        <fa-icon [icon]="faDownload"></fa-icon>
+                      </button>
+                      @if (canDelete()) {
+                        <button
+                          type="button"
+                          (click)="deleteEntry(file)"
+                          class="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
+                          [title]="'operations.actions.delete' | translate"
+                        >
+                          <fa-icon [icon]="faTrashCan"></fa-icon>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Modal Nova Pasta -->
+  @if (folderModalOpen()) {
+    <app-dialog-window
+      [title]="'drive.modal.newFolderTitle' | translate"
+      [dialogWidthClasses]="'max-w-md'"
+      (dialogClosed)="folderModalOpen.set(false)"
+    >
+      <form (ngSubmit)="createFolder()" class="flex flex-col gap-4">
+        <div>
+          <label
+            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600"
+          >
+            {{ 'drive.modal.folderNameLabel' | translate }}
+          </label>
+          <app-text-input
+            [value]="newFolderName()"
+            (valueChange)="newFolderName.set($event)"
+            [placeholder]="'drive.modal.folderNamePlaceholder' | translate"
+          ></app-text-input>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <app-button
+            [isSecondary]="true"
+            [label]="'drive.modal.cancel' | translate"
+            (buttonClick)="folderModalOpen.set(false)"
+          ></app-button>
+          <app-button
+            type="submit"
+            [disabled]="!newFolderName().trim()"
+            [label]="'drive.modal.create' | translate"
+          ></app-button>
+        </div>
+      </form>
+    </app-dialog-window>
+  }
+</div>

@@ -1,0 +1,224 @@
+{
+  "app": {
+    "title": "Promo-Scanner Backoffice",
+    "subtitle": "Database Tables Management",
+    "mockBadge": "LOCAL MOCK MODE",
+    "footer": "Promo-Scanner Backoffice — Price Collection & Basket Management"
+  },
+  "navbar": {
+    "buttons": {
+      "dashboard": "Dashboard",
+      "operations": "DB Tables",
+      "drive": "Drive (MinIO)"
+    },
+    "auth": {
+      "loginKeycloak": "Sign in (Keycloak)",
+      "demoAdmin": "Demo Admin",
+      "logout": "Sign out",
+      "profile": "Keycloak Account"
+    }
+  },
+  "sidebar": {
+    "expand": "Expand menu",
+    "collapse": "Collapse menu",
+    "buttons": {
+      "dashboard": "Overview",
+      "cabaz-recolha": "Collections",
+      "cabaz-semanal": "Weekly Basket",
+      "artigos-concorrencia": "Competitors",
+      "lojas-insignias": "Stores & Chains",
+      "drive": "Drive (MinIO)"
+    },
+    "descriptions": {
+      "cabaz-recolha": "View and edit collected prices, promotions, packs, and notes in cabaz_recolha.",
+      "cabaz-semanal": "Manage weekly basket articles, categories, and Central/Parapharmacy baskets in cabaz_semanal.",
+      "artigos-concorrencia": "Configure competitor product descriptions, net quantities, and conversion factors.",
+      "lojas-insignias": "Manage active competitor chains and store locations.",
+      "drive": "Upload and organize spreadsheets, reports, and files directly in MinIO (S3)."
+    }
+  },
+  "dashboard": {
+    "title": "Welcome to Promo-Scanner Backoffice",
+    "subtitle": "Manage price collection, weekly basket, and competitor database tables secured with Keycloak.",
+    "loginBannerTitle": "Not signed in",
+    "loginBannerText": "Sign in with Keycloak to manage database tables. If Keycloak is not running yet, you can explore using the \"Demo Admin\" button.",
+    "cards": {
+      "recolhas": "Collections (cabaz_recolha)",
+      "cabaz": "Basket Articles (cabaz_semanal)",
+      "concorrencia": "Competitors (artigos_concorrencia)",
+      "lojas": "Stores & Chains (lojas_insignias)"
+    },
+    "openTable": "Open table",
+    "goToTables": "Browse All Tables",
+    "resetMock": "Reset Sample Data"
+  },
+  "operations": {
+    "title": "Database Tables Management",
+    "subtitle": "Select a table below to search, create, edit, or delete records.",
+    "cta-button": "Manage Table",
+    "table": {
+      "columns": {
+        "actions": "Actions"
+      },
+      "no-results": "No records found.",
+      "search": {
+        "placeholder": "Filter..."
+      },
+      "exportCsv": "Export CSV",
+      "showing": "Showing {{from}}–{{to}} of {{total}} records",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "actions": {
+      "edit": "Edit record",
+      "delete": "Delete record",
+      "create": "New Record",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "confirmDelete": {
+      "title": "Confirm Deletion",
+      "message": "Are you sure you want to delete \"{{label}}\"? This action cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "recolha": {
+      "title": "Table: cabaz_recolha",
+      "subtitle": "Price collections captured by shoppers per week, store, and article.",
+      "create": "New Collection",
+      "editTitle": "Edit Collection #{{id}}",
+      "createTitle": "Create Collection",
+      "columns": {
+        "id": "ID",
+        "semana": "Week",
+        "username": "Shopper",
+        "loja": "Store / Chain",
+        "codigoArtigo": "Article Code",
+        "precoRegular": "Regular Price",
+        "precoPromocao": "Promo Price",
+        "precoConvertido": "Conv. Price",
+        "pack": "Pack",
+        "semEtiqueta": "No Label",
+        "observacoes": "Notes"
+      }
+    },
+    "cabaz": {
+      "title": "Table: cabaz_semanal",
+      "subtitle": "Weekly basket article definitions, basket IDs (Central 230 / Parapharmacy), and hierarchy.",
+      "create": "New Basket Article",
+      "editTitle": "Edit Basket Article #{{id}}",
+      "createTitle": "Add Basket Article",
+      "columns": {
+        "id": "ID",
+        "semana": "Week",
+        "numeroCabaz": "Basket #",
+        "codigoArtigo": "Article Code",
+        "descricaoArtigo": "Article Description",
+        "tipoMarca": "Brand Type",
+        "quantidadeLiquida": "Net Qty",
+        "umv": "UMV",
+        "descricaoArea": "Area",
+        "descricaoCategoria": "Category"
+      }
+    },
+    "concorrencia": {
+      "title": "Table: artigos_concorrencia",
+      "subtitle": "Competitor product mappings and conversion factors per chain (with Continente Madeira isolation).",
+      "create": "New Mapping",
+      "editTitle": "Edit Competitor Mapping #{{id}}",
+      "createTitle": "Create Competitor Mapping",
+      "columns": {
+        "id": "ID",
+        "insignia": "Chain",
+        "codigoArtigo": "Article Code",
+        "descricaoArtigoConcorrente": "Competitor Description",
+        "quantidadeLiquida": "Comp. Qty",
+        "quantidadeLiquidaPd": "PD Qty",
+        "fatorConversao": "Conv. Factor",
+        "pesoVariavelPermitido": "Var. Weight"
+      }
+    },
+    "lojas": {
+      "title": "Table: lojas_insignias",
+      "subtitle": "Catalog of competitor chains and stores active for collection.",
+      "create": "New Store",
+      "editTitle": "Edit Store #{{id}}",
+      "createTitle": "Add Store / Chain",
+      "columns": {
+        "id": "ID",
+        "insignia": "Chain",
+        "loja": "Store"
+      }
+    }
+  },
+  "snackbar": {
+    "unauthorization": {
+      "error": {
+        "title": "Unauthorized Access",
+        "message": "Please sign in with an account that has permission to access this section."
+      }
+    },
+    "saved": {
+      "title": "Saved",
+      "message": "Record updated successfully."
+    },
+    "created": {
+      "title": "Created",
+      "message": "New record created successfully."
+    },
+    "deleted": {
+      "title": "Deleted",
+      "message": "Record deleted successfully."
+    },
+    "resetMock": {
+      "title": "Data Reset",
+      "message": "Local sample data has been restored."
+    },
+    "keycloakError": {
+      "title": "Keycloak unavailable",
+      "message": "Could not reach Keycloak at localhost:8085. Start Docker Compose or use the Demo Admin button."
+    }
+  },
+  "drive": {
+    "title": "File Drive (MinIO)",
+    "subtitle": "Organize folders and upload files directly to the MinIO S3 bucket for backend processing.",
+    "root": "Root",
+    "newFolder": "New Folder",
+    "uploadFiles": "Upload Files",
+    "openMinioConsole": "MinIO Console",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search folders or files in current directory...",
+    "dropTitle": "Drag & drop files here or click to browse",
+    "dropSubtitle": "Excel (.xlsx), CSV, PDF, images — stored directly in MinIO bucket",
+    "uploading": "Uploading files to MinIO...",
+    "foldersTitle": "Folders",
+    "filesTitle": "Files",
+    "emptyFolder": "This folder is empty. Create a subfolder or upload a file above.",
+    "columns": {
+      "name": "Name",
+      "size": "Size",
+      "modified": "Last Modified",
+      "actions": "Actions"
+    },
+    "modal": {
+      "newFolderTitle": "Create New Folder",
+      "folderNameLabel": "Folder Name",
+      "folderNamePlaceholder": "e.g. W49-2026",
+      "create": "Create Folder",
+      "cancel": "Cancel"
+    },
+    "confirmDelete": {
+      "title": "Delete from MinIO",
+      "message": "Are you sure you want to delete \"{{label}}\" from the MinIO bucket?",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "folderCreated": "Folder created in MinIO.",
+      "uploaded": "File(s) uploaded to MinIO.",
+      "deleted": "Deleted from MinIO.",
+      "errorTitle": "MinIO Error",
+      "loadError": "Could not connect to MinIO. Make sure it is running at localhost:9000."
+    }
+  }
+}
