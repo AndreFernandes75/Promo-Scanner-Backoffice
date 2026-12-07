@@ -20,7 +20,7 @@ fi
 
 echo "==> [2/3] Subir containers Docker ($MODE)..."
 if [ "$MODE" = "infra" ]; then
-  docker compose -f docker-compose.dev.yml up -d keycloak minio
+  docker compose -f docker-compose.dev.yml up -d --build keycloak minio
 else
   docker compose -f docker-compose.dev.yml up -d --build
 fi
