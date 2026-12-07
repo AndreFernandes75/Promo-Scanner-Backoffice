@@ -50,15 +50,19 @@
       "redirectUris": [
         "http://localhost:4200/*",
         "http://localhost:4200/auth-callback",
-        "http://localhost:4200/silent-callback"
+        "http://localhost:4200/silent-callback",
+        "http://159.173.143.87:4200/*",
+        "http://159.173.143.87:4200/auth-callback",
+        "http://159.173.143.87:4200/silent-callback"
       ],
       "webOrigins": [
         "http://localhost:4200",
+        "http://159.173.143.87:4200",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:4200/*"
+        "post.logout.redirect.uris": "http://localhost:4200/*##http://159.173.143.87:4200/*"
       },
       "defaultClientScopes": [
         "web-origins",

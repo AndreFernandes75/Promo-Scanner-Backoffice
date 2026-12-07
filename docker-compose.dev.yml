@@ -1,0 +1,54 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: promoscanner_keycloak
+    command:
+      - start-dev
+      - --import-realm
+      - --http-port=8085
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://159.173.143.87:8085
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8085:8085"
+    volumes:
+      - keycloak_data:/opt/keycloak/data/h2
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./keycloak/themes/promoscanner:/opt/keycloak/themes/promoscanner:ro
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: promoscanner_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  backoffice-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: promoscanner_backoffice_web
+    ports:
+      - "4200:8080"
+    volumes:
+      - ./frontend/src/config/config.dev.json:/usr/share/nginx/html/config/config.json:ro
+    depends_on:
+      - keycloak
+      - minio
+    restart: unless-stopped
+
+volumes:
+  keycloak_data:
+  minio_data:

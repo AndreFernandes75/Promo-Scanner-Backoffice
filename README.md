@@ -65,11 +65,31 @@ cd D:\Projetos\Promo-Scanner-Backoffice
 - **Bucket:** `promoscanner-drive` (pastas iniciais: `Cabazes/`, `Relatorios-Oficiais/`, `Relacoes-Insignias/`, `Uploads-Cliente/`)
 - Para encaminhar o Drive pela API Spring Boot de DEV quando os endpoints `/api/drive/*` estiverem publicados, basta mudar `"mode": "backend"` em `frontend/src/config/config.json`.
 
-### Opção B — Via Docker Compose
+### Opção B — Via Docker Compose (Local)
 ```powershell
 cd D:\Projetos\Promo-Scanner-Backoffice
 docker compose up -d
 ```
+
+### Opção C — Deploy na Máquina de DEV (`159.173.143.87`)
+```bash
+git clone https://github.com/AndreFernandes75/Promo-Scanner-Backoffice.git
+cd Promo-Scanner-Backoffice
+chmod +x deploy/deploy-dev.sh
+
+# Só Keycloak + MinIO:
+./deploy/deploy-dev.sh infra
+
+# Ou Keycloak + MinIO + Frontend Backoffice Angular (:4200):
+./deploy/deploy-dev.sh all
+```
+Configurar no container `spring_pingodoce` em DEV (branch `develop`):
+- `MINIO_ENDPOINT=http://159.173.143.87:9000`
+- `MINIO_ACCESS_KEY=minioadmin`
+- `MINIO_SECRET_KEY=minioadmin123`
+- `MINIO_BUCKET=promoscanner-drive`
+- `KEYCLOAK_ISSUER_URI=http://159.173.143.87:8085/realms/promoscanner`
+- `KEYCLOAK_JWKS_URI=http://159.173.143.87:8085/realms/promoscanner/protocol/openid-connect/certs`
 
 - **Consola Keycloak:** http://localhost:8085 (admin / admin)
 - **Realm importado automaticamente:** `promoscanner`

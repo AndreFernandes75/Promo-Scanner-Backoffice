@@ -1,0 +1,47 @@
+{
+  "apiUrl": "http://159.173.143.87:8080/api",
+  "useMockData": true,
+  "enableDevDemoLogin": false,
+  "keycloak": {
+    "account": "http://159.173.143.87:8085/realms/promoscanner/account",
+    "auth": {
+      "authority": "http://159.173.143.87:8085/realms/promoscanner",
+      "client_id": "promoscanner-backoffice",
+      "redirect_uri": "http://159.173.143.87:4200/auth-callback",
+      "silent_redirect_uri": "http://159.173.143.87:4200/silent-callback",
+      "post_logout_redirect_uri": "http://159.173.143.87:4200",
+      "response_type": "code",
+      "scope": "openid profile email",
+      "filterProtocolClaims": true,
+      "loadUserInfo": true,
+      "automaticSilentRenew": true,
+      "monitorSession": true
+    }
+  },
+  "minio": {
+    "mode": "backend",
+    "endpoint": "http://159.173.143.87:9000",
+    "consoleUrl": "http://159.173.143.87:9001",
+    "bucket": "promoscanner-drive",
+    "region": "eu-west-1",
+    "accessKeyId": "",
+    "secretAccessKey": "",
+    "defaultFolders": [
+      "Cabazes",
+      "Relatorios-Oficiais",
+      "Relacoes-Insignias",
+      "Uploads-Cliente"
+    ]
+  },
+  "roleMapping": {
+    "dashboard": ["admin", "operator", "viewer"],
+    "operations": ["admin", "operator", "viewer"],
+    "drive": ["admin", "operator", "viewer"],
+    "cabaz-recolha": ["admin", "operator", "viewer"],
+    "cabaz-semanal": ["admin", "operator", "viewer"],
+    "artigos-concorrencia": ["admin", "operator", "viewer"],
+    "lojas-insignias": ["admin", "operator"],
+    "write": ["admin", "operator"],
+    "delete": ["admin"]
+  }
+}
