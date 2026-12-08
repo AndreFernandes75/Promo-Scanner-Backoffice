@@ -32,14 +32,6 @@ import { NavbarButton } from 'core/models';
           <span>{{ 'app.title' | translate }}</span>
         </a>
 
-        @if (isMockMode()) {
-          <span
-            class="hidden rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-100 ring-1 ring-amber-300/40 md:inline-block"
-          >
-            {{ 'app.mockBadge' | translate }}
-          </span>
-        }
-
         <div class="ml-2 flex items-center gap-1">
           @for (btn of buttons(); track btn.route) {
             <a
@@ -92,9 +84,6 @@ import { NavbarButton } from 'core/models';
             >
               <fa-icon [icon]="faUserShield"></fa-icon>
               <span class="font-semibold">{{ displayName() }}</span>
-              <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] uppercase">
-                {{ userRoles().join(', ') }}
-              </span>
             </button>
             <button
               type="button"
@@ -110,9 +99,9 @@ import { NavbarButton } from 'core/models';
             <button
               type="button"
               (click)="loginClick.emit()"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-primary-700 shadow-sm hover:bg-primary-50"
+              class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-bold text-primary-700 shadow-sm transition hover:bg-primary-50"
             >
-              <fa-icon [icon]="faKey"></fa-icon>
+              <fa-icon [icon]="faRightToBracket"></fa-icon>
               <span>{{ 'navbar.auth.loginKeycloak' | translate }}</span>
             </button>
             @if (enableDevDemoLogin()) {

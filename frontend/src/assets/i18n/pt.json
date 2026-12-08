@@ -1,21 +1,21 @@
 {
   "app": {
-    "title": "Promo-Scanner Backoffice",
-    "subtitle": "Gestão de Tabelas de Base de Dados",
-    "mockBadge": "MODO MOCK LOCAL",
-    "footer": "Promo-Scanner Backoffice — Gestão de Recolhas & Cabazes"
+    "title": "Promo-Scanner",
+    "subtitle": "Portal de Gestão Comercial",
+    "mockBadge": "",
+    "footer": "Promo-Scanner — Gestão de Recolhas, Cabazes & Relatórios"
   },
   "navbar": {
     "buttons": {
-      "dashboard": "Painel",
-      "operations": "Tabelas BD",
-      "drive": "Drive (MinIO)"
+      "dashboard": "Início",
+      "operations": "Gestão de Dados",
+      "drive": "Ficheiros & Relatórios"
     },
     "auth": {
-      "loginKeycloak": "Entrar (Keycloak)",
-      "demoAdmin": "Demo Admin",
+      "loginKeycloak": "Iniciar Sessão",
+      "demoAdmin": "Acesso Demo",
       "logout": "Sair",
-      "profile": "Conta Keycloak"
+      "profile": "A minha conta"
     }
   },
   "sidebar": {
@@ -23,34 +23,34 @@
     "collapse": "Recolher menu",
     "buttons": {
       "dashboard": "Painel Geral",
-      "cabaz-recolha": "Recolhas",
+      "cabaz-recolha": "Recolhas de Preços",
       "cabaz-semanal": "Cabaz Semanal",
       "artigos-concorrencia": "Concorrência",
       "lojas-insignias": "Lojas & Insígnias",
-      "drive": "Drive (MinIO)"
+      "drive": "Ficheiros & Relatórios"
     },
     "descriptions": {
-      "cabaz-recolha": "Consultar, corrigir preços, promoções, packs e observações na tabela cabaz_recolha.",
-      "cabaz-semanal": "Gerir artigos, áreas, categorias e cabazes (Central 230 e Parafarmácia) em cabaz_semanal.",
-      "artigos-concorrencia": "Configurar descrições concorrentes, quantidades líquidas e fatores de conversão (com isolamento Madeira).",
-      "lojas-insignias": "Gerir as lojas e insígnias concorrentes ativas (Continente, Continente Madeira, Mercadona, Lidl, Auchan, etc.).",
-      "drive": "Carregar e organizar ficheiros Excel, relatórios e anexos diretamente no MinIO (S3)."
+      "cabaz-recolha": "Consultar e corrigir preços, promoções, packs e observações das recolhas semanais.",
+      "cabaz-semanal": "Gerir artigos, áreas, categorias e cabazes oficiais (Central e Parafarmácia).",
+      "artigos-concorrencia": "Configurar descrições concorrentes, quantidades líquidas e fatores de conversão.",
+      "lojas-insignias": "Gerir as lojas e insígnias concorrentes ativas.",
+      "drive": "Carregar ficheiros Excel, consultar histórico e publicar o relatório semanal no Power BI."
     }
   },
   "dashboard": {
-    "title": "Bem-vindo ao Backoffice Promo-Scanner",
-    "subtitle": "Gere as tabelas operacionais de recolha de preços, cabazes semanais e concorrência com autenticação Keycloak.",
+    "title": "Bem-vindo ao Promo-Scanner",
+    "subtitle": "Gere recolhas de preços, cabazes semanais, artigos novos e publicação de relatórios Power BI num só lugar.",
     "loginBannerTitle": "Sessão não iniciada",
-    "loginBannerText": "Inicia sessão via Keycloak para aceder às tabelas de base de dados. Enquanto o Keycloak não estiver a correr localmente, podes testar com o botão \"Demo Admin\".",
+    "loginBannerText": "Inicia sessão com a tua conta para aceder à gestão de cabazes, recolhas e publicação de relatórios.",
     "cards": {
-      "recolhas": "Recolhas (cabaz_recolha)",
-      "cabaz": "Artigos no Cabaz (cabaz_semanal)",
-      "concorrencia": "Concorrência (artigos_concorrencia)",
-      "lojas": "Lojas & Insígnias (lojas_insignias)"
+      "recolhas": "Recolhas de Preços",
+      "cabaz": "Cabaz Semanal",
+      "concorrencia": "Relações de Concorrência",
+      "lojas": "Lojas & Insígnias"
     },
-    "openTable": "Abrir tabela",
-    "goToTables": "Explorar Todas as Tabelas",
-    "resetMock": "Repor Dados de Exemplo"
+    "openTable": "Abrir",
+    "goToTables": "Gerir Dados",
+    "resetMock": "Repor Dados"
   },
   "operations": {
     "title": "Gestão de Tabelas da Base de Dados",
@@ -175,22 +175,22 @@
       "message": "Os dados locais de exemplo foram restaurados."
     },
     "keycloakError": {
-      "title": "Erro de autenticação Keycloak",
-      "message": "Não foi possível iniciar sessão no servidor Keycloak configurado. Verifica a ligação e tenta novamente."
+      "title": "Serviço de autenticação indisponível",
+      "message": "Não foi possível iniciar sessão neste momento. Tenta novamente dentro de instantes."
     }
   },
   "drive": {
-    "title": "Drive de Ficheiros (MinIO)",
-    "subtitle": "Organiza pastas e submete ficheiros diretamente para o bucket S3 no MinIO para consumo pelo backend.",
-    "root": "Raiz",
+    "title": "Ficheiros & Relatórios",
+    "subtitle": "Organiza pastas, carrega ficheiros semanais e publica o relatório oficial no Power BI.",
+    "root": "Início",
     "newFolder": "Nova Pasta",
     "uploadFiles": "Carregar Ficheiros",
-    "openMinioConsole": "Consola MinIO",
+    "openMinioConsole": "Gestão Avançada",
     "refresh": "Atualizar",
-    "searchPlaceholder": "Pesquisar pastas ou ficheiros nesta pasta...",
+    "searchPlaceholder": "Pesquisar pastas ou ficheiros...",
     "dropTitle": "Arrasta ficheiros para aqui ou clica para selecionar",
-    "dropSubtitle": "Excel (.xlsx), CSV, PDF, imagens — gravados diretamente no bucket MinIO",
-    "uploading": "A enviar ficheiros para o MinIO...",
+    "dropSubtitle": "Excel (.xlsx), CSV, PDF ou imagens",
+    "uploading": "A carregar ficheiros...",
     "foldersTitle": "Pastas",
     "filesTitle": "Ficheiros",
     "emptyFolder": "Esta pasta está vazia. Cria uma subpasta ou carrega um ficheiro acima.",
@@ -208,17 +208,17 @@
       "cancel": "Cancelar"
     },
     "confirmDelete": {
-      "title": "Eliminar do MinIO",
-      "message": "Tens a certeza que pretendes eliminar \"{{label}}\" do bucket MinIO?",
+      "title": "Eliminar Ficheiro",
+      "message": "Tens a certeza que pretendes eliminar \"{{label}}\"?",
       "confirm": "Eliminar",
       "cancel": "Cancelar"
     },
     "messages": {
-      "folderCreated": "Pasta criada no MinIO com sucesso.",
-      "uploaded": "Ficheiro(s) submetido(s) no MinIO com sucesso.",
-      "deleted": "Removido do MinIO com sucesso.",
-      "errorTitle": "Erro MinIO",
-      "loadError": "Não foi possível ligar ao MinIO. Verifica se o serviço está a correr em localhost:9000."
+      "folderCreated": "Pasta criada com sucesso.",
+      "uploaded": "Ficheiro(s) carregado(s) com sucesso.",
+      "deleted": "Eliminado com sucesso.",
+      "errorTitle": "Erro",
+      "loadError": "Não foi possível carregar os ficheiros neste momento."
     }
   }
 }

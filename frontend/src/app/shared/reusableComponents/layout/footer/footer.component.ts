@@ -10,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
       class="flex h-9 items-center justify-between border-t border-gray-200 bg-white px-5 text-xs text-gray-500"
     >
       <span>{{ 'app.footer' | translate }}</span>
-      <span>Keycloak OIDC · Angular 22</span>
+      <span>Portal de Gestão Comercial</span>
     </div>
   `,
 })

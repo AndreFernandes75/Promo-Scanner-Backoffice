@@ -1,21 +1,21 @@
 {
   "app": {
-    "title": "Promo-Scanner Backoffice",
-    "subtitle": "Database Tables Management",
-    "mockBadge": "LOCAL MOCK MODE",
-    "footer": "Promo-Scanner Backoffice — Price Collection & Basket Management"
+    "title": "Promo-Scanner",
+    "subtitle": "Commercial Management Portal",
+    "mockBadge": "",
+    "footer": "Promo-Scanner — Price Collection, Baskets & Reports"
   },
   "navbar": {
     "buttons": {
-      "dashboard": "Dashboard",
-      "operations": "DB Tables",
-      "drive": "Drive (MinIO)"
+      "dashboard": "Home",
+      "operations": "Data Management",
+      "drive": "Files & Reports"
     },
     "auth": {
-      "loginKeycloak": "Sign in (Keycloak)",
-      "demoAdmin": "Demo Admin",
+      "loginKeycloak": "Sign in",
+      "demoAdmin": "Demo Access",
       "logout": "Sign out",
-      "profile": "Keycloak Account"
+      "profile": "My Account"
     }
   },
   "sidebar": {

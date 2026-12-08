@@ -42,12 +42,6 @@ import { ButtonComponent } from 'shared';
         @if (isLoggedIn) {
           <div class="flex items-center gap-2">
             <app-button
-              [isSecondary]="true"
-              [leftIcon]="faRotateLeft"
-              [label]="'dashboard.resetMock' | translate"
-              (buttonClick)="resetMockData()"
-            ></app-button>
-            <app-button
               [leftIcon]="faDatabase"
               [label]="'dashboard.goToTables' | translate"
               (buttonClick)="navigate('/operations')"
