@@ -56,6 +56,76 @@
     </div>
   </div>
 
+  <!-- Painel Power BI: Relatório Publicado -->
+  <div
+    class="mb-5 rounded-xl border border-primary-200 bg-white px-5 py-4 shadow-sm"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700"
+        >
+          <fa-icon [icon]="faChartLine" class="text-lg"></fa-icon>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900">
+              Power BI — Relatório Publicado
+            </h2>
+            @if (powerBiEstado()?.powerBi?.status; as pbiStatus) {
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                [class]="
+                  pbiStatus === 'Completed' || pbiStatus === 'TRIGGERED'
+                    ? 'bg-green-100 text-green-800'
+                    : pbiStatus === 'ERROR' || pbiStatus === 'Failed'
+                      ? 'bg-red-100 text-red-800'
+                      : 'bg-gray-100 text-gray-700'
+                "
+              >
+                {{ pbiStatus }}
+              </span>
+            }
+          </div>
+
+          @if (powerBiLoading()) {
+            <p class="mt-1 text-xs text-gray-500">A consultar estado...</p>
+          } @else if (powerBiError()) {
+            <p class="mt-1 text-xs text-red-600">{{ powerBiError() }}</p>
+          } @else if (powerBiEstado()?.published; as pub) {
+            <p class="mt-1 text-xs text-gray-600">
+              Ativo: <code>{{ pub.key }}</code> ·
+              {{ formatSize(pub.size) }} · Atualizado em
+              {{ formatDate(pub.lastModified) }}
+            </p>
+          } @else {
+            <p class="mt-1 text-xs text-gray-500">
+              Ainda não existe relatório publicado. Carregue um ficheiro
+              <code>.xlsx</code> e clique no ícone
+              <fa-icon [icon]="faChartLine" class="text-primary-600"></fa-icon>
+              para publicar.
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <app-button
+          [isSecondary]="true"
+          [leftIcon]="faClockRotateLeft"
+          label="Histórico"
+          (buttonClick)="openVersionsModal()"
+        ></app-button>
+        <app-button
+          [isSecondary]="true"
+          [leftIcon]="faRotate"
+          label="Estado Power BI"
+          (buttonClick)="loadPowerBiEstado()"
+        ></app-button>
+      </div>
+    </div>
+  </div>
+
   <!-- Barra de Breadcrumbs + Pesquisa -->
   <div
     class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm"
@@ -255,6 +325,16 @@
                   </td>
                   <td class="whitespace-nowrap px-4 py-3 text-right">
                     <div class="inline-flex items-center gap-1">
+                      @if (canDelete() && isXlsxFile(file.name)) {
+                        <button
+                          type="button"
+                          (click)="openPublishModal(file)"
+                          class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50"
+                          title="Publicar no Power BI"
+                        >
+                          <fa-icon [icon]="faChartLine"></fa-icon>
+                        </button>
+                      }
                       <button
                         type="button"
                         (click)="download(file)"
@@ -282,6 +362,106 @@
         </div>
       }
     </div>
+  }
+
+  <!-- Modal Publicar no Power BI -->
+  @if (publishModalOpen() && publishTarget(); as target) {
+    <app-dialog-window
+      title="Publicar Relatório no Power BI"
+      [dialogWidthClasses]="'max-w-md'"
+      (dialogClosed)="publishModalOpen.set(false)"
+    >
+      <form (ngSubmit)="confirmPublish()" class="flex flex-col gap-4">
+        <p class="text-sm text-gray-700">
+          O ficheiro <strong>{{ target.name }}</strong> será validado,
+          publicado em <code>RELATORIO_ATUAL.xlsx</code>, arquivado no histórico
+          e enviado para atualização do Power BI.
+        </p>
+        <div>
+          <label
+            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600"
+          >
+            Semana (ex.: 202648)
+          </label>
+          <app-text-input
+            [value]="publishSemana()"
+            (valueChange)="publishSemana.set($event)"
+            placeholder="202648"
+          ></app-text-input>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <app-button
+            [isSecondary]="true"
+            label="Cancelar"
+            (buttonClick)="publishModalOpen.set(false)"
+          ></app-button>
+          <app-button
+            type="submit"
+            [disabled]="isPublishing()"
+            [label]="isPublishing() ? 'A publicar...' : 'Publicar'"
+          ></app-button>
+        </div>
+      </form>
+    </app-dialog-window>
+  }
+
+  <!-- Modal Histórico de Versões Power BI -->
+  @if (versionsModalOpen()) {
+    <app-dialog-window
+      title="Histórico de Relatórios Publicados"
+      [dialogWidthClasses]="'max-w-2xl'"
+      (dialogClosed)="versionsModalOpen.set(false)"
+    >
+      @if (versionsLoading()) {
+        <app-loading-indicator></app-loading-indicator>
+      } @else if (versions().length === 0) {
+        <p class="py-6 text-center text-sm text-gray-500">
+          Ainda não existem versões no histórico.
+        </p>
+      } @else {
+        <div class="max-h-96 overflow-y-auto">
+          <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
+            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-3 py-2">Ficheiro</th>
+                <th class="px-3 py-2">Tamanho</th>
+                <th class="px-3 py-2">Data</th>
+                @if (canDelete()) {
+                  <th class="px-3 py-2 text-right">Ação</th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (item of versions(); track item.key) {
+                <tr>
+                  <td class="px-3 py-2 font-medium text-gray-900">
+                    {{ item.name }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2 text-gray-600">
+                    {{ formatSize(item.size) }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2 text-gray-600">
+                    {{ formatDate(item.lastModified) }}
+                  </td>
+                  @if (canDelete()) {
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      <button
+                        type="button"
+                        [disabled]="isRestoring()"
+                        (click)="restoreVersion(item)"
+                        class="rounded-md bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100 disabled:opacity-50"
+                      >
+                        Repor
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-dialog-window>
   }
 
   <!-- Modal Nova Pasta -->

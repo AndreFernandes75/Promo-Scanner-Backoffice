@@ -5,6 +5,8 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faArrowLeft,
   faArrowUpRightFromSquare,
+  faChartLine,
+  faClockRotateLeft,
   faCloudArrowUp,
   faDownload,
   faFile,
@@ -22,6 +24,9 @@ import {
   ConfirmationDialogService,
   DriveEntry,
   DriveService,
+  RelatorioEstadoResponse,
+  RelatorioPowerBiService,
+  RelatorioVersaoItem,
   RoleMappingService,
   SNACKBAR_DURATION_DEFAULT,
   SnackbarService,
@@ -54,6 +59,7 @@ interface Breadcrumb {
 })
 export class DriveLayoutComponent implements OnInit {
   private driveService = inject(DriveService);
+  private relatorioService = inject(RelatorioPowerBiService);
   private confirmationDialog = inject(ConfirmationDialogService);
   private snackbar = inject(SnackbarService);
   private translate = inject(TranslateService);
@@ -67,6 +73,8 @@ export class DriveLayoutComponent implements OnInit {
   protected faRotate = faRotate;
   protected faArrowLeft = faArrowLeft;
   protected faArrowUpRightFromSquare = faArrowUpRightFromSquare;
+  protected faChartLine = faChartLine;
+  protected faClockRotateLeft = faClockRotateLeft;
 
   protected currentPrefix = signal<string>('');
   protected folders = signal<DriveEntry[]>([]);
@@ -79,6 +87,19 @@ export class DriveLayoutComponent implements OnInit {
 
   protected folderModalOpen = signal<boolean>(false);
   protected newFolderName = signal<string>('');
+
+  // Power BI publicação e histórico
+  protected powerBiEstado = signal<RelatorioEstadoResponse | null>(null);
+  protected powerBiLoading = signal<boolean>(false);
+  protected powerBiError = signal<string | null>(null);
+  protected isPublishing = signal<boolean>(false);
+  protected publishModalOpen = signal<boolean>(false);
+  protected publishTarget = signal<DriveEntry | null>(null);
+  protected publishSemana = signal<string>('');
+  protected versionsModalOpen = signal<boolean>(false);
+  protected versionsLoading = signal<boolean>(false);
+  protected versions = signal<RelatorioVersaoItem[]>([]);
+  protected isRestoring = signal<boolean>(false);
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
   protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));
@@ -113,6 +134,122 @@ export class DriveLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCurrentFolder();
+    this.loadPowerBiEstado();
+  }
+
+  protected async loadPowerBiEstado(): Promise<void> {
+    this.powerBiLoading.set(true);
+    this.powerBiError.set(null);
+    try {
+      const estado = await this.relatorioService.getEstado();
+      this.powerBiEstado.set(estado);
+    } catch (err: any) {
+      this.powerBiError.set(
+        err?.error?.error || err?.message || 'Não foi possível obter o estado do Power BI',
+      );
+    } finally {
+      this.powerBiLoading.set(false);
+    }
+  }
+
+  protected isXlsxFile(name: string): boolean {
+    return name.toLowerCase().endsWith('.xlsx');
+  }
+
+  protected openPublishModal(file: DriveEntry): void {
+    this.publishTarget.set(file);
+    const matchIso = file.name.match(/20\d{4}/);
+    const matchW = file.name.match(/(?:W|semana[_\s-]?)(\d{2})/i);
+    if (matchIso) {
+      this.publishSemana.set(matchIso[0]);
+    } else if (matchW) {
+      this.publishSemana.set(`2026${matchW[1]}`);
+    } else {
+      this.publishSemana.set('');
+    }
+    this.publishModalOpen.set(true);
+  }
+
+  protected async confirmPublish(): Promise<void> {
+    const target = this.publishTarget();
+    if (!target) return;
+    this.isPublishing.set(true);
+    try {
+      const resp = await this.relatorioService.publicar(
+        target.key,
+        this.publishSemana().trim() || 'sem',
+      );
+      this.publishModalOpen.set(false);
+      const pbiStatus = resp.powerBi?.status ?? '';
+      this.snackbar
+        .success(
+          'Relatório publicado no Power BI',
+          `${target.name} publicado (${pbiStatus})`,
+        )
+        .during(5000)
+        .show();
+      await this.loadPowerBiEstado();
+    } catch (err: any) {
+      const msg =
+        err?.error?.error ||
+        err?.message ||
+        'Erro ao publicar relatório para o Power BI';
+      const missing = err?.error?.missingSheets;
+      const detail = Array.isArray(missing) && missing.length
+        ? `${msg}: ${missing.join(', ')}`
+        : msg;
+      this.snackbar
+        .danger('Falha na publicação Power BI', detail)
+        .during(6000)
+        .show();
+    } finally {
+      this.isPublishing.set(false);
+    }
+  }
+
+  protected async openVersionsModal(): Promise<void> {
+    this.versionsModalOpen.set(true);
+    this.versionsLoading.set(true);
+    try {
+      const res = await this.relatorioService.getVersoes();
+      this.versions.set(res.items ?? []);
+    } catch (err: any) {
+      this.snackbar
+        .danger(
+          'Erro ao carregar histórico',
+          err?.error?.error || err?.message || 'Não foi possível listar versões',
+        )
+        .during(4000)
+        .show();
+    } finally {
+      this.versionsLoading.set(false);
+    }
+  }
+
+  protected async restoreVersion(item: RelatorioVersaoItem): Promise<void> {
+    this.isRestoring.set(true);
+    try {
+      const resp = await this.relatorioService.repor(item.key);
+      this.snackbar
+        .success(
+          'Versão reposta',
+          `${item.name} reposta no Power BI (${resp.powerBi?.status ?? 'OK'})`,
+        )
+        .during(5000)
+        .show();
+      this.versionsModalOpen.set(false);
+      await this.loadPowerBiEstado();
+    } catch (err: any) {
+      this.snackbar
+        .danger(
+          'Erro ao repor versão',
+          err?.error?.error || err?.message || 'Não foi possível repor a versão',
+        )
+        .during(5000)
+        .show();
+    } finally {
+      this.isRestoring.set(false);
+    }
   }
 
   protected async loadCurrentFolder(): Promise<void> {
