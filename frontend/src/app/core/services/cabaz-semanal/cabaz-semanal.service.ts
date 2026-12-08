@@ -114,7 +114,7 @@ export class CabazSemanalService {
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {
-    return this.appConfig.appConfiguration?.useMockData ?? true;
+    return false;
   }
 
   private get endpoint(): string {
