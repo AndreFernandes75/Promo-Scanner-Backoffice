@@ -203,7 +203,7 @@ export class CabazRecolhaService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<CabazRecolha[]>(this.loadFromStorage());
+  private itemsSignal = signal<CabazRecolha[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {

@@ -64,7 +64,7 @@ export class ArtigoConcorrenciaService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<ArtigoConcorrencia[]>(this.loadFromStorage());
+  private itemsSignal = signal<ArtigoConcorrencia[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {

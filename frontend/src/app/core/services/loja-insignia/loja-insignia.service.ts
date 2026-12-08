@@ -21,7 +21,7 @@ export class LojaInsigniaService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<LojaInsignia[]>(this.loadFromStorage());
+  private itemsSignal = signal<LojaInsignia[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {

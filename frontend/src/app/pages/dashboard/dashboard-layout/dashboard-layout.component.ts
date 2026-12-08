@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -121,7 +121,7 @@ import { ButtonComponent } from 'shared';
     </div>
   `,
 })
-export class DashboardLayoutComponent implements OnInit {
+export class DashboardLayoutComponent {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
   private router = inject(Router);
@@ -144,22 +144,28 @@ export class DashboardLayoutComponent implements OnInit {
     concorrencia: number;
     lojas: number;
   } | null>(null);
+  private loadedSummary = false;
 
-  ngOnInit(): void {
-    const apiUrl = this.appConfig.appConfiguration?.apiUrl;
-    if (apiUrl && this.isLoggedIn) {
-      this.http
-        .get<{
-          recolhas: number;
-          cabaz: number;
-          concorrencia: number;
-          lojas: number;
-        }>(`${apiUrl}/backoffice/summary`)
-        .subscribe({
-          next: (s) => this.summaryCounts.set(s),
-          error: () => {},
-        });
-    }
+  constructor() {
+    effect(() => {
+      const apiUrl = this.appConfig.appConfiguration?.apiUrl;
+      if (apiUrl && this.isLoggedIn && !this.loadedSummary) {
+        this.loadedSummary = true;
+        this.http
+          .get<{
+            recolhas: number;
+            cabaz: number;
+            concorrencia: number;
+            lojas: number;
+          }>(`${apiUrl}/backoffice/summary`)
+          .subscribe({
+            next: (s) => this.summaryCounts.set(s),
+            error: () => {
+              this.loadedSummary = false;
+            },
+          });
+      }
+    });
   }
 
   protected kpiCards = computed(() => {

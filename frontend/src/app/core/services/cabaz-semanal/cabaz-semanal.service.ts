@@ -110,7 +110,7 @@ export class CabazSemanalService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<CabazSemanal[]>(this.loadFromStorage());
+  private itemsSignal = signal<CabazSemanal[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {
