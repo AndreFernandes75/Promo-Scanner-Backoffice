@@ -41,7 +41,7 @@ export class TableComponent {
   truncateLength = input<number>(36);
   createLabelKey = input<string | undefined>(undefined);
   exportFileName = input<string>('export.csv');
-  pageSize = input<number>(DEFAULT_PAGE_SIZE);
+  pageSize = input<number>(50);
 
   create = output<void>();
 

@@ -132,10 +132,10 @@ import {
         </div>
       } @else {
         <div
-          class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+          class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
         >
           <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
-            <thead class="bg-primary-500 text-white">
+            <thead class="sticky top-0 z-10 bg-primary-500 text-white shadow-sm">
               <tr>
                 @if (canWrite()) {
                   <th class="w-10 px-3 py-3">
