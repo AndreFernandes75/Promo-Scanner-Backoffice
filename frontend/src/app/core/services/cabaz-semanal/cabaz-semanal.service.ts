@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 import { CabazSemanal } from 'core/models';
 import { AppConfigurationService } from 'core/services/app-configuration/app-configuration.service';
@@ -118,7 +118,14 @@ export class CabazSemanalService {
   }
 
   private get endpoint(): string {
-    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/cabaz-semanal`;
+    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/backoffice/cabaz-semanal`;
+  }
+
+  public getSemanas(): Observable<string[]> {
+    if (this.useMock) {
+      return of(['202648']);
+    }
+    return this.http.get<string[]>(`${this.endpoint}/semanas`);
   }
 
   private loadFromStorage(): CabazSemanal[] {
@@ -142,12 +149,16 @@ export class CabazSemanalService {
     }
   }
 
-  public getAll(): Observable<CabazSemanal[]> {
+  public getAll(semana?: string): Observable<CabazSemanal[]> {
     if (this.useMock) {
       return of(this.itemsSignal());
     }
+    let params = new HttpParams();
+    if (semana) {
+      params = params.set('semana', semana);
+    }
     return this.http
-      .get<CabazSemanal[]>(this.endpoint)
+      .get<CabazSemanal[]>(this.endpoint, { params })
       .pipe(tap((list) => this.itemsSignal.set(list)));
   }
 

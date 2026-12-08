@@ -72,7 +72,7 @@ export class ArtigoConcorrenciaService {
   }
 
   private get endpoint(): string {
-    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/artigos-concorrencia`;
+    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/backoffice/artigos-concorrencia`;
   }
 
   private loadFromStorage(): ArtigoConcorrencia[] {

@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -13,6 +14,7 @@ import {
   faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
 import {
+  AppConfigurationService,
   ArtigoConcorrenciaService,
   AuthService,
   CabazRecolhaService,
@@ -119,7 +121,9 @@ import { ButtonComponent } from 'shared';
     </div>
   `,
 })
-export class DashboardLayoutComponent {
+export class DashboardLayoutComponent implements OnInit {
+  private http = inject(HttpClient);
+  private appConfig = inject(AppConfigurationService);
   private router = inject(Router);
   private authService = inject(AuthService);
   private snackbarService = inject(SnackbarService);
@@ -134,32 +138,59 @@ export class DashboardLayoutComponent {
   protected faKey = faKey;
   protected faUserShield = faUserShield;
 
-  protected kpiCards = computed(() => [
-    {
-      labelKey: 'dashboard.cards.recolhas',
-      count: this.recolhaService.items().length,
-      icon: faBarcode,
-      route: '/operations/cabaz-recolha',
-    },
-    {
-      labelKey: 'dashboard.cards.cabaz',
-      count: this.cabazService.items().length,
-      icon: faBasketShopping,
-      route: '/operations/cabaz-semanal',
-    },
-    {
-      labelKey: 'dashboard.cards.concorrencia',
-      count: this.concorrenciaService.items().length,
-      icon: faScaleBalanced,
-      route: '/operations/artigos-concorrencia',
-    },
-    {
-      labelKey: 'dashboard.cards.lojas',
-      count: this.lojaService.items().length,
-      icon: faStore,
-      route: '/operations/lojas-insignias',
-    },
-  ]);
+  private summaryCounts = signal<{
+    recolhas: number;
+    cabaz: number;
+    concorrencia: number;
+    lojas: number;
+  } | null>(null);
+
+  ngOnInit(): void {
+    const apiUrl = this.appConfig.appConfiguration?.apiUrl;
+    if (apiUrl && this.isLoggedIn) {
+      this.http
+        .get<{
+          recolhas: number;
+          cabaz: number;
+          concorrencia: number;
+          lojas: number;
+        }>(`${apiUrl}/backoffice/summary`)
+        .subscribe({
+          next: (s) => this.summaryCounts.set(s),
+          error: () => {},
+        });
+    }
+  }
+
+  protected kpiCards = computed(() => {
+    const s = this.summaryCounts();
+    return [
+      {
+        labelKey: 'dashboard.cards.recolhas',
+        count: s ? s.recolhas : this.recolhaService.items().length,
+        icon: faBarcode,
+        route: '/operations/cabaz-recolha',
+      },
+      {
+        labelKey: 'dashboard.cards.cabaz',
+        count: s ? s.cabaz : this.cabazService.items().length,
+        icon: faBasketShopping,
+        route: '/operations/cabaz-semanal',
+      },
+      {
+        labelKey: 'dashboard.cards.concorrencia',
+        count: s ? s.concorrencia : this.concorrenciaService.items().length,
+        icon: faScaleBalanced,
+        route: '/operations/artigos-concorrencia',
+      },
+      {
+        labelKey: 'dashboard.cards.lojas',
+        count: s ? s.lojas : this.lojaService.items().length,
+        icon: faStore,
+        route: '/operations/lojas-insignias',
+      },
+    ];
+  });
 
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn;

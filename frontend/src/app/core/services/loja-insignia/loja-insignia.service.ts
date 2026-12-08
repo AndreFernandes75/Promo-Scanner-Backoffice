@@ -29,7 +29,7 @@ export class LojaInsigniaService {
   }
 
   private get endpoint(): string {
-    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/lojas-insignias`;
+    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/backoffice/lojas-insignias`;
   }
 
   private loadFromStorage(): LojaInsignia[] {

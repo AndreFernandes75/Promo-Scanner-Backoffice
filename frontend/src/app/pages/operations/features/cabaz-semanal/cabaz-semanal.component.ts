@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -18,16 +19,34 @@ import { RecordFormModalComponent } from 'pages/operations/components/record-for
 @Component({
   selector: 'app-cabaz-semanal',
   standalone: true,
-  imports: [TranslateModule, TableComponent, RecordFormModalComponent],
+  imports: [FormsModule, TranslateModule, TableComponent, RecordFormModalComponent],
   template: `
     <div class="mx-auto max-w-7xl p-6">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-primary-700">
-          {{ 'operations.cabaz.title' | translate }}
-        </h1>
-        <p class="mt-1 text-sm text-gray-600">
-          {{ 'operations.cabaz.subtitle' | translate }}
-        </p>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-primary-700">
+            {{ 'operations.cabaz.title' | translate }}
+          </h1>
+          <p class="mt-1 text-sm text-gray-600">
+            {{ 'operations.cabaz.subtitle' | translate }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+            Semana:
+          </label>
+          <select
+            [ngModel]="selectedSemana()"
+            (ngModelChange)="onSemanaChange($event)"
+            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
+          >
+            @for (sem of semanas(); track sem) {
+              <option [value]="sem">{{ sem }}</option>
+            }
+            <option value="ALL">Todas</option>
+          </select>
+        </div>
       </div>
 
       <app-table
@@ -60,6 +79,8 @@ export class CabazSemanalComponent implements OnInit {
   private roleMapping = inject(RoleMappingService);
 
   protected items = this.service.items;
+  protected semanas = signal<string[]>([]);
+  protected selectedSemana = signal<string>('');
   protected modalOpen = signal(false);
   protected editingRecord = signal<CabazSemanal | null>(null);
 
@@ -192,7 +213,18 @@ export class CabazSemanalComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.service.getAll().subscribe();
+    this.service.getSemanas().subscribe((sems) => {
+      this.semanas.set(sems);
+      if (sems.length > 0 && !this.selectedSemana()) {
+        this.selectedSemana.set(sems[0]);
+      }
+      this.service.getAll(this.selectedSemana() || undefined).subscribe();
+    });
+  }
+
+  protected onSemanaChange(sem: string): void {
+    this.selectedSemana.set(sem);
+    this.service.getAll(sem).subscribe();
   }
 
   protected openCreate(): void {

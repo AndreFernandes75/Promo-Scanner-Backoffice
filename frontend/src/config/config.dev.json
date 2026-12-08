@@ -1,6 +1,6 @@
 {
   "apiUrl": "http://159.173.143.87:8080/api",
-  "useMockData": true,
+  "useMockData": false,
   "enableDevDemoLogin": false,
   "keycloak": {
     "account": "http://159.173.143.87:8085/realms/promoscanner/account",
