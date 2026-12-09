@@ -110,7 +110,7 @@ interface GroupMetric {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Seletor de Insígnia principal -->
+          <!-- Seletor de Insígnia principal com logos oficiais -->
           <div
             class="flex overflow-hidden rounded-lg border border-gray-300 bg-white text-xs font-bold"
           >
@@ -118,14 +118,19 @@ interface GroupMetric {
               <button
                 type="button"
                 (click)="selectedInsignia.set(ins)"
-                class="px-3 py-1.5 transition"
+                class="flex items-center gap-1.5 px-3 py-1.5 transition"
                 [class]="
                   selectedInsignia() === ins
                     ? 'bg-primary-600 text-white'
                     : 'text-gray-700 hover:bg-gray-100'
                 "
               >
-                {{ ins }}
+                <img
+                  [src]="insigniaLogo(ins)"
+                  [alt]="ins"
+                  class="h-4 w-4 rounded-sm bg-white object-contain p-0.5"
+                />
+                <span>{{ ins }}</span>
               </button>
             }
           </div>
@@ -352,7 +357,16 @@ interface GroupMetric {
                 <tbody class="divide-y divide-gray-100">
                   @for (row of byInsignia(); track row.label) {
                     <tr class="hover:bg-primary-50/40">
-                      <td class="px-3 py-2 font-bold">{{ row.label }}</td>
+                      <td class="px-3 py-2 font-bold">
+                        <div class="flex items-center gap-2">
+                          <img
+                            [src]="insigniaLogo(row.label)"
+                            [alt]="row.label"
+                            class="h-5 w-5 rounded bg-white object-contain"
+                          />
+                          <span>{{ row.label }}</span>
+                        </div>
+                      </td>
                       <td
                         class="px-3 py-2 text-right font-bold"
                         [class]="indexColor(row.total)"
@@ -501,13 +515,20 @@ interface GroupMetric {
                   <th class="px-3 py-2.5 text-left">Código</th>
                   <th class="px-3 py-2.5 text-left">Descrição do Artigo</th>
                   <th class="px-3 py-2.5 text-left">Marca</th>
-                  <th class="px-3 py-2.5 text-right">PD</th>
-                  <th class="px-3 py-2.5 text-right">CNT</th>
-                  <th class="px-3 py-2.5 text-right">LIDL</th>
-                  <th class="px-3 py-2.5 text-right">MCD</th>
-                  <th class="px-3 py-2.5 text-right">AUCHAN</th>
-                  <th class="px-3 py-2.5 text-right">ITM</th>
-                  <th class="px-3 py-2.5 text-right">ALDI</th>
+                  <th class="px-3 py-2.5 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
+                      <span>PD</span>
+                    </div>
+                  </th>
+                  @for (ins of insignias; track ins) {
+                    <th class="px-3 py-2.5 text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
+                        <span>{{ ins }}</span>
+                      </div>
+                    </th>
+                  }
                   <th class="px-3 py-2.5 text-right">
                     VAR ({{ selectedInsignia() }})
                   </th>
@@ -607,7 +628,14 @@ interface GroupMetric {
                       {{ l.descricao }}
                     </td>
                     <td class="whitespace-nowrap px-3 py-2 font-semibold">
-                      {{ l.insignia }}
+                      <div class="flex items-center gap-1.5">
+                        <img
+                          [src]="insigniaLogo(l.insignia)"
+                          [alt]="l.insignia"
+                          class="h-4 w-4 rounded-sm bg-white object-contain"
+                        />
+                        <span>{{ l.insignia }}</span>
+                      </div>
                     </td>
                     <td class="whitespace-nowrap px-3 py-2 text-gray-600">
                       {{ l.loja }}
@@ -656,6 +684,30 @@ export class RelatorioWebComponent implements OnInit {
     'ALDI',
   ];
 
+  private readonly logoMap: Record<string, string> = {
+    PD: 'https://levelsource.pt/logos_insignias/pingo_doce.png',
+    CNT: 'https://levelsource.pt/logos_insignias/continente.png',
+    LIDL: 'https://levelsource.pt/logos_insignias/lidl.png',
+    MCD: 'https://levelsource.pt/logos_insignias/mercadona.png',
+    AUCHAN: 'https://levelsource.pt/logos_insignias/auchan.png',
+    ITM: 'https://levelsource.pt/logos_insignias/intermarche.png',
+    ALDI: 'https://levelsource.pt/logos_insignias/aldi.png',
+  };
+
+  private readonly insigniaOrder: Record<string, number> = {
+    PD: 1,
+    CNT: 2,
+    LIDL: 3,
+    MCD: 4,
+    AUCHAN: 5,
+    ITM: 6,
+    ALDI: 7,
+  };
+
+  protected insigniaLogo(ins: string): string {
+    return this.logoMap[(ins || '').toUpperCase()] || this.logoMap['PD'];
+  }
+
   protected readonly tabs: { id: ReportTab; label: string }[] = [
     { id: 'RESUMO', label: 'RESUMO' },
     { id: 'AREA', label: 'DETALHE POR ÁREA' },
@@ -702,23 +754,25 @@ export class RelatorioWebComponent implements OnInit {
     const q = this.searchText().trim().toLowerCase();
     const ins = this.selectedInsignia();
 
-    return this.artigos().filter((a) => {
-      if (dir && a.diretor !== dir) return false;
-      if (ges && a.gestor !== ges) return false;
-      if (area && a.area !== area) return false;
-      if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
-      if (q && !a.codigo.toLowerCase().includes(q) && !a.descricao.toLowerCase().includes(q)) {
-        return false;
-      }
-      if (pos) {
-        const v = a.vars[ins];
-        if (v == null) return false;
-        if (pos === 'HIGH' && !(v > 0.0001)) return false;
-        if (pos === 'LOW' && !(v < -0.0001)) return false;
-        if (pos === 'EQUAL' && Math.abs(v) > 0.0001) return false;
-      }
-      return true;
-    });
+    return this.artigos()
+      .filter((a) => {
+        if (dir && a.diretor !== dir) return false;
+        if (ges && a.gestor !== ges) return false;
+        if (area && a.area !== area) return false;
+        if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
+        if (q && !a.codigo.toLowerCase().includes(q) && !a.descricao.toLowerCase().includes(q)) {
+          return false;
+        }
+        if (pos) {
+          const v = a.vars[ins];
+          if (v == null) return false;
+          if (pos === 'HIGH' && !(v > 0.0001)) return false;
+          if (pos === 'LOW' && !(v < -0.0001)) return false;
+          if (pos === 'EQUAL' && Math.abs(v) > 0.0001) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.peso ?? 0) - (a.peso ?? 0));
   });
 
   protected filteredLevantamentos = computed(() => {
@@ -729,17 +783,24 @@ export class RelatorioWebComponent implements OnInit {
     const q = this.searchText().trim().toLowerCase();
     const ins = this.selectedInsignia();
 
-    return this.levantamentos().filter((l) => {
-      if (l.insignia !== ins) return false;
-      if (dir && l.diretor !== dir) return false;
-      if (ges && l.gestor !== ges) return false;
-      if (area && l.area !== area) return false;
-      if (marca && !l.tipoMarca.toUpperCase().includes(marca)) return false;
-      if (q && !l.codigo.toLowerCase().includes(q) && !l.descricao.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
+    return this.levantamentos()
+      .filter((l) => {
+        if (l.insignia !== ins) return false;
+        if (dir && l.diretor !== dir) return false;
+        if (ges && l.gestor !== ges) return false;
+        if (area && l.area !== area) return false;
+        if (marca && !l.tipoMarca.toUpperCase().includes(marca)) return false;
+        if (q && !l.codigo.toLowerCase().includes(q) && !l.descricao.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const oa = this.insigniaOrder[a.insignia] ?? 99;
+        const ob = this.insigniaOrder[b.insignia] ?? 99;
+        if (oa !== ob) return oa - ob;
+        return a.codigo.localeCompare(b.codigo);
+      });
   });
 
   protected resumoKpi = computed(() =>
@@ -824,12 +885,13 @@ export class RelatorioWebComponent implements OnInit {
     list: ArtigoWeb[],
     ins: InsigniaKey,
   ): GroupMetric {
-    let sumPd = 0,
-      sumConc = 0;
-    let sumPdMdd = 0,
-      sumConcMdd = 0;
-    let sumPdMdf = 0,
-      sumConcMdf = 0;
+    // Fórmula exata do Power BI (Highs.tmdl): média ponderada de (PD / Conc) pelo PESO
+    let numTotal = 0,
+      denTotal = 0;
+    let numMdd = 0,
+      denMdd = 0;
+    let numMdf = 0,
+      denMdf = 0;
     let count = 0,
       highs = 0,
       equals = 0,
@@ -839,9 +901,12 @@ export class RelatorioWebComponent implements OnInit {
       const pd = a.pd;
       const c = a.precos[ins];
       if (pd == null || c == null || pd <= 0 || c <= 0) continue;
-      const w = a.peso && a.peso > 0 ? a.peso : 1;
-      sumPd += pd * w;
-      sumConc += c * w;
+      const w = a.peso && a.peso > 0 ? a.peso : 0;
+      const ratio = pd / c;
+      if (w > 0) {
+        numTotal += ratio * w;
+        denTotal += w;
+      }
       count++;
 
       const v = a.vars[ins];
@@ -852,20 +917,22 @@ export class RelatorioWebComponent implements OnInit {
       }
 
       const m = (a.tipoMarca || '').toUpperCase();
-      if (m.includes('PROPRIA') || m.includes('PRÓPRIA')) {
-        sumPdMdd += pd * w;
-        sumConcMdd += c * w;
-      } else {
-        sumPdMdf += pd * w;
-        sumConcMdf += c * w;
+      if (w > 0) {
+        if (m.includes('PROPRIA') || m.includes('PRÓPRIA')) {
+          numMdd += ratio * w;
+          denMdd += w;
+        } else {
+          numMdf += ratio * w;
+          denMdf += w;
+        }
       }
     }
 
     return {
       label,
-      total: sumConc > 0 ? (sumPd / sumConc) * 100 : null,
-      mdd: sumConcMdd > 0 ? (sumPdMdd / sumConcMdd) * 100 : null,
-      mdf: sumConcMdf > 0 ? (sumPdMdf / sumConcMdf) * 100 : null,
+      total: denTotal > 0 ? (numTotal / denTotal) * 100 : null,
+      mdd: denMdd > 0 ? (numMdd / denMdd) * 100 : null,
+      mdf: denMdf > 0 ? (numMdf / denMdf) * 100 : null,
       count,
       highs,
       equals,
