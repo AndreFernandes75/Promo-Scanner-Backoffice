@@ -70,6 +70,15 @@ interface LevantamentoWeb {
   area: string;
 }
 
+interface RelatorioSemanaItem {
+  semanaNum: number;
+  semanaLabel: string;
+  key: string;
+  name: string;
+  updatedAt: string | null;
+  atual: boolean;
+}
+
 interface RelatorioWebResponse {
   semana: string;
   updatedAt: string | null;
@@ -101,11 +110,95 @@ interface GroupMetric {
     LoadingIndicatorComponent,
   ],
   template: `
+    @if (!selectedReportKey()) {
+      <!-- Ecrã de Seleção de Semanas (estilo Portal Pingo Doce) -->
+      <div class="flex min-h-[calc(100vh-110px)] flex-col items-center justify-center bg-slate-50 px-5 py-10">
+        <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+          <fa-icon [icon]="faChartColumn" class="text-2xl"></fa-icon>
+        </div>
+
+        <h1 class="text-center text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          Bem-vindo, <span class="text-emerald-600">Pingo Doce!</span>
+        </h1>
+        <p class="mt-2 text-center text-sm text-slate-500">
+          Aqui estão os relatórios compilados:
+        </p>
+
+        @if (errorMsg()) {
+          <div class="mt-6 max-w-md rounded-xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-800">
+            {{ errorMsg() }}
+          </div>
+        }
+
+        @if (isLoadingSemanas()) {
+          <div class="mt-10">
+            <app-loading-indicator></app-loading-indicator>
+          </div>
+        } @else {
+          <div class="mt-9 grid w-full max-w-2xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
+            @for (item of semanasList(); track item.key) {
+              <button
+                type="button"
+                (click)="openSemana(item)"
+                class="group relative flex flex-col items-center justify-center rounded-2xl border px-6 py-7 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                [class]="
+                  item.atual
+                    ? 'border-emerald-500 bg-emerald-50/80 shadow-sm hover:bg-emerald-50'
+                    : 'border-slate-200/80 bg-white shadow-sm hover:border-emerald-300'
+                "
+              >
+                @if (item.atual) {
+                  <span class="absolute -top-2.5 rounded-full bg-emerald-600 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+                    ATUAL
+                  </span>
+                }
+                <span
+                  class="text-[11px] font-bold uppercase tracking-widest"
+                  [class]="item.atual ? 'text-emerald-700' : 'text-slate-400'"
+                >
+                  SEMANA
+                </span>
+                <span
+                  class="mt-1 text-3xl font-extrabold"
+                  [class]="item.atual ? 'text-emerald-800' : 'text-slate-600 group-hover:text-emerald-700'"
+                >
+                  {{ item.semanaLabel }}
+                </span>
+              </button>
+            }
+          </div>
+
+          @if (semanasList().length === 0) {
+            <p class="mt-8 text-sm text-slate-500">
+              Ainda não existem relatórios publicados. Carrega e publica um ficheiro em Ficheiros &amp; Relatórios.
+            </p>
+          }
+        }
+
+        <!-- Rodapé institucional -->
+        <div class="mt-12 inline-flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-6 py-3 shadow-sm">
+          <img src="assets/logos/pingo_doce.png" alt="Pingo Doce" class="h-7 object-contain" />
+          <span class="h-6 w-px bg-slate-200"></span>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span>Powered by</span>
+            <img src="assets/logos/levelsource.png" alt="Levelsource" class="h-6 object-contain" />
+            <span>· © 2026</span>
+          </div>
+        </div>
+      </div>
+    } @else {
     <div class="mx-auto max-w-[1440px] p-5">
       <!-- Cabeçalho -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              (click)="backToSemanas()"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 shadow-sm transition hover:border-primary-400 hover:bg-primary-50 hover:text-primary-700"
+            >
+              ← Semanas
+            </button>
             <h1 class="text-2xl font-bold text-primary-700">
               Relatório Semanal de Preços
             </h1>
@@ -1114,6 +1207,7 @@ interface GroupMetric {
         }
       }
     </div>
+    }
   `,
 })
 export class RelatorioWebComponent {
@@ -1126,9 +1220,46 @@ export class RelatorioWebComponent {
     effect(() => {
       if (this.authService.isLoggedIn && !this.initialLoaded) {
         this.initialLoaded = true;
-        this.load(false);
+        this.loadSemanas();
       }
     });
+  }
+
+  protected semanasList = signal<RelatorioSemanaItem[]>([]);
+  protected isLoadingSemanas = signal<boolean>(false);
+  protected selectedReportKey = signal<string | null>(null);
+
+  protected async loadSemanas(): Promise<void> {
+    this.isLoadingSemanas.set(true);
+    this.errorMsg.set(null);
+    try {
+      const apiUrl = this.appConfig.appConfiguration?.apiUrl ?? '';
+      const res = await firstValueFrom(
+        this.http.get<{ items: RelatorioSemanaItem[] }>(
+          `${apiUrl}/backoffice/relatorio-web/semanas`,
+        ),
+      );
+      this.semanasList.set(res.items || []);
+    } catch (err: any) {
+      this.errorMsg.set(
+        err?.error?.error ||
+          err?.message ||
+          'Não foi possível carregar a lista de semanas.',
+      );
+    } finally {
+      this.isLoadingSemanas.set(false);
+    }
+  }
+
+  protected openSemana(item: RelatorioSemanaItem): void {
+    this.selectedReportKey.set(item.key);
+    this.pvpLimit.set(120);
+    this.levLimit.set(120);
+    this.load(false, item.key);
+  }
+
+  protected backToSemanas(): void {
+    this.selectedReportKey.set(null);
   }
 
   protected faRotate = faRotate;
@@ -1514,14 +1645,16 @@ export class RelatorioWebComponent {
     return this.byGestor();
   });
 
-  protected async load(forceRefresh: boolean): Promise<void> {
+  protected async load(forceRefresh: boolean, keyOverride?: string): Promise<void> {
     this.isLoading.set(true);
     this.errorMsg.set(null);
     try {
       const apiUrl = this.appConfig.appConfiguration?.apiUrl ?? '';
+      const key = keyOverride ?? this.selectedReportKey();
+      const keyParam = key ? `&key=${encodeURIComponent(key)}` : '';
       const res = await firstValueFrom(
         this.http.get<RelatorioWebResponse>(
-          `${apiUrl}/backoffice/relatorio-web/dados?refresh=${forceRefresh}`,
+          `${apiUrl}/backoffice/relatorio-web/dados?refresh=${forceRefresh}${keyParam}`,
         ),
       );
       this.semana.set(res.semana || '');
