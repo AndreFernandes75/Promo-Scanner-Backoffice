@@ -873,7 +873,7 @@ interface GroupMetric {
             </div>
           </div>
           <div
-            class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            class="h-[calc(100vh-385px)] min-h-[240px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-600 text-white">
@@ -1006,7 +1006,7 @@ interface GroupMetric {
             ></app-button>
           </div>
           <div
-            class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            class="h-[calc(100vh-385px)] min-h-[240px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-600 text-white">
