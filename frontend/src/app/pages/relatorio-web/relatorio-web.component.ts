@@ -84,6 +84,7 @@ interface GroupMetric {
   total: number | null;
   mdd: number | null;
   mdf: number | null;
+  pereciveis: number | null;
   count: number;
   highs: number;
   equals: number;
@@ -371,6 +372,78 @@ interface GroupMetric {
             </div>
           </div>
 
+          <!-- Gráfico Empilhado: Índices c/ Promoções por Insígnia (estilo Power BI) -->
+          <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm">
+            <h2 class="mb-5 text-center text-sm font-bold text-gray-800">
+              Índices c/ Promoções por Insígnia
+            </h2>
+            <div class="mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 sm:gap-7">
+              @for (row of byInsignia(); track row.label) {
+                <div class="flex flex-col items-center">
+                  <div class="flex w-14 flex-col overflow-hidden rounded-t-md shadow-sm sm:w-16">
+                    <!-- Perecíveis (topo - azul muito claro) -->
+                    <div
+                      class="flex h-11 items-center justify-center text-xs font-extrabold text-gray-900"
+                      style="background:#93c5fd"
+                      [title]="'Perecíveis: ' + fmtIndex(row.pereciveis)"
+                    >
+                      {{ row.pereciveis != null ? row.pereciveis.toFixed(0) : '—' }}
+                    </div>
+                    <!-- MDF (azul médio-claro) -->
+                    <div
+                      class="flex h-11 items-center justify-center text-xs font-extrabold text-gray-900"
+                      style="background:#60a5fa"
+                      [title]="'MDF: ' + fmtIndex(row.mdf)"
+                    >
+                      {{ row.mdf != null ? row.mdf.toFixed(0) : '—' }}
+                    </div>
+                    <!-- MDD (azul royal) -->
+                    <div
+                      class="flex h-11 items-center justify-center text-xs font-extrabold text-white"
+                      style="background:#2563eb"
+                      [title]="'MDD: ' + fmtIndex(row.mdd)"
+                    >
+                      {{ row.mdd != null ? row.mdd.toFixed(0) : '—' }}
+                    </div>
+                    <!-- Total (base - azul marinho) -->
+                    <div
+                      class="flex h-11 items-center justify-center text-xs font-extrabold text-white"
+                      style="background:#1e3a8a"
+                      [title]="'Total: ' + fmtIndex(row.total)"
+                    >
+                      {{ row.total != null ? row.total.toFixed(0) : '—' }}
+                    </div>
+                  </div>
+                  <div class="mt-3 flex h-10 items-center justify-center">
+                    <img
+                      [src]="insigniaLogo(row.label)"
+                      [alt]="row.label"
+                      class="max-h-9 max-w-[56px] object-contain"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-gray-700">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-3 w-3 rounded-sm" style="background:#1e3a8a"></span>
+                <span>Total</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-3 w-3 rounded-sm" style="background:#2563eb"></span>
+                <span>MDD</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-3 w-3 rounded-sm" style="background:#60a5fa"></span>
+                <span>MDF</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block h-3 w-3 rounded-sm" style="background:#93c5fd"></span>
+                <span>Perecíveis</span>
+              </span>
+            </div>
+          </div>
+
           <!-- Resumo por Insígnia + Diretores + Gestores -->
           <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div
@@ -426,38 +499,58 @@ interface GroupMetric {
             <div
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
-              <h2 class="mb-3 text-sm font-bold text-gray-800">
-                Índice por Diretor ({{ insigniaLabel() }})
-              </h2>
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-gray-800">
+                  Índice por Diretor ({{ insigniaLabel() }})
+                </h2>
+                <div class="inline-flex overflow-hidden rounded-md border border-gray-300 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(false)"
+                    class="px-2 py-0.5 transition"
+                    [class]="!showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    Nº
+                  </button>
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(true)"
+                    class="border-l border-gray-300 px-2 py-0.5 transition"
+                    [class]="showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    %
+                  </button>
+                </div>
+              </div>
               <div class="max-h-80 overflow-y-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
                   <thead class="sticky top-0 bg-primary-500 text-white">
                     <tr>
-                      <th class="px-3 py-2 text-left">Diretor</th>
-                      <th class="px-3 py-2 text-right">Total</th>
-                      <th class="px-3 py-2 text-right">MDD</th>
-                      <th class="px-3 py-2 text-right">MDF</th>
-                      <th class="px-3 py-2 text-right">HIGH</th>
+                      <th class="px-2.5 py-2 text-left">Diretor</th>
+                      <th class="px-2 py-2 text-right">Total</th>
+                      <th class="px-2 py-2 text-right">HIGH</th>
+                      <th class="px-2 py-2 text-right">EQ</th>
+                      <th class="px-2 py-2 text-right">LOW</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-gray-100">
                     @for (row of byDiretor(); track row.label) {
                       <tr class="hover:bg-primary-50/40">
-                        <td class="px-3 py-2 font-medium">{{ row.label }}</td>
+                        <td class="px-2.5 py-2 font-medium">{{ row.label }}</td>
                         <td
-                          class="px-3 py-2 text-right font-bold"
+                          class="px-2 py-2 text-right font-bold"
                           [class]="indexColor(row.total)"
                         >
                           {{ fmtIndex(row.total) }}
                         </td>
-                        <td class="px-3 py-2 text-right">
-                          {{ fmtIndex(row.mdd) }}
+                        <td class="px-2 py-2 text-right font-semibold text-red-600">
+                          {{ fmtHelCount(row.highs, row.count) }}
                         </td>
-                        <td class="px-3 py-2 text-right">
-                          {{ fmtIndex(row.mdf) }}
+                        <td class="px-2 py-2 text-right text-gray-600">
+                          {{ fmtHelCount(row.equals, row.count) }}
                         </td>
-                        <td class="px-3 py-2 text-right text-red-600">
-                          {{ row.highs }}
+                        <td class="px-2 py-2 text-right font-semibold text-emerald-600">
+                          {{ fmtHelCount(row.lows, row.count) }}
                         </td>
                       </tr>
                     }
@@ -469,38 +562,58 @@ interface GroupMetric {
             <div
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
-              <h2 class="mb-3 text-sm font-bold text-gray-800">
-                Índice por Gestor ({{ insigniaLabel() }})
-              </h2>
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-gray-800">
+                  Índice por Gestor ({{ insigniaLabel() }})
+                </h2>
+                <div class="inline-flex overflow-hidden rounded-md border border-gray-300 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(false)"
+                    class="px-2 py-0.5 transition"
+                    [class]="!showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    Nº
+                  </button>
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(true)"
+                    class="border-l border-gray-300 px-2 py-0.5 transition"
+                    [class]="showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    %
+                  </button>
+                </div>
+              </div>
               <div class="max-h-80 overflow-y-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
                   <thead class="sticky top-0 bg-primary-500 text-white">
                     <tr>
-                      <th class="px-3 py-2 text-left">Gestor</th>
-                      <th class="px-3 py-2 text-right">Total</th>
-                      <th class="px-3 py-2 text-right">MDD</th>
-                      <th class="px-3 py-2 text-right">MDF</th>
-                      <th class="px-3 py-2 text-right">HIGH</th>
+                      <th class="px-2.5 py-2 text-left">Gestor</th>
+                      <th class="px-2 py-2 text-right">Total</th>
+                      <th class="px-2 py-2 text-right">HIGH</th>
+                      <th class="px-2 py-2 text-right">EQ</th>
+                      <th class="px-2 py-2 text-right">LOW</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-gray-100">
                     @for (row of byGestor(); track row.label) {
                       <tr class="hover:bg-primary-50/40">
-                        <td class="px-3 py-2 font-medium">{{ row.label }}</td>
+                        <td class="px-2.5 py-2 font-medium">{{ row.label }}</td>
                         <td
-                          class="px-3 py-2 text-right font-bold"
+                          class="px-2 py-2 text-right font-bold"
                           [class]="indexColor(row.total)"
                         >
                           {{ fmtIndex(row.total) }}
                         </td>
-                        <td class="px-3 py-2 text-right">
-                          {{ fmtIndex(row.mdd) }}
+                        <td class="px-2 py-2 text-right font-semibold text-red-600">
+                          {{ fmtHelCount(row.highs, row.count) }}
                         </td>
-                        <td class="px-3 py-2 text-right">
-                          {{ fmtIndex(row.mdf) }}
+                        <td class="px-2 py-2 text-right text-gray-600">
+                          {{ fmtHelCount(row.equals, row.count) }}
                         </td>
-                        <td class="px-3 py-2 text-right text-red-600">
-                          {{ row.highs }}
+                        <td class="px-2 py-2 text-right font-semibold text-emerald-600">
+                          {{ fmtHelCount(row.lows, row.count) }}
                         </td>
                       </tr>
                     }
@@ -561,7 +674,7 @@ interface GroupMetric {
             </div>
 
             <!-- Painel Direito: 3 Gráficos Verticais por Insígnia (Total, MDD, MDF) -->
-            <div class="space-y-4 lg:col-span-8">
+            <div class="space-y-5 lg:col-span-8">
               @for (
                 chart of [
                   { title: 'Índice c/ Promoções', field: 'total' },
@@ -571,40 +684,40 @@ interface GroupMetric {
                 track chart.field
               ) {
                 <div
-                  class="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm"
+                  class="rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm"
                 >
-                  <h3 class="mb-4 text-center text-xs font-bold uppercase tracking-wide text-gray-700">
+                  <h3 class="mb-5 text-center text-sm font-bold tracking-wide text-gray-800">
                     {{ chart.title }}
                   </h3>
-                  <div class="grid grid-cols-6 items-end gap-3 px-2 sm:gap-5 sm:px-6">
+                  <div class="grid grid-cols-6 items-end gap-4 px-2 sm:gap-6 sm:px-6">
                     @for (row of detailInsigniaMetrics(); track row.label) {
                       <div class="flex flex-col items-center">
-                        <div class="flex h-36 w-full items-end justify-center">
+                        <div class="flex h-52 w-full items-end justify-center border-b border-gray-100 pb-1">
                           @if (metricVal(row, chart.field); as val) {
                             <div
-                              class="flex w-10 items-center justify-center rounded-t-md shadow-sm transition-all sm:w-12"
+                              class="flex w-12 items-center justify-center rounded-t-lg shadow-md transition-all sm:w-16"
                               [style.height.%]="verticalBarHeight(val)"
                               [style.background]="insigniaBarGradient(row.label)"
                               [style.color]="row.label === 'LIDL' ? '#1f2937' : '#ffffff'"
                               [title]="row.label + ': ' + val.toFixed(1)"
                             >
-                              <span class="text-xs font-extrabold">
+                              <span class="text-sm font-extrabold">
                                 {{ val.toFixed(0) }}
                               </span>
                             </div>
                           } @else {
                             <div
-                              class="flex h-8 w-10 items-center justify-center rounded-t-md bg-gray-100 text-[10px] font-semibold text-gray-400 sm:w-12"
+                              class="flex h-10 w-12 items-center justify-center rounded-t-lg bg-gray-100 text-xs font-semibold text-gray-400 sm:w-16"
                             >
                               —
                             </div>
                           }
                         </div>
-                        <div class="mt-2.5 flex h-9 items-center justify-center">
+                        <div class="mt-3 flex h-11 items-center justify-center">
                           <img
                             [src]="insigniaLogo(row.label)"
                             [alt]="row.label"
-                            class="max-h-8 max-w-[48px] object-contain"
+                            class="max-h-10 max-w-[60px] object-contain"
                           />
                         </div>
                       </div>
@@ -673,7 +786,7 @@ interface GroupMetric {
             </div>
           </div>
           <div
-            class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-500 text-white">
@@ -810,7 +923,7 @@ interface GroupMetric {
             ></app-button>
           </div>
           <div
-            class="max-h-[65vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-500 text-white">
@@ -959,6 +1072,13 @@ export class RelatorioWebComponent {
   protected selectedInsignia = signal<InsigniaFilter>('ALL');
   protected showDesc = signal<boolean>(false);
   protected showHist = signal<boolean>(false);
+  protected showPctResumo = signal<boolean>(false);
+
+  protected fmtHelCount(val: number, total: number): string {
+    if (!this.showPctResumo()) return String(val);
+    if (!total) return '0%';
+    return `${Math.round((val / total) * 100)}%`;
+  }
 
   protected histWeeks = computed<string[]>(() => {
     const raw = (this.semana() || '').replace(/\D/g, '');
@@ -1276,6 +1396,8 @@ export class RelatorioWebComponent {
       denMdd = 0;
     let numMdf = 0,
       denMdf = 0;
+    let numPerec = 0,
+      denPerec = 0;
     let count = 0,
       highs = 0,
       equals = 0,
@@ -1286,7 +1408,9 @@ export class RelatorioWebComponent {
       if (pd == null || pd <= 0) continue;
       const w = a.peso && a.peso > 0 ? a.peso : 0;
       const m = (a.tipoMarca || '').toUpperCase();
+      const areaU = (a.area || '').toUpperCase();
       const isMdd = m.includes('PROPRIA') || m.includes('PRÓPRIA');
+      const isPerec = m.includes('PEREC') || areaU.includes('PEREC');
 
       for (const ins of targets) {
         const c = a.precos[ins];
@@ -1295,7 +1419,10 @@ export class RelatorioWebComponent {
         if (w > 0) {
           numTotal += ratio * w;
           denTotal += w;
-          if (isMdd) {
+          if (isPerec) {
+            numPerec += ratio * w;
+            denPerec += w;
+          } else if (isMdd) {
             numMdd += ratio * w;
             denMdd += w;
           } else {
@@ -1318,6 +1445,7 @@ export class RelatorioWebComponent {
       total: denTotal > 0 ? (numTotal / denTotal) * 100 : null,
       mdd: denMdd > 0 ? (numMdd / denMdd) * 100 : null,
       mdf: denMdf > 0 ? (numMdf / denMdf) * 100 : null,
+      pereciveis: denPerec > 0 ? (numPerec / denPerec) * 100 : null,
       count,
       highs,
       equals,
