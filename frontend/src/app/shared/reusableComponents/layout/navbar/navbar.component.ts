@@ -76,15 +76,12 @@ import { NavbarButton } from 'core/models';
 
         @if (isLoggedIn()) {
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              (click)="!isDemoSession() && profileClick.emit()"
-              class="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs hover:bg-white/20"
-              [title]="'navbar.auth.profile' | translate"
+            <div
+              class="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs"
             >
               <fa-icon [icon]="faUserShield"></fa-icon>
               <span class="font-semibold">{{ displayName() }}</span>
-            </button>
+            </div>
             <button
               type="button"
               (click)="logoutClick.emit()"
