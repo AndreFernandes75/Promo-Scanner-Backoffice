@@ -781,7 +781,7 @@ interface GroupMetric {
                         }
                       </td>
                       @if (showDesc()) {
-                        <td class="max-w-[180px] truncate px-2 py-2 text-[11px] text-gray-600" [title]="a.descs?.[ins] || ''">
+                        <td class="min-w-[200px] max-w-[240px] whitespace-normal break-words px-2 py-1.5 text-[11px] leading-snug text-gray-700">
                           {{ a.descs?.[ins] || '—' }}
                         </td>
                       }
@@ -1372,8 +1372,7 @@ export class RelatorioWebComponent {
 
   protected fmtVar(v: number | null): string {
     if (v == null) return '—';
-    const pct = v * 100;
-    return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+    return `${v > 0 ? '+' : ''}${v.toFixed(2)} €`;
   }
 
   protected indexColor(v: number | null): string {
