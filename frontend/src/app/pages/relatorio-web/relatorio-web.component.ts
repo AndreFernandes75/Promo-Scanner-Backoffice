@@ -27,9 +27,12 @@ interface ArtigoWeb {
   descricao: string;
   umv: string;
   tipoMarca: string;
+  codArea?: string;
   area: string;
+  codDivisao?: string;
   divisao: string;
   categoria: string;
+  subCategoria?: string;
   gestor: string;
   diretor: string;
   peso: number | null;
@@ -37,6 +40,8 @@ interface ArtigoWeb {
   precos: Record<InsigniaKey, number | null>;
   promos?: Record<'PD' | InsigniaKey, boolean>;
   convertido?: Record<InsigniaKey, boolean>;
+  descs?: Record<InsigniaKey, string>;
+  historico?: Record<'PD' | InsigniaKey, (number | null)[]>;
   vars: Record<InsigniaKey, number | null>;
   semanasHel: Record<'CNT' | 'LIDL' | 'MCD', number | null>;
 }
@@ -584,7 +589,7 @@ interface GroupMetric {
         <!-- TAB 5: PVP POR ARTIGO (MATRIZ) -->
         @if (activeTab() === 'PVP') {
           <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-            <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-wrap items-center gap-3">
               <span class="inline-flex items-center gap-1">
                 <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" class="h-3.5 w-3.5" />
                 <span>Em Promoção</span>
@@ -596,12 +601,30 @@ interface GroupMetric {
                 H (Ns) = Semanas HIGH
               </span>
             </div>
-            <app-button
-              [isSecondary]="true"
-              [leftIcon]="faDownload"
-              label="Exportar Excel"
-              (buttonClick)="exportPvpExcel()"
-            ></app-button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                (click)="showDesc.set(!showDesc())"
+                class="rounded-md px-3 py-1.5 text-xs font-semibold text-white transition"
+                [class]="showDesc() ? 'bg-blue-700 hover:bg-blue-800' : 'bg-gray-700 hover:bg-gray-800'"
+              >
+                {{ showDesc() ? 'Esconder Descrições' : 'Mostrar Descrições' }}
+              </button>
+              <button
+                type="button"
+                (click)="showHist.set(!showHist())"
+                class="rounded-md px-3 py-1.5 text-xs font-semibold text-white transition"
+                [class]="showHist() ? 'bg-purple-700 hover:bg-purple-800' : 'bg-gray-700 hover:bg-gray-800'"
+              >
+                {{ showHist() ? 'Esconder Histórico' : 'Mostrar Histórico' }}
+              </button>
+              <app-button
+                [isSecondary]="true"
+                [leftIcon]="faDownload"
+                label="Exportar Excel"
+                (buttonClick)="exportPvpExcel()"
+              ></app-button>
+            </div>
           </div>
           <div
             class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
@@ -613,6 +636,13 @@ interface GroupMetric {
                   <th class="px-2.5 py-2.5 text-left">Descrição do Artigo</th>
                   <th class="px-2 py-2.5 text-left">UMV</th>
                   <th class="px-2 py-2.5 text-left">Marca</th>
+                  @if (showHist()) {
+                    @for (wk of histWeeks(); track wk) {
+                      <th class="border-l border-white/15 bg-emerald-700/80 px-1.5 py-2.5 text-center text-[10px]">
+                        PD {{ wk }}
+                      </th>
+                    }
+                  }
                   <th class="border-l border-white/20 px-2.5 py-2.5 text-right">
                     <div class="inline-flex items-center gap-1">
                       <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
@@ -620,6 +650,13 @@ interface GroupMetric {
                     </div>
                   </th>
                   @for (ins of visibleInsignias(); track ins) {
+                    @if (showHist()) {
+                      @for (wk of histWeeks(); track wk) {
+                        <th class="border-l border-white/15 bg-slate-700/80 px-1.5 py-2.5 text-center text-[10px]">
+                          {{ ins }} {{ wk }}
+                        </th>
+                      }
+                    }
                     <th class="border-l border-white/25 px-2 py-2.5 text-right">
                       <div class="inline-flex items-center gap-1">
                         <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
@@ -628,6 +665,9 @@ interface GroupMetric {
                     </th>
                     <th class="px-1.5 py-2.5 text-right">VAR</th>
                     <th class="px-1.5 py-2.5 text-center">HIGH</th>
+                    @if (showDesc()) {
+                      <th class="px-2 py-2.5 text-left">Desc. {{ ins }}</th>
+                    }
                   }
                 </tr>
               </thead>
@@ -646,6 +686,13 @@ interface GroupMetric {
                     <td class="whitespace-nowrap px-2 py-2 text-gray-500">
                       {{ a.tipoMarca }}
                     </td>
+                    @if (showHist()) {
+                      @for (hp of histValues(a, 'PD'); track $index) {
+                        <td class="whitespace-nowrap border-l border-gray-100 bg-emerald-50/50 px-1.5 py-2 text-right text-[11px] text-gray-700">
+                          {{ fmtPriceShort(hp) }}
+                        </td>
+                      }
+                    }
                     <td class="whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right font-bold text-primary-800">
                       <span>{{ fmtPrice(a.pd) }}</span>
                       @if (a.promos?.PD) {
@@ -653,6 +700,13 @@ interface GroupMetric {
                       }
                     </td>
                     @for (ins of visibleInsignias(); track ins) {
+                      @if (showHist()) {
+                        @for (hp of histValues(a, ins); track $index) {
+                          <td class="whitespace-nowrap border-l border-gray-100 bg-gray-50/70 px-1.5 py-2 text-right text-[11px] text-gray-700">
+                            {{ fmtPriceShort(hp) }}
+                          </td>
+                        }
+                      }
                       <td class="whitespace-nowrap border-l border-gray-200 px-2 py-2 text-right">
                         <span
                           [class]="isConverted(a, ins) ? 'underline decoration-amber-800 decoration-2 font-semibold' : ''"
@@ -676,6 +730,11 @@ interface GroupMetric {
                           <span class="text-gray-300">—</span>
                         }
                       </td>
+                      @if (showDesc()) {
+                        <td class="max-w-[180px] truncate px-2 py-2 text-[11px] text-gray-600" [title]="a.descs?.[ins] || ''">
+                          {{ a.descs?.[ins] || '—' }}
+                        </td>
+                      }
                     }
                   </tr>
                 }
@@ -848,6 +907,24 @@ export class RelatorioWebComponent {
 
   protected activeTab = signal<ReportTab>('RESUMO');
   protected selectedInsignia = signal<InsigniaFilter>('ALL');
+  protected showDesc = signal<boolean>(false);
+  protected showHist = signal<boolean>(false);
+
+  protected histWeeks = computed<string[]>(() => {
+    const raw = (this.semana() || '').replace(/\D/g, '');
+    const cur = raw.length >= 2 ? parseInt(raw.slice(-2), 10) : 48;
+    const base = isNaN(cur) ? 48 : cur;
+    return [7, 6, 5, 4, 3, 2, 1].map((d) => `S${base - d}`);
+  });
+
+  protected histValues(a: ArtigoWeb, ins: 'PD' | InsigniaKey): (number | null)[] {
+    const arr = a.historico?.[ins];
+    return arr && arr.length === 7 ? arr : [null, null, null, null, null, null, null];
+  }
+
+  protected fmtPriceShort(v: number | null): string {
+    return v == null ? '' : `${v.toFixed(2)}€`;
+  }
 
   protected insigniaLabel = computed(() =>
     this.selectedInsignia() === 'ALL' ? 'Todas as Insígnias' : this.selectedInsignia(),
@@ -1129,8 +1206,9 @@ export class RelatorioWebComponent {
         ? a.semanasHel?.[ins]
         : null;
     if (v > 0.0001) {
+      const warn = sem && sem >= 7 && sem <= 8 ? ' ⚠️' : '';
       return {
-        text: sem && sem > 0 ? `H (${sem}s)` : 'HIGH',
+        text: sem && sem > 0 ? `H (${sem}s)${warn}` : 'HIGH',
         cls: 'bg-red-100 text-red-700',
       };
     }
@@ -1170,46 +1248,161 @@ export class RelatorioWebComponent {
 
   protected exportPvpExcel(): void {
     const rows = this.filteredArtigos();
-    const header = [
-      'Codigo',
-      'Descricao',
-      'Marca',
-      'Area',
-      'Diretor',
-      'Gestor',
-      'PD',
-      'CNT',
-      'LIDL',
-      'MCD',
-      'AUCHAN',
-      'ITM',
-      'ALDI',
+    const showHist = this.showHist();
+    const showDesc = this.showDesc();
+    const wks = this.histWeeks();
+    const visible = this.visibleInsignias();
+
+    const insStyle: Record<
+      'PD' | InsigniaKey,
+      { hdrBg: string; hdrFg: string; border: string; tint: string; hasHigh: boolean }
+    > = {
+      PD: { hdrBg: '#99cc00', hdrFg: '#000000', border: '#d1d5db', tint: '#ffffff', hasHigh: false },
+      CNT: { hdrBg: '#ff0000', hdrFg: '#ffffff', border: '#fca5a5', tint: '#fee2e2', hasHigh: true },
+      LIDL: { hdrBg: '#e5b804', hdrFg: '#000000', border: '#fde68a', tint: '#fef9c3', hasHigh: true },
+      MCD: { hdrBg: '#003366', hdrFg: '#ffffff', border: '#6ee7b7', tint: '#d1fae5', hasHigh: true },
+      AUCHAN: { hdrBg: '#ff6600', hdrFg: '#000000', border: '#fdba74', tint: '#ffedd5', hasHigh: false },
+      ITM: { hdrBg: '#8107aa', hdrFg: '#ffffff', border: '#c4b5fd', tint: '#ede9fe', hasHigh: false },
+      ALDI: { hdrBg: '#003366', hdrFg: '#ffffff', border: '#93c5fd', tint: '#dbeafe', hasHigh: false },
+    };
+
+    const esc = (v: any) =>
+      String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const fmtEur = (v: number | null | undefined) =>
+      v == null ? '' : `${v.toFixed(2).replace('.', ',')}€`;
+
+    const th = (txt: string, bg: string, fg: string, bc: string) =>
+      `<th style="font-family:Arial;font-size:11px;padding:4px 6px;border:1px solid ${bc};background:${bg};color:${fg};font-weight:700;white-space:nowrap;">${esc(txt)}</th>`;
+    const td = (val: string, bg: string, extra = '', bc = '#d1d5db') =>
+      `<td style="font-family:Arial;font-size:11px;padding:4px 6px;border:1px solid ${bc};background:${bg};${extra}">${val}</td>`;
+
+    const leftMeta = [
+      'Gestor de Categoria',
+      'Cod. Área',
+      'Desc. Área',
+      'Cod. Divisão',
+      'Desc. Divisão',
+      'Desc. Categoria',
+      'Desc. Sub-Categoria',
+      'Tipo de Marca',
+      'Cod.',
+      'Artigo',
+      'UMV',
     ];
-    const data = rows.map((a) => [
-      a.codigo,
-      a.descricao,
-      a.tipoMarca,
-      a.area,
-      a.diretor,
-      a.gestor,
-      a.pd ?? '',
-      a.precos.CNT ?? '',
-      a.precos.LIDL ?? '',
-      a.precos.MCD ?? '',
-      a.precos.AUCHAN ?? '',
-      a.precos.ITM ?? '',
-      a.precos.ALDI ?? '',
-    ]);
-    this.downloadHtmlExcel(
-      header,
-      data,
+    let hdrHtml = leftMeta.map((h) => th(h, '#003366', '#ffffff', '#00264d')).join('');
+
+    if (showHist) {
+      for (const w of wks) {
+        hdrHtml += th(`PD ${w}`, insStyle.PD.hdrBg, insStyle.PD.hdrFg, insStyle.PD.border);
+      }
+    }
+    hdrHtml += th('PD', insStyle.PD.hdrBg, insStyle.PD.hdrFg, insStyle.PD.border);
+
+    for (const ins of visible) {
+      const st = insStyle[ins];
+      if (showHist) {
+        for (const w of wks) {
+          hdrHtml += th(`${ins} ${w}`, st.hdrBg, st.hdrFg, st.border);
+        }
+      }
+      hdrHtml += th(ins, st.hdrBg, st.hdrFg, st.border);
+      hdrHtml += th(`${ins} Conv`, st.hdrBg, st.hdrFg, st.border);
+      hdrHtml += th(`${ins} VAR`, st.hdrBg, st.hdrFg, st.border);
+      if (st.hasHigh) hdrHtml += th(`${ins} HIGH`, st.hdrBg, st.hdrFg, st.border);
+      if (showDesc) hdrHtml += th(`${ins} Desc`, st.hdrBg, st.hdrFg, st.border);
+    }
+
+    const bodyHtml = rows
+      .map((a) => {
+        let cells = '';
+        cells += td(esc(a.gestor), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.codArea ?? ''), '#ffffff', 'text-align:center;');
+        cells += td(esc(a.area), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.codDivisao ?? ''), '#ffffff', 'text-align:center;');
+        cells += td(esc(a.divisao), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.categoria), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.subCategoria ?? ''), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.tipoMarca), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.codigo), '#ffffff', 'text-align:center;');
+        cells += td(esc(a.descricao), '#ffffff', 'white-space:nowrap;');
+        cells += td(esc(a.umv), '#ffffff', 'text-align:center;font-size:10px;');
+
+        if (showHist) {
+          for (const hp of this.histValues(a, 'PD')) {
+            cells += td(fmtEur(hp), '#ffffff', 'text-align:center;font-size:10px;', '#d1d5db');
+          }
+        }
+        const pdBg = a.promos?.PD ? '#fde047' : '#ffffff';
+        cells += td(fmtEur(a.pd), pdBg, 'text-align:center;font-weight:600;', '#d1d5db');
+
+        for (const ins of visible) {
+          const st = insStyle[ins];
+          const p = a.precos[ins];
+          const conv = this.isConverted(a, ins);
+          const promo = Boolean(a.promos?.[ins]);
+          const v = a.vars[ins];
+          const high =
+            ins === 'CNT' || ins === 'LIDL' || ins === 'MCD'
+              ? a.semanasHel?.[ins]
+              : null;
+
+          if (showHist) {
+            for (const hp of this.histValues(a, ins)) {
+              cells += td(fmtEur(hp), st.tint, 'text-align:center;font-size:10px;', st.border);
+            }
+          }
+          const precoBg = promo ? '#fde047' : st.tint;
+          const convUnderline = conv
+            ? 'text-decoration:underline;text-decoration-color:#92400e;text-decoration-thickness:2px;'
+            : '';
+          cells += td(
+            fmtEur(p),
+            precoBg,
+            `text-align:center;font-weight:600;${convUnderline}`,
+            st.border,
+          );
+          cells += td(
+            conv ? 'Conv' : '',
+            conv ? '#fef3c7' : '#ffffff',
+            'text-align:center;color:#92400e;font-style:italic;font-size:10px;',
+            st.border,
+          );
+          const varBg = v == null ? '#ffffff' : v > 0 ? '#fecaca' : '#bbf7d0';
+          cells += td(
+            v == null ? '' : `${v.toFixed(2).replace('.', ',')}€`,
+            varBg,
+            'text-align:center;font-weight:600;color:#000000;',
+            st.border,
+          );
+          if (st.hasHigh) {
+            cells += td(high ? String(high) : '', '#ffffff', 'text-align:center;', st.border);
+          }
+          if (showDesc) {
+            cells += td(
+              esc(a.descs?.[ins] ?? ''),
+              '#ffffff',
+              'font-size:10px;white-space:nowrap;',
+              st.border,
+            );
+          }
+        }
+        return `<tr>${cells}</tr>`;
+      })
+      .join('');
+
+    this.downloadStyledHtmlExcel(
+      hdrHtml,
+      bodyHtml,
       `pvp_artigos_${this.semana() || 'atual'}.xls`,
     );
   }
 
   protected exportLevantamentosExcel(): void {
     const rows = this.filteredLevantamentos();
-    const header = [
+    const hdrTxt = [
       'Código',
       'Artigo',
       'Insígnia',
@@ -1223,45 +1416,113 @@ export class RelatorioWebComponent {
       'Artigo Concorrente',
       'Promoção',
     ];
-    const data = rows.map((r) => [
-      r.codigo,
-      r.descricao,
-      r.insignia,
-      r.loja,
-      r.pvpPdPromo ?? '',
-      r.pvpPdPrat ?? '',
-      r.pvpPromo ?? '',
-      r.pvpConvPromo ?? '',
-      r.pvpPrateleira ?? '',
-      r.pvpConvertido ?? '',
-      r.descConcorrente,
-      r.promoConc ? 'Promoção' : '',
-    ]);
-    this.downloadHtmlExcel(
-      header,
-      data,
-      `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.xls`,
-    );
-  }
+    const hdrBg = [
+      '#374151',
+      '#374151',
+      '#374151',
+      '#374151',
+      '#16a34a',
+      '#16a34a',
+      '#ca8a04',
+      '#ca8a04',
+      '#1d4ed8',
+      '#1d4ed8',
+      '#374151',
+      '#374151',
+    ];
+    const colBg = [
+      '',
+      '',
+      '',
+      '',
+      '#dcfce7',
+      '#dcfce7',
+      '#fef9c3',
+      '#fef9c3',
+      '#dbeafe',
+      '#dbeafe',
+      '',
+      '',
+    ];
+    const colFg = [
+      '',
+      '',
+      '',
+      '',
+      '#14532d',
+      '#14532d',
+      '#713f12',
+      '#713f12',
+      '#1e3a8a',
+      '#1e3a8a',
+      '',
+      '',
+    ];
 
-  private downloadHtmlExcel(
-    header: string[],
-    rows: any[][],
-    filename: string,
-  ): void {
     const esc = (v: any) =>
       String(v ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    const fmtN = (v: number | null | undefined) =>
+      v == null ? '' : v.toFixed(2).replace('.', ',');
+
+    const hdrHtml = hdrTxt
+      .map(
+        (h, i) =>
+          `<th style="font-family:Arial;font-size:10px;font-weight:700;padding:4px 8px;border:1px solid #ccc;background:${hdrBg[i]};color:#fff;white-space:nowrap;">${esc(h)}</th>`,
+      )
+      .join('');
+
+    const bodyHtml = rows
+      .map((r, ri) => {
+        const rb = ri % 2 === 0 ? '#ffffff' : '#f9f9f9';
+        const vals = [
+          r.codigo,
+          r.descricao,
+          r.insignia,
+          r.loja,
+          fmtN(r.pvpPdPromo),
+          fmtN(r.pvpPdPrat),
+          fmtN(r.pvpPromo),
+          fmtN(r.pvpConvPromo),
+          fmtN(r.pvpPrateleira),
+          fmtN(r.pvpConvertido),
+          r.descConcorrente,
+          r.promoConc ? 'Promoção' : '',
+        ];
+        const tds = vals
+          .map((v, i) => {
+            const bg = colBg[i] || rb;
+            const fg = colFg[i] || '#111111';
+            const al = i >= 4 && i <= 9 ? 'right' : 'left';
+            const fw = i >= 4 && i <= 9 ? 'font-weight:600;' : '';
+            return `<td style="font-family:Arial;font-size:11px;padding:4px 8px;border:1px solid #e5e7eb;background:${bg};color:${fg};text-align:${al};${fw}white-space:nowrap;">${esc(v)}</td>`;
+          })
+          .join('');
+        return `<tr>${tds}</tr>`;
+      })
+      .join('');
+
+    this.downloadStyledHtmlExcel(
+      hdrHtml,
+      bodyHtml,
+      `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.xls`,
+    );
+  }
+
+  private downloadStyledHtmlExcel(
+    hdrHtml: string,
+    bodyHtml: string,
+    filename: string,
+  ): void {
     const html =
-      '<html><head><meta charset="utf-8"></head><body><table border="1">' +
-      '<thead><tr>' +
-      header.map((h) => `<th>${esc(h)}</th>`).join('') +
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+      '<head><meta charset="utf-8"></head><body>' +
+      '<table style="border-collapse:collapse;"><thead><tr>' +
+      hdrHtml +
       '</tr></thead><tbody>' +
-      rows
-        .map((r) => '<tr>' + r.map((c) => `<td>${esc(c)}</td>`).join('') + '</tr>')
-        .join('') +
+      bodyHtml +
       '</tbody></table></body></html>';
     const blob = new Blob(['\uFEFF' + html], {
       type: 'application/vnd.ms-excel;charset=utf-8;',
