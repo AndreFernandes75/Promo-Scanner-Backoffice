@@ -123,16 +123,16 @@ interface GroupMetric {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Seletor de Insígnia principal com opção TODAS + logos oficiais -->
+          <!-- Seletor multi-insígnia com opção TODAS + Limpar + logos oficiais -->
           <div
             class="flex flex-wrap overflow-hidden rounded-lg border border-gray-300 bg-white text-xs font-bold"
           >
             <button
               type="button"
-              (click)="selectedInsignia.set('ALL')"
+              (click)="clearInsignias()"
               class="px-3 py-1.5 transition"
               [class]="
-                selectedInsignia() === 'ALL'
+                selectedInsignias().size === 0
                   ? 'bg-primary-600 text-white'
                   : 'text-gray-700 hover:bg-gray-100'
               "
@@ -142,10 +142,10 @@ interface GroupMetric {
             @for (ins of insignias; track ins) {
               <button
                 type="button"
-                (click)="selectedInsignia.set(ins)"
+                (click)="toggleInsignia(ins)"
                 class="flex items-center gap-1.5 border-l border-gray-200 px-3 py-1.5 transition"
                 [class]="
-                  selectedInsignia() === ins
+                  isInsigniaSelected(ins)
                     ? 'bg-primary-600 text-white'
                     : 'text-gray-700 hover:bg-gray-100'
                 "
@@ -159,6 +159,16 @@ interface GroupMetric {
               </button>
             }
           </div>
+
+          @if (selectedInsignias().size > 0) {
+            <button
+              type="button"
+              (click)="clearInsignias()"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+            >
+              Limpar
+            </button>
+          }
 
           <app-button
             [isSecondary]="true"
@@ -286,7 +296,7 @@ interface GroupMetric {
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
               <div class="text-xs font-semibold uppercase text-gray-500">
-                Índice Total vs {{ selectedInsignia() }}
+                Índice Total vs {{ insigniaLabel() }}
               </div>
               <div
                 class="mt-1 text-3xl font-extrabold"
@@ -331,7 +341,7 @@ interface GroupMetric {
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
               <div class="text-xs font-semibold uppercase text-gray-500">
-                Posicionamento ({{ selectedInsignia() }})
+                Posicionamento ({{ insigniaLabel() }})
               </div>
               <div class="mt-2 flex items-center gap-3 text-xs font-bold">
                 <span class="rounded bg-red-100 px-2 py-1 text-red-700">
@@ -397,9 +407,9 @@ interface GroupMetric {
                 </span>
               </div>
             </div>
-            <div class="mx-auto grid max-w-5xl grid-cols-6 items-end gap-4 sm:gap-8">
+            <div class="mx-auto flex max-w-5xl flex-wrap items-end justify-center gap-6 sm:gap-10">
               @for (row of byInsignia(); track row.label) {
-                <div class="group flex flex-col items-center">
+                <div class="group flex w-20 flex-col items-center sm:w-24">
                   <div class="flex w-full max-w-[84px] flex-col divide-y divide-white/25 overflow-hidden rounded-lg shadow-md transition-transform group-hover:-translate-y-0.5">
                     <div
                       class="flex h-12 items-center justify-center text-sm font-extrabold text-slate-900"
@@ -642,17 +652,27 @@ interface GroupMetric {
                 </span>
               </div>
 
-              <label
-                class="mb-2 flex cursor-pointer items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2 text-xs font-bold text-gray-800 hover:bg-primary-50"
-              >
-                <input
-                  type="checkbox"
-                  [checked]="isAllDetailSelected()"
-                  (change)="toggleAllDetail()"
-                  class="h-3.5 w-3.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                />
-                <span>Selecionar tudo</span>
-              </label>
+              <div class="mb-2 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  (click)="selectAllDetail()"
+                  class="flex-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition"
+                  [class]="
+                    isAllDetailSelected()
+                      ? 'border-primary-600 bg-primary-50 text-primary-800'
+                      : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-primary-50'
+                  "
+                >
+                  Selecionar tudo
+                </button>
+                <button
+                  type="button"
+                  (click)="clearDetailSelection()"
+                  class="flex-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                >
+                  Limpar seleção
+                </button>
+              </div>
 
               <div class="max-h-[64vh] space-y-1 overflow-y-auto pr-1 text-xs">
                 @for (opt of detailOptions(); track opt) {
@@ -679,9 +699,9 @@ interface GroupMetric {
                 <h3 class="mb-4 text-center text-sm font-bold text-gray-800">
                   Índice c/ Promoções (Total)
                 </h3>
-                <div class="mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 px-2 sm:gap-8">
+                <div class="mx-auto flex max-w-4xl flex-wrap items-end justify-center gap-6 px-2 sm:gap-10">
                   @for (row of detailInsigniaMetrics(); track row.label) {
-                    <div class="group flex flex-col items-center">
+                    <div class="group flex w-20 flex-col items-center sm:w-24">
                       <div class="flex h-52 w-full items-end justify-center border-b border-gray-200 pb-1">
                         @if (row.total; as val) {
                           <div
@@ -728,9 +748,9 @@ interface GroupMetric {
                     <h3 class="mb-4 text-center text-sm font-bold text-gray-800">
                       {{ chart.title }}
                     </h3>
-                    <div class="grid grid-cols-6 items-end gap-2.5 sm:gap-4">
+                    <div class="flex flex-wrap items-end justify-center gap-4 sm:gap-6">
                       @for (row of detailInsigniaMetrics(); track row.label) {
-                        <div class="group flex flex-col items-center">
+                        <div class="group flex w-14 flex-col items-center sm:w-16">
                           <div class="flex h-44 w-full items-end justify-center border-b border-gray-200 pb-1">
                             @if (metricVal(row, chart.field); as val) {
                               <div
@@ -1132,10 +1152,26 @@ export class RelatorioWebComponent {
   ];
 
   protected activeTab = signal<ReportTab>('RESUMO');
-  protected selectedInsignia = signal<InsigniaFilter>('ALL');
+  protected selectedInsignias = signal<Set<InsigniaKey>>(new Set());
   protected showDesc = signal<boolean>(false);
   protected showHist = signal<boolean>(false);
   protected showPctResumo = signal<boolean>(false);
+
+  protected isInsigniaSelected(ins: InsigniaKey): boolean {
+    return this.selectedInsignias().has(ins);
+  }
+
+  protected toggleInsignia(ins: InsigniaKey): void {
+    const next = new Set(this.selectedInsignias());
+    if (next.has(ins)) next.delete(ins);
+    else next.add(ins);
+    if (next.size === this.insignias.length) next.clear();
+    this.selectedInsignias.set(next);
+  }
+
+  protected clearInsignias(): void {
+    this.selectedInsignias.set(new Set());
+  }
 
   protected fmtHelCount(val: number, total: number): string {
     if (!this.showPctResumo()) return String(val);
@@ -1159,13 +1195,15 @@ export class RelatorioWebComponent {
     return v == null ? '' : `${v.toFixed(2)}€`;
   }
 
-  protected insigniaLabel = computed(() =>
-    this.selectedInsignia() === 'ALL' ? 'Todas as Insígnias' : this.selectedInsignia(),
-  );
+  protected insigniaLabel = computed(() => {
+    const s = this.selectedInsignias();
+    if (s.size === 0) return 'Todas as Insígnias';
+    return this.insignias.filter((i) => s.has(i)).join(', ');
+  });
 
   protected activeVarInsignia = computed<InsigniaKey>(() => {
-    const s = this.selectedInsignia();
-    return s === 'ALL' ? 'CNT' : s;
+    const vis = this.visibleInsignias();
+    return vis[0] ?? 'CNT';
   });
 
   protected filterDiretor = signal<string>('');
@@ -1200,8 +1238,8 @@ export class RelatorioWebComponent {
   );
 
   protected visibleInsignias = computed<InsigniaKey[]>(() => {
-    const s = this.selectedInsignia();
-    return s === 'ALL' ? this.insignias : [s];
+    const s = this.selectedInsignias();
+    return s.size === 0 ? this.insignias : this.insignias.filter((i) => s.has(i));
   });
 
   private pesoByChave = computed(() => {
@@ -1263,12 +1301,12 @@ export class RelatorioWebComponent {
     const marca = this.filterMarca();
     const umv = this.filterUmv();
     const q = this.searchText().trim().toLowerCase();
-    const ins = this.selectedInsignia();
+    const selIns = this.selectedInsignias();
     const pesoMap = this.pesoByChave();
 
     return this.levantamentos()
       .filter((l) => {
-        if (ins !== 'ALL' && l.insignia !== ins) return false;
+        if (selIns.size > 0 && !selIns.has(l.insignia as InsigniaKey)) return false;
         if (dir && l.diretor !== dir) return false;
         if (ges && l.gestor !== ges) return false;
         if (area && l.area !== area) return false;
@@ -1294,30 +1332,31 @@ export class RelatorioWebComponent {
   });
 
   protected resumoKpi = computed(() =>
-    this.computeGroupMetric('Total', this.filteredArtigos(), this.selectedInsignia()),
+    this.computeGroupMetric('Total', this.filteredArtigos(), this.visibleInsignias()),
   );
 
   protected byInsignia = computed(() =>
-    this.insignias.map((ins) =>
-      this.computeGroupMetric(ins, this.filteredArtigos(), ins),
+    this.visibleInsignias().map((ins) =>
+      this.computeGroupMetric(ins, this.filteredArtigos(), [ins]),
     ),
   );
 
   protected byArea = computed(() =>
-    this.groupBy(this.filteredArtigos(), (a) => a.area || 'Sem Área', this.selectedInsignia()),
+    this.groupBy(this.filteredArtigos(), (a) => a.area || 'Sem Área', this.visibleInsignias()),
   );
 
   protected byDiretor = computed(() =>
-    this.groupBy(this.filteredArtigos(), (a) => a.diretor || 'Sem Diretor', this.selectedInsignia()),
+    this.groupBy(this.filteredArtigos(), (a) => a.diretor || 'Sem Diretor', this.visibleInsignias()),
   );
 
   protected byGestor = computed(() =>
-    this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.selectedInsignia()),
+    this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.visibleInsignias()),
   );
 
-  protected selectedAreas = signal<Set<string>>(new Set());
-  protected selectedDiretores = signal<Set<string>>(new Set());
-  protected selectedGestores = signal<Set<string>>(new Set());
+  // null = todas selecionadas; Set vazio = seleção limpa (0 selecionadas)
+  protected selectedAreas = signal<Set<string> | null>(null);
+  protected selectedDiretores = signal<Set<string> | null>(null);
+  protected selectedGestores = signal<Set<string> | null>(null);
 
   protected detailSelectorTitle = computed(() => {
     const t = this.activeTab();
@@ -1333,55 +1372,60 @@ export class RelatorioWebComponent {
     return this.gestorOptions();
   });
 
-  private activeDetailSet(): Set<string> {
+  private activeDetailSet(): Set<string> | null {
     const t = this.activeTab();
     if (t === 'AREA') return this.selectedAreas();
     if (t === 'DIRETOR') return this.selectedDiretores();
     return this.selectedGestores();
   }
 
-  protected isAllDetailSelected = computed(() => this.activeDetailSet().size === 0);
+  private setActiveDetailSet(val: Set<string> | null): void {
+    const t = this.activeTab();
+    if (t === 'AREA') this.selectedAreas.set(val);
+    else if (t === 'DIRETOR') this.selectedDiretores.set(val);
+    else this.selectedGestores.set(val);
+  }
+
+  protected isAllDetailSelected = computed(() => this.activeDetailSet() === null);
 
   protected selectedDetailCount = computed(() => {
     const s = this.activeDetailSet();
-    return s.size === 0 ? this.detailOptions().length : s.size;
+    return s === null ? this.detailOptions().length : s.size;
   });
 
   protected isDetailSelected(opt: string): boolean {
     const s = this.activeDetailSet();
-    return s.size === 0 || s.has(opt);
+    return s === null || s.has(opt);
   }
 
-  protected toggleAllDetail(): void {
-    const t = this.activeTab();
-    if (t === 'AREA') this.selectedAreas.set(new Set());
-    else if (t === 'DIRETOR') this.selectedDiretores.set(new Set());
-    else this.selectedGestores.set(new Set());
+  protected selectAllDetail(): void {
+    this.setActiveDetailSet(null);
+  }
+
+  protected clearDetailSelection(): void {
+    this.setActiveDetailSet(new Set<string>());
   }
 
   protected toggleDetailItem(opt: string): void {
-    const t = this.activeTab();
     const cur = this.activeDetailSet();
     const all = this.detailOptions();
-    const next = cur.size === 0 ? new Set(all) : new Set(cur);
+    const next = cur === null ? new Set(all) : new Set(cur);
     if (next.has(opt)) next.delete(opt);
     else next.add(opt);
-    const finalSet = next.size === 0 || next.size === all.length ? new Set<string>() : next;
-    if (t === 'AREA') this.selectedAreas.set(finalSet);
-    else if (t === 'DIRETOR') this.selectedDiretores.set(finalSet);
-    else this.selectedGestores.set(finalSet);
+    this.setActiveDetailSet(next.size === all.length ? null : next);
   }
 
   protected detailInsigniaMetrics = computed<GroupMetric[]>(() => {
     const t = this.activeTab();
     const sel = this.activeDetailSet();
     const base = this.filteredArtigos().filter((a) => {
-      if (sel.size === 0) return true;
+      if (sel === null) return true;
+      if (sel.size === 0) return false;
       if (t === 'AREA') return sel.has(a.area);
       if (t === 'DIRETOR') return sel.has(a.diretor);
       return sel.has(a.gestor);
     });
-    return this.insignias.map((ins) => this.computeGroupMetric(ins, base, ins));
+    return this.visibleInsignias().map((ins) => this.computeGroupMetric(ins, base, [ins]));
   });
 
   protected verticalBarHeight(val: number): number {
@@ -1445,7 +1489,7 @@ export class RelatorioWebComponent {
   private groupBy(
     list: ArtigoWeb[],
     keyFn: (a: ArtigoWeb) => string,
-    ins: InsigniaFilter,
+    targets: InsigniaKey[],
   ): GroupMetric[] {
     const map = new Map<string, ArtigoWeb[]>();
     for (const a of list) {
@@ -1455,7 +1499,7 @@ export class RelatorioWebComponent {
       else map.set(k, [a]);
     }
     return Array.from(map.entries())
-      .map(([k, rows]) => this.computeGroupMetric(k, rows, ins))
+      .map(([k, rows]) => this.computeGroupMetric(k, rows, targets))
       .filter((m) => m.count > 0)
       .sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
   }
@@ -1463,10 +1507,8 @@ export class RelatorioWebComponent {
   private computeGroupMetric(
     label: string,
     list: ArtigoWeb[],
-    insFilter: InsigniaFilter,
+    targets: InsigniaKey[],
   ): GroupMetric {
-    const targets: InsigniaKey[] =
-      insFilter === 'ALL' ? this.insignias : [insFilter];
     let numTotal = 0,
       denTotal = 0;
     let numMdd = 0,
@@ -1840,7 +1882,7 @@ export class RelatorioWebComponent {
     this.downloadStyledHtmlExcel(
       hdrHtml,
       bodyHtml,
-      `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.xls`,
+      `levantamento_${this.semana() || 'atual'}_${this.selectedInsignias().size === 0 ? 'TODAS' : this.visibleInsignias().join('_')}.xls`,
     );
   }
 
