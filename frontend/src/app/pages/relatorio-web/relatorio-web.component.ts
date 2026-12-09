@@ -12,6 +12,7 @@ import { AppConfigurationService, AuthService } from 'core';
 import { ButtonComponent, LoadingIndicatorComponent } from 'shared';
 
 type InsigniaKey = 'CNT' | 'LIDL' | 'MCD' | 'AUCHAN' | 'ITM' | 'ALDI';
+type InsigniaFilter = 'ALL' | InsigniaKey;
 type ReportTab =
   | 'RESUMO'
   | 'AREA'
@@ -110,15 +111,27 @@ interface GroupMetric {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Seletor de Insígnia principal com logos oficiais -->
+          <!-- Seletor de Insígnia principal com opção TODAS + logos oficiais -->
           <div
-            class="flex overflow-hidden rounded-lg border border-gray-300 bg-white text-xs font-bold"
+            class="flex flex-wrap overflow-hidden rounded-lg border border-gray-300 bg-white text-xs font-bold"
           >
+            <button
+              type="button"
+              (click)="selectedInsignia.set('ALL')"
+              class="px-3 py-1.5 transition"
+              [class]="
+                selectedInsignia() === 'ALL'
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-700 hover:bg-gray-100'
+              "
+            >
+              TODAS
+            </button>
             @for (ins of insignias; track ins) {
               <button
                 type="button"
                 (click)="selectedInsignia.set(ins)"
-                class="flex items-center gap-1.5 px-3 py-1.5 transition"
+                class="flex items-center gap-1.5 border-l border-gray-200 px-3 py-1.5 transition"
                 [class]="
                   selectedInsignia() === ins
                     ? 'bg-primary-600 text-white'
@@ -336,8 +349,8 @@ interface GroupMetric {
             </div>
           </div>
 
-          <!-- Resumo por Insígnia + Diretores -->
-          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- Resumo por Insígnia + Diretores + Gestores -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
@@ -392,9 +405,9 @@ interface GroupMetric {
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
               <h2 class="mb-3 text-sm font-bold text-gray-800">
-                Índice por Diretor (vs {{ selectedInsignia() }})
+                Índice por Diretor ({{ insigniaLabel() }})
               </h2>
-              <div class="max-h-72 overflow-y-auto">
+              <div class="max-h-80 overflow-y-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
                   <thead class="sticky top-0 bg-primary-500 text-white">
                     <tr>
@@ -430,82 +443,137 @@ interface GroupMetric {
                 </table>
               </div>
             </div>
+
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-3 text-sm font-bold text-gray-800">
+                Índice por Gestor ({{ insigniaLabel() }})
+              </h2>
+              <div class="max-h-80 overflow-y-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-xs">
+                  <thead class="sticky top-0 bg-primary-500 text-white">
+                    <tr>
+                      <th class="px-3 py-2 text-left">Gestor</th>
+                      <th class="px-3 py-2 text-right">Total</th>
+                      <th class="px-3 py-2 text-right">MDD</th>
+                      <th class="px-3 py-2 text-right">MDF</th>
+                      <th class="px-3 py-2 text-right">HIGH</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    @for (row of byGestor(); track row.label) {
+                      <tr class="hover:bg-primary-50/40">
+                        <td class="px-3 py-2 font-medium">{{ row.label }}</td>
+                        <td
+                          class="px-3 py-2 text-right font-bold"
+                          [class]="indexColor(row.total)"
+                        >
+                          {{ fmtIndex(row.total) }}
+                        </td>
+                        <td class="px-3 py-2 text-right">
+                          {{ fmtIndex(row.mdd) }}
+                        </td>
+                        <td class="px-3 py-2 text-right">
+                          {{ fmtIndex(row.mdf) }}
+                        </td>
+                        <td class="px-3 py-2 text-right text-red-600">
+                          {{ row.highs }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         }
 
-        <!-- TABS 2, 3, 4: DETALHE POR ÁREA / DIRETOR / GESTOR -->
+        <!-- TABS 2, 3, 4: GRÁFICOS DE HISTOGRAMA (ÁREA / DIRETOR / GESTOR) -->
         @if (
           activeTab() === 'AREA' ||
           activeTab() === 'DIRETOR' ||
           activeTab() === 'GESTOR'
         ) {
-          <div
-            class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
-          >
-            <table class="min-w-full divide-y divide-gray-200 text-sm">
-              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
-                <tr>
-                  <th class="px-4 py-3 text-left">
-                    {{
-                      activeTab() === 'AREA'
-                        ? 'Área'
-                        : activeTab() === 'DIRETOR'
-                          ? 'Diretor'
-                          : 'Gestor de Categoria'
-                    }}
-                  </th>
-                  <th class="px-4 py-3 text-right">
-                    Índice Total ({{ selectedInsignia() }})
-                  </th>
-                  <th class="px-4 py-3 text-right">MDD</th>
-                  <th class="px-4 py-3 text-right">MDF</th>
-                  <th class="px-4 py-3 text-right">HIGH</th>
-                  <th class="px-4 py-3 text-right">EQUAL</th>
-                  <th class="px-4 py-3 text-right">LOW</th>
-                  <th class="px-4 py-3 text-right">Artigos</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-100">
-                @for (row of activeGroupRows(); track row.label) {
-                  <tr class="hover:bg-primary-50/40">
-                    <td class="px-4 py-2.5 font-semibold text-gray-900">
-                      {{ row.label }}
-                    </td>
-                    <td
-                      class="px-4 py-2.5 text-right font-bold"
-                      [class]="indexColor(row.total)"
-                    >
-                      {{ fmtIndex(row.total) }}
-                    </td>
-                    <td class="px-4 py-2.5 text-right">
-                      {{ fmtIndex(row.mdd) }}
-                    </td>
-                    <td class="px-4 py-2.5 text-right">
-                      {{ fmtIndex(row.mdf) }}
-                    </td>
-                    <td class="px-4 py-2.5 text-right font-semibold text-red-600">
-                      {{ row.highs }}
-                    </td>
-                    <td class="px-4 py-2.5 text-right text-gray-600">
-                      {{ row.equals }}
-                    </td>
-                    <td
-                      class="px-4 py-2.5 text-right font-semibold text-emerald-600"
-                    >
-                      {{ row.lows }}
-                    </td>
-                    <td class="px-4 py-2.5 text-right text-gray-500">
-                      {{ row.count }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            @for (
+              chart of [
+                { title: 'Índice Total (c/ Promoções)', field: 'total' },
+                { title: 'Marca Própria (MDD)', field: 'mdd' },
+                { title: 'Marca Fornecedor (MDF)', field: 'mdf' }
+              ];
+              track chart.field
+            ) {
+              <div
+                class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              >
+                <div class="mb-3 flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-gray-800">
+                    {{ chart.title }}
+                  </h2>
+                  <span class="text-[11px] font-semibold text-gray-500">
+                    {{ insigniaLabel() }} · ref 100
+                  </span>
+                </div>
+                <div class="max-h-[62vh] space-y-2.5 overflow-y-auto pr-1">
+                  @for (row of activeGroupRows(); track row.label) {
+                    @if (metricVal(row, chart.field); as val) {
+                      <div>
+                        <div
+                          class="mb-0.5 flex items-center justify-between text-xs"
+                        >
+                          <span
+                            class="truncate pr-2 font-medium text-gray-800"
+                            [title]="row.label"
+                          >
+                            {{ row.label }}
+                          </span>
+                          <span
+                            class="whitespace-nowrap font-bold"
+                            [class]="indexColor(val)"
+                          >
+                            {{ val.toFixed(1) }}
+                          </span>
+                        </div>
+                        <div
+                          class="relative h-4 w-full overflow-hidden rounded bg-gray-100"
+                        >
+                          <div
+                            class="h-full rounded transition-all"
+                            [class]="
+                              val > 100.5
+                                ? 'bg-red-500'
+                                : val < 99.5
+                                  ? 'bg-emerald-500'
+                                  : 'bg-primary-500'
+                            "
+                            [style.width.%]="barWidth(val)"
+                          ></div>
+                          <div
+                            class="absolute top-0 bottom-0 w-0.5 bg-gray-800/50"
+                            style="left: 66.6%"
+                            title="Referência 100"
+                          ></div>
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            }
           </div>
         }
 
         <!-- TAB 5: PVP POR ARTIGO (MATRIZ) -->
         @if (activeTab() === 'PVP') {
+          <div class="mb-2 flex justify-end">
+            <app-button
+              [isSecondary]="true"
+              [leftIcon]="faDownload"
+              label="Exportar Excel"
+              (buttonClick)="exportPvpExcel()"
+            ></app-button>
+          </div>
           <div
             class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
@@ -530,7 +598,7 @@ interface GroupMetric {
                     </th>
                   }
                   <th class="px-3 py-2.5 text-right">
-                    VAR ({{ selectedInsignia() }})
+                    VAR ({{ activeVarInsignia() }})
                   </th>
                 </tr>
               </thead>
@@ -571,9 +639,9 @@ interface GroupMetric {
                     </td>
                     <td
                       class="whitespace-nowrap px-3 py-2 text-right font-bold"
-                      [class]="varColor(a.vars[selectedInsignia()])"
+                      [class]="varColor(a.vars[activeVarInsignia()])"
                     >
-                      {{ fmtVar(a.vars[selectedInsignia()]) }}
+                      {{ fmtVar(a.vars[activeVarInsignia()]) }}
                     </td>
                   </tr>
                 }
@@ -590,12 +658,12 @@ interface GroupMetric {
 
         <!-- TAB 6: LEVANTAMENTO DETALHADO -->
         @if (activeTab() === 'LEVANTAMENTO') {
-          <div class="mb-2 flex justify-end">
+          <div class="mb-2 flex justify-end gap-2">
             <app-button
               [isSecondary]="true"
               [leftIcon]="faDownload"
-              label="Exportar CSV"
-              (buttonClick)="exportLevantamentosCsv()"
+              label="Exportar Excel"
+              (buttonClick)="exportLevantamentosExcel()"
             ></app-button>
           </div>
           <div
@@ -729,7 +797,16 @@ export class RelatorioWebComponent {
   ];
 
   protected activeTab = signal<ReportTab>('RESUMO');
-  protected selectedInsignia = signal<InsigniaKey>('CNT');
+  protected selectedInsignia = signal<InsigniaFilter>('ALL');
+
+  protected insigniaLabel = computed(() =>
+    this.selectedInsignia() === 'ALL' ? 'Todas as Insígnias' : this.selectedInsignia(),
+  );
+
+  protected activeVarInsignia = computed<InsigniaKey>(() => {
+    const s = this.selectedInsignia();
+    return s === 'ALL' ? 'CNT' : s;
+  });
 
   protected filterDiretor = signal<string>('');
   protected filterGestor = signal<string>('');
@@ -763,7 +840,7 @@ export class RelatorioWebComponent {
     const marca = this.filterMarca();
     const pos = this.filterPosicao();
     const q = this.searchText().trim().toLowerCase();
-    const ins = this.selectedInsignia();
+    const ins = this.activeVarInsignia();
 
     return this.artigos()
       .filter((a) => {
@@ -796,7 +873,7 @@ export class RelatorioWebComponent {
 
     return this.levantamentos()
       .filter((l) => {
-        if (l.insignia !== ins) return false;
+        if (ins !== 'ALL' && l.insignia !== ins) return false;
         if (dir && l.diretor !== dir) return false;
         if (ges && l.gestor !== ges) return false;
         if (area && l.area !== area) return false;
@@ -872,7 +949,7 @@ export class RelatorioWebComponent {
   private groupBy(
     list: ArtigoWeb[],
     keyFn: (a: ArtigoWeb) => string,
-    ins: InsigniaKey,
+    ins: InsigniaFilter,
   ): GroupMetric[] {
     const map = new Map<string, ArtigoWeb[]>();
     for (const a of list) {
@@ -890,9 +967,10 @@ export class RelatorioWebComponent {
   private computeGroupMetric(
     label: string,
     list: ArtigoWeb[],
-    ins: InsigniaKey,
+    insFilter: InsigniaFilter,
   ): GroupMetric {
-    // Fórmula exata do Power BI (Highs.tmdl): média ponderada de (PD / Conc) pelo PESO
+    const targets: InsigniaKey[] =
+      insFilter === 'ALL' ? this.insignias : [insFilter];
     let numTotal = 0,
       denTotal = 0;
     let numMdd = 0,
@@ -906,31 +984,32 @@ export class RelatorioWebComponent {
 
     for (const a of list) {
       const pd = a.pd;
-      const c = a.precos[ins];
-      if (pd == null || c == null || pd <= 0 || c <= 0) continue;
+      if (pd == null || pd <= 0) continue;
       const w = a.peso && a.peso > 0 ? a.peso : 0;
-      const ratio = pd / c;
-      if (w > 0) {
-        numTotal += ratio * w;
-        denTotal += w;
-      }
-      count++;
-
-      const v = a.vars[ins];
-      if (v != null) {
-        if (v > 0.0001) highs++;
-        else if (v < -0.0001) lows++;
-        else equals++;
-      }
-
       const m = (a.tipoMarca || '').toUpperCase();
-      if (w > 0) {
-        if (m.includes('PROPRIA') || m.includes('PRÓPRIA')) {
-          numMdd += ratio * w;
-          denMdd += w;
-        } else {
-          numMdf += ratio * w;
-          denMdf += w;
+      const isMdd = m.includes('PROPRIA') || m.includes('PRÓPRIA');
+
+      for (const ins of targets) {
+        const c = a.precos[ins];
+        if (c == null || c <= 0) continue;
+        const ratio = pd / c;
+        if (w > 0) {
+          numTotal += ratio * w;
+          denTotal += w;
+          if (isMdd) {
+            numMdd += ratio * w;
+            denMdd += w;
+          } else {
+            numMdf += ratio * w;
+            denMdf += w;
+          }
+        }
+        count++;
+        const v = a.vars[ins];
+        if (v != null) {
+          if (v > 0.0001) highs++;
+          else if (v < -0.0001) lows++;
+          else equals++;
         }
       }
     }
@@ -945,6 +1024,16 @@ export class RelatorioWebComponent {
       equals,
       lows,
     };
+  }
+
+  protected metricVal(row: GroupMetric, field: string): number | null {
+    if (field === 'mdd') return row.mdd;
+    if (field === 'mdf') return row.mdf;
+    return row.total;
+  }
+
+  protected barWidth(val: number): number {
+    return Math.max(4, Math.min(100, (val / 150) * 100));
   }
 
   protected fmtIndex(v: number | null): string {
@@ -975,7 +1064,46 @@ export class RelatorioWebComponent {
     return 'text-gray-600';
   }
 
-  protected exportLevantamentosCsv(): void {
+  protected exportPvpExcel(): void {
+    const rows = this.filteredArtigos();
+    const header = [
+      'Codigo',
+      'Descricao',
+      'Marca',
+      'Area',
+      'Diretor',
+      'Gestor',
+      'PD',
+      'CNT',
+      'LIDL',
+      'MCD',
+      'AUCHAN',
+      'ITM',
+      'ALDI',
+    ];
+    const data = rows.map((a) => [
+      a.codigo,
+      a.descricao,
+      a.tipoMarca,
+      a.area,
+      a.diretor,
+      a.gestor,
+      a.pd ?? '',
+      a.precos.CNT ?? '',
+      a.precos.LIDL ?? '',
+      a.precos.MCD ?? '',
+      a.precos.AUCHAN ?? '',
+      a.precos.ITM ?? '',
+      a.precos.ALDI ?? '',
+    ]);
+    this.downloadHtmlExcel(
+      header,
+      data,
+      `pvp_artigos_${this.semana() || 'atual'}.xls`,
+    );
+  }
+
+  protected exportLevantamentosExcel(): void {
     const rows = this.filteredLevantamentos();
     const header = [
       'Codigo',
@@ -988,31 +1116,50 @@ export class RelatorioWebComponent {
       'Desc_Concorrente',
       'Obs',
     ];
-    const lines = [
-      header.join(';'),
-      ...rows.map((r) =>
-        [
-          r.codigo,
-          r.descricao,
-          r.insignia,
-          r.loja,
-          r.pvpPrateleira ?? '',
-          r.pvpConvertido ?? '',
-          r.pvpPromo ?? '',
-          r.descConcorrente,
-          r.obs,
-        ]
-          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
-          .join(';'),
-      ),
-    ];
-    const blob = new Blob(['\uFEFF' + lines.join('\n')], {
-      type: 'text/csv;charset=utf-8;',
+    const data = rows.map((r) => [
+      r.codigo,
+      r.descricao,
+      r.insignia,
+      r.loja,
+      r.pvpPrateleira ?? '',
+      r.pvpConvertido ?? '',
+      r.pvpPromo ?? '',
+      r.descConcorrente,
+      r.obs,
+    ]);
+    this.downloadHtmlExcel(
+      header,
+      data,
+      `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.xls`,
+    );
+  }
+
+  private downloadHtmlExcel(
+    header: string[],
+    rows: any[][],
+    filename: string,
+  ): void {
+    const esc = (v: any) =>
+      String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const html =
+      '<html><head><meta charset="utf-8"></head><body><table border="1">' +
+      '<thead><tr>' +
+      header.map((h) => `<th>${esc(h)}</th>`).join('') +
+      '</tr></thead><tbody>' +
+      rows
+        .map((r) => '<tr>' + r.map((c) => `<td>${esc(c)}</td>`).join('') + '</tr>')
+        .join('') +
+      '</tbody></table></body></html>';
+    const blob = new Blob(['\uFEFF' + html], {
+      type: 'application/vnd.ms-excel;charset=utf-8;',
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.csv`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   }
