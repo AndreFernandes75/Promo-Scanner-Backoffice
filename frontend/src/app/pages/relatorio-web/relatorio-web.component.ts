@@ -1931,10 +1931,10 @@ export class RelatorioWebComponent {
 
           if (showHist) {
             for (const hp of this.histValues(a, ins)) {
-              cells += td(fmtEur(hp), st.tint, 'text-align:center;font-size:10px;', st.border);
+              cells += td(fmtEur(hp), '#ffffff', 'text-align:center;font-size:10px;', st.border);
             }
           }
-          const precoBg = promo ? '#fde047' : st.tint;
+          const precoBg = promo ? '#fde047' : '#ffffff';
           const convUnderline = conv
             ? 'text-decoration:underline;text-decoration-color:#92400e;text-decoration-thickness:2px;'
             : '';
@@ -1950,9 +1950,10 @@ export class RelatorioWebComponent {
             'text-align:center;color:#92400e;font-style:italic;font-size:10px;',
             st.border,
           );
-          const varBg = v == null ? '#ffffff' : v > 0 ? '#fecaca' : '#bbf7d0';
+          const hasVar = v != null && Math.abs(v) >= 0.0001;
+          const varBg = !hasVar ? '#ffffff' : v! > 0 ? '#fecaca' : '#bbf7d0';
           cells += td(
-            v == null ? '' : `${v.toFixed(2).replace('.', ',')}€`,
+            !hasVar ? '' : `${v!.toFixed(2).replace('.', ',')}€`,
             varBg,
             'text-align:center;font-weight:600;color:#000000;',
             st.border,
