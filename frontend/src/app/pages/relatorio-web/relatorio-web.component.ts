@@ -254,15 +254,19 @@ interface GroupMetric {
             }
           </div>
 
-          @if (selectedInsignias().size > 0) {
-            <button
-              type="button"
-              (click)="clearInsignias()"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-            >
-              Limpar
-            </button>
-          }
+          <button
+            type="button"
+            (click)="clearInsignias()"
+            [disabled]="selectedInsignias().size === 0"
+            class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition"
+            [class]="
+              selectedInsignias().size > 0
+                ? 'border-red-200 bg-white text-red-600 hover:border-red-300 hover:bg-red-50'
+                : 'cursor-default border-gray-200 bg-gray-50 text-gray-300'
+            "
+          >
+            Limpar
+          </button>
 
           <app-button
             [isSecondary]="true"
@@ -384,98 +388,6 @@ interface GroupMetric {
       } @else {
         <!-- TAB 1: RESUMO -->
         @if (activeTab() === 'RESUMO') {
-          <!-- KPIs Principais -->
-          <div class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-            >
-              <div class="text-xs font-semibold uppercase text-gray-500">
-                Índice Total vs {{ insigniaLabel() }}
-              </div>
-              <div
-                class="mt-1 text-3xl font-extrabold"
-                [class]="indexColor(resumoKpi().total)"
-              >
-                {{ fmtIndex(resumoKpi().total) }}
-              </div>
-              <div class="mt-1 text-xs text-gray-500">
-                {{ resumoKpi().count }} artigos comparados
-              </div>
-            </div>
-
-            <div
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-            >
-              <div class="text-xs font-semibold uppercase text-gray-500">
-                Marca Própria (MDD)
-              </div>
-              <div
-                class="mt-1 text-3xl font-extrabold"
-                [class]="indexColor(resumoKpi().mdd)"
-              >
-                {{ fmtIndex(resumoKpi().mdd) }}
-              </div>
-            </div>
-
-            <div
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-            >
-              <div class="text-xs font-semibold uppercase text-gray-500">
-                Marca Fornecedor (MDF)
-              </div>
-              <div
-                class="mt-1 text-3xl font-extrabold"
-                [class]="indexColor(resumoKpi().mdf)"
-              >
-                {{ fmtIndex(resumoKpi().mdf) }}
-              </div>
-            </div>
-
-            <div
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-            >
-              <div class="text-xs font-semibold uppercase text-gray-500">
-                Posicionamento ({{ insigniaLabel() }})
-              </div>
-              <div class="mt-2 flex items-center gap-3 text-xs font-bold">
-                <span class="rounded bg-red-100 px-2 py-1 text-red-700">
-                  HIGH: {{ resumoKpi().highs }}
-                </span>
-                <span class="rounded bg-gray-100 px-2 py-1 text-gray-700">
-                  EQ: {{ resumoKpi().equals }}
-                </span>
-                <span class="rounded bg-emerald-100 px-2 py-1 text-emerald-700">
-                  LOW: {{ resumoKpi().lows }}
-                </span>
-              </div>
-              <!-- Barra proporcional -->
-              @if (resumoKpi().count > 0) {
-                <div
-                  class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-gray-100"
-                >
-                  <div
-                    class="bg-red-500"
-                    [style.width.%]="
-                      (resumoKpi().highs / resumoKpi().count) * 100
-                    "
-                  ></div>
-                  <div
-                    class="bg-gray-400"
-                    [style.width.%]="
-                      (resumoKpi().equals / resumoKpi().count) * 100
-                    "
-                  ></div>
-                  <div
-                    class="bg-emerald-500"
-                    [style.width.%]="
-                      (resumoKpi().lows / resumoKpi().count) * 100
-                    "
-                  ></div>
-                </div>
-              }
-            </div>
-          </div>
-
           <!-- Gráfico Empilhado: Índices c/ Promoções por Insígnia (estilo Power BI) -->
           <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-6 shadow-sm">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
