@@ -388,6 +388,48 @@ interface GroupMetric {
       } @else {
         <!-- TAB 1: RESUMO -->
         @if (activeTab() === 'RESUMO') {
+          <!-- Card Posicionamento Global (HIGHS / EQUALS / LOWS) -->
+          <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                Posicionamento Global ({{ insigniaLabel() }})
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+                <span class="rounded-md bg-red-100 px-2.5 py-1 text-red-700">
+                  HIGHS: {{ resumoKpi().highs }}
+                  ({{ resumoKpi().count ? ((resumoKpi().highs / resumoKpi().count) * 100).toFixed(1) : '0.0' }}%)
+                </span>
+                <span class="rounded-md bg-gray-100 px-2.5 py-1 text-gray-700">
+                  EQUALS: {{ resumoKpi().equals }}
+                  ({{ resumoKpi().count ? ((resumoKpi().equals / resumoKpi().count) * 100).toFixed(1) : '0.0' }}%)
+                </span>
+                <span class="rounded-md bg-emerald-100 px-2.5 py-1 text-emerald-700">
+                  LOWS: {{ resumoKpi().lows }}
+                  ({{ resumoKpi().count ? ((resumoKpi().lows / resumoKpi().count) * 100).toFixed(1) : '0.0' }}%)
+                </span>
+              </div>
+            </div>
+            @if (resumoKpi().count > 0) {
+              <div class="mt-3 flex h-3.5 w-full overflow-hidden rounded-full bg-gray-100">
+                <div
+                  class="bg-red-500 transition-all"
+                  [style.width.%]="(resumoKpi().highs / resumoKpi().count) * 100"
+                  [title]="'HIGHS: ' + resumoKpi().highs"
+                ></div>
+                <div
+                  class="bg-gray-400 transition-all"
+                  [style.width.%]="(resumoKpi().equals / resumoKpi().count) * 100"
+                  [title]="'EQUALS: ' + resumoKpi().equals"
+                ></div>
+                <div
+                  class="bg-emerald-500 transition-all"
+                  [style.width.%]="(resumoKpi().lows / resumoKpi().count) * 100"
+                  [title]="'LOWS: ' + resumoKpi().lows"
+                ></div>
+              </div>
+            }
+          </div>
+
           <!-- Gráfico Empilhado: Índices c/ Promoções por Insígnia (estilo Power BI) -->
           <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-6 shadow-sm">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
