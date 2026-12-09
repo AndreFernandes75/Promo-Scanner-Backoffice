@@ -511,78 +511,108 @@ interface GroupMetric {
           </div>
         }
 
-        <!-- TABS 2, 3, 4: GRÁFICOS DE HISTOGRAMA (ÁREA / DIRETOR / GESTOR) -->
+        <!-- TABS 2, 3, 4: DETALHE POR ÁREA / DIRETOR / GESTOR (ESTILO POWER BI) -->
         @if (
           activeTab() === 'AREA' ||
           activeTab() === 'DIRETOR' ||
           activeTab() === 'GESTOR'
         ) {
-          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            @for (
-              chart of [
-                { title: 'Índice Total (c/ Promoções)', field: 'total' },
-                { title: 'Marca Própria (MDD)', field: 'mdd' },
-                { title: 'Marca Fornecedor (MDF)', field: 'mdf' }
-              ];
-              track chart.field
-            ) {
-              <div
-                class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <!-- Painel Esquerdo: Checklist de seleção (Área / Diretor / Gestor) -->
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-4"
+            >
+              <div class="mb-3 flex items-center justify-between border-b border-gray-100 pb-2">
+                <h2 class="text-sm font-bold text-gray-800">
+                  {{ detailSelectorTitle() }}
+                </h2>
+                <span class="text-[11px] text-gray-500">
+                  {{ selectedDetailCount() }}/{{ detailOptions().length }}
+                </span>
+              </div>
+
+              <label
+                class="mb-2 flex cursor-pointer items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2 text-xs font-bold text-gray-800 hover:bg-primary-50"
               >
-                <div class="mb-3 flex items-center justify-between">
-                  <h2 class="text-sm font-bold text-gray-800">
+                <input
+                  type="checkbox"
+                  [checked]="isAllDetailSelected()"
+                  (change)="toggleAllDetail()"
+                  class="h-3.5 w-3.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                <span>Selecionar tudo</span>
+              </label>
+
+              <div class="max-h-[58vh] space-y-1 overflow-y-auto pr-1 text-xs">
+                @for (opt of detailOptions(); track opt) {
+                  <label
+                    class="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-gray-700 hover:bg-primary-50/60"
+                  >
+                    <input
+                      type="checkbox"
+                      [checked]="isDetailSelected(opt)"
+                      (change)="toggleDetailItem(opt)"
+                      class="h-3.5 w-3.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span class="truncate" [title]="opt">{{ opt }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <!-- Painel Direito: 3 Gráficos Verticais por Insígnia (Total, MDD, MDF) -->
+            <div class="space-y-4 lg:col-span-8">
+              @for (
+                chart of [
+                  { title: 'Índice c/ Promoções', field: 'total' },
+                  { title: 'Índice c/ Promoções MDD', field: 'mdd' },
+                  { title: 'Índice c/ Promoções MDF', field: 'mdf' }
+                ];
+                track chart.field
+              ) {
+                <div
+                  class="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm"
+                >
+                  <h3 class="mb-4 text-center text-xs font-bold uppercase tracking-wide text-gray-700">
                     {{ chart.title }}
-                  </h2>
-                  <span class="text-[11px] font-semibold text-gray-500">
-                    {{ insigniaLabel() }} · ref 100
-                  </span>
-                </div>
-                <div class="max-h-[62vh] space-y-2.5 overflow-y-auto pr-1">
-                  @for (row of activeGroupRows(); track row.label) {
-                    @if (metricVal(row, chart.field); as val) {
-                      <div>
-                        <div
-                          class="mb-0.5 flex items-center justify-between text-xs"
-                        >
-                          <span
-                            class="truncate pr-2 font-medium text-gray-800"
-                            [title]="row.label"
-                          >
-                            {{ row.label }}
-                          </span>
-                          <span
-                            class="whitespace-nowrap font-bold"
-                            [class]="indexColor(val)"
-                          >
-                            {{ val.toFixed(1) }}
-                          </span>
+                  </h3>
+                  <div class="grid grid-cols-6 items-end gap-3 px-2 sm:gap-5 sm:px-6">
+                    @for (row of detailInsigniaMetrics(); track row.label) {
+                      <div class="flex flex-col items-center">
+                        <div class="flex h-36 w-full items-end justify-center">
+                          @if (metricVal(row, chart.field); as val) {
+                            <div
+                              class="flex w-10 items-center justify-center rounded-t-md shadow-sm transition-all sm:w-12"
+                              [style.height.%]="verticalBarHeight(val)"
+                              [style.background]="insigniaBarGradient(row.label)"
+                              [style.color]="row.label === 'LIDL' ? '#1f2937' : '#ffffff'"
+                              [title]="row.label + ': ' + val.toFixed(1)"
+                            >
+                              <span class="text-xs font-extrabold">
+                                {{ val.toFixed(0) }}
+                              </span>
+                            </div>
+                          } @else {
+                            <div
+                              class="flex h-8 w-10 items-center justify-center rounded-t-md bg-gray-100 text-[10px] font-semibold text-gray-400 sm:w-12"
+                            >
+                              —
+                            </div>
+                          }
                         </div>
-                        <div
-                          class="relative h-4 w-full overflow-hidden rounded bg-gray-100"
-                        >
-                          <div
-                            class="h-full rounded transition-all"
-                            [class]="
-                              val > 100.5
-                                ? 'bg-red-500'
-                                : val < 99.5
-                                  ? 'bg-emerald-500'
-                                  : 'bg-primary-500'
-                            "
-                            [style.width.%]="barWidth(val)"
-                          ></div>
-                          <div
-                            class="absolute top-0 bottom-0 w-0.5 bg-gray-800/50"
-                            style="left: 66.6%"
-                            title="Referência 100"
-                          ></div>
+                        <div class="mt-2.5 flex h-9 items-center justify-center">
+                          <img
+                            [src]="insigniaLogo(row.label)"
+                            [alt]="row.label"
+                            class="max-h-8 max-w-[48px] object-contain"
+                          />
                         </div>
                       </div>
                     }
-                  }
+                  </div>
                 </div>
-              </div>
-            }
+              }
+            </div>
           </div>
         }
 
@@ -605,18 +635,34 @@ interface GroupMetric {
               <button
                 type="button"
                 (click)="showDesc.set(!showDesc())"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold text-white transition"
-                [class]="showDesc() ? 'bg-blue-700 hover:bg-blue-800' : 'bg-gray-700 hover:bg-gray-800'"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
+                [class]="
+                  showDesc()
+                    ? 'border-primary-600 bg-primary-600 text-white hover:bg-primary-700'
+                    : 'border-gray-300 bg-white text-gray-700 hover:border-primary-400 hover:bg-primary-50/60'
+                "
               >
-                {{ showDesc() ? 'Esconder Descrições' : 'Mostrar Descrições' }}
+                <span
+                  class="h-2 w-2 rounded-full"
+                  [class]="showDesc() ? 'bg-white' : 'bg-gray-400'"
+                ></span>
+                <span>{{ showDesc() ? 'Ocultar Descrições' : 'Mostrar Descrições' }}</span>
               </button>
               <button
                 type="button"
                 (click)="showHist.set(!showHist())"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold text-white transition"
-                [class]="showHist() ? 'bg-purple-700 hover:bg-purple-800' : 'bg-gray-700 hover:bg-gray-800'"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
+                [class]="
+                  showHist()
+                    ? 'border-primary-600 bg-primary-600 text-white hover:bg-primary-700'
+                    : 'border-gray-300 bg-white text-gray-700 hover:border-primary-400 hover:bg-primary-50/60'
+                "
               >
-                {{ showHist() ? 'Esconder Histórico' : 'Mostrar Histórico' }}
+                <span
+                  class="h-2 w-2 rounded-full"
+                  [class]="showHist() ? 'bg-white' : 'bg-gray-400'"
+                ></span>
+                <span>{{ showHist() ? 'Ocultar Histórico (7 sem.)' : 'Mostrar Histórico (7 sem.)' }}</span>
               </button>
               <app-button
                 [isSecondary]="true"
@@ -693,11 +739,13 @@ interface GroupMetric {
                         </td>
                       }
                     }
-                    <td class="whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right font-bold text-primary-800">
-                      <span>{{ fmtPrice(a.pd) }}</span>
-                      @if (a.promos?.PD) {
-                        <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="PD em Promoção" class="ml-1 inline-block h-3 w-3 align-middle" />
-                      }
+                    <td class="min-w-[88px] whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right font-bold text-primary-800">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>{{ fmtPrice(a.pd) }}</span>
+                        @if (a.promos?.PD) {
+                          <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="PD em Promoção" class="h-3.5 w-3.5 shrink-0" />
+                        }
+                      </div>
                     </td>
                     @for (ins of visibleInsignias(); track ins) {
                       @if (showHist()) {
@@ -707,16 +755,18 @@ interface GroupMetric {
                           </td>
                         }
                       }
-                      <td class="whitespace-nowrap border-l border-gray-200 px-2 py-2 text-right">
-                        <span
-                          [class]="isConverted(a, ins) ? 'underline decoration-amber-800 decoration-2 font-semibold' : ''"
-                          [title]="isConverted(a, ins) ? 'Preço Convertido' : ''"
-                        >
-                          {{ fmtPrice(a.precos[ins]) }}
-                        </span>
-                        @if (a.promos?.[ins]) {
-                          <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="Em Promoção" class="ml-1 inline-block h-3 w-3 align-middle" />
-                        }
+                      <td class="min-w-[88px] whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right">
+                        <div class="inline-flex items-center justify-end gap-1">
+                          <span
+                            [class]="isConverted(a, ins) ? 'underline decoration-amber-800 decoration-2 font-semibold' : ''"
+                            [title]="isConverted(a, ins) ? 'Preço Convertido' : ''"
+                          >
+                            {{ fmtPrice(a.precos[ins]) }}
+                          </span>
+                          @if (a.promos?.[ins]) {
+                            <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="Em Promoção" class="h-3.5 w-3.5 shrink-0" />
+                          }
+                        </div>
                       </td>
                       <td class="whitespace-nowrap px-1.5 py-2 text-right font-semibold" [class]="varColor(a.vars[ins])">
                         {{ fmtVar(a.vars[ins]) }}
@@ -1067,6 +1117,100 @@ export class RelatorioWebComponent {
   protected byGestor = computed(() =>
     this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.selectedInsignia()),
   );
+
+  protected selectedAreas = signal<Set<string>>(new Set());
+  protected selectedDiretores = signal<Set<string>>(new Set());
+  protected selectedGestores = signal<Set<string>>(new Set());
+
+  protected detailSelectorTitle = computed(() => {
+    const t = this.activeTab();
+    if (t === 'AREA') return 'Estrutura Mercadológica';
+    if (t === 'DIRETOR') return 'Diretores';
+    return 'Gestores de Categoria';
+  });
+
+  protected detailOptions = computed<string[]>(() => {
+    const t = this.activeTab();
+    if (t === 'AREA') return this.areaOptions();
+    if (t === 'DIRETOR') return this.diretorOptions();
+    return this.gestorOptions();
+  });
+
+  private activeDetailSet(): Set<string> {
+    const t = this.activeTab();
+    if (t === 'AREA') return this.selectedAreas();
+    if (t === 'DIRETOR') return this.selectedDiretores();
+    return this.selectedGestores();
+  }
+
+  protected isAllDetailSelected = computed(() => this.activeDetailSet().size === 0);
+
+  protected selectedDetailCount = computed(() => {
+    const s = this.activeDetailSet();
+    return s.size === 0 ? this.detailOptions().length : s.size;
+  });
+
+  protected isDetailSelected(opt: string): boolean {
+    const s = this.activeDetailSet();
+    return s.size === 0 || s.has(opt);
+  }
+
+  protected toggleAllDetail(): void {
+    const t = this.activeTab();
+    if (t === 'AREA') this.selectedAreas.set(new Set());
+    else if (t === 'DIRETOR') this.selectedDiretores.set(new Set());
+    else this.selectedGestores.set(new Set());
+  }
+
+  protected toggleDetailItem(opt: string): void {
+    const t = this.activeTab();
+    const cur = this.activeDetailSet();
+    const all = this.detailOptions();
+    const next = cur.size === 0 ? new Set(all) : new Set(cur);
+    if (next.has(opt)) next.delete(opt);
+    else next.add(opt);
+    const finalSet = next.size === 0 || next.size === all.length ? new Set<string>() : next;
+    if (t === 'AREA') this.selectedAreas.set(finalSet);
+    else if (t === 'DIRETOR') this.selectedDiretores.set(finalSet);
+    else this.selectedGestores.set(finalSet);
+  }
+
+  protected detailInsigniaMetrics = computed<GroupMetric[]>(() => {
+    const t = this.activeTab();
+    const sel = this.activeDetailSet();
+    const base = this.filteredArtigos().filter((a) => {
+      if (sel.size === 0) return true;
+      if (t === 'AREA') return sel.has(a.area);
+      if (t === 'DIRETOR') return sel.has(a.diretor);
+      return sel.has(a.gestor);
+    });
+    return this.insignias.map((ins) => this.computeGroupMetric(ins, base, ins));
+  });
+
+  protected verticalBarHeight(val: number): number {
+    // Escala visual 70..130 para destacar diferenças entre insígnias como no Power BI
+    const clamped = Math.max(75, Math.min(125, val));
+    return Math.round(((clamped - 70) / 55) * 85 + 15);
+  }
+
+  protected insigniaBarGradient(ins: string): string {
+    switch ((ins || '').toUpperCase()) {
+      case 'CNT':
+        return 'linear-gradient(180deg, #f87171 0%, #dc2626 100%)';
+      case 'LIDL':
+        return 'linear-gradient(180deg, #fde047 0%, #ca8a04 100%)';
+      case 'MCD':
+        return 'linear-gradient(180deg, #22c55e 0%, #14532d 100%)';
+      case 'AUCHAN':
+        return 'linear-gradient(180deg, #fb923c 0%, #ea580c 100%)';
+      case 'ITM':
+        return 'linear-gradient(180deg, #a855f7 0%, #7e22ce 100%)';
+      case 'ALDI':
+        return 'linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%)';
+      default:
+        return 'linear-gradient(180deg, #84cc16 0%, #4d7c0f 100%)';
+    }
+  }
 
   protected activeGroupRows = computed(() => {
     const tab = this.activeTab();
