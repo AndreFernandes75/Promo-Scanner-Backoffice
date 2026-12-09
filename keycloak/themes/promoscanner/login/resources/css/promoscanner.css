@@ -233,6 +233,13 @@ body#keycloak-bg::before {
   gap: 0.5rem !important;
 }
 
+.pf-v5-c-input-group > * + *,
+.pf-v5-c-input-group__item {
+  border-inline-start: none !important;
+  border-left: none !important;
+  margin-inline-start: 0 !important;
+}
+
 .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
   background-color: #f9fafb !important;
   color: #4b5563 !important;
@@ -335,7 +342,7 @@ body#keycloak-bg::before {
 }
 
 .pf-v5-c-login__main-footer::after {
-  content: "Promo-Scanner Backoffice · Autenticação Segura Keycloak OIDC";
+  content: "Promo-Scanner Backoffice · Autenticação Segura";
   display: block;
   font-size: 0.78rem;
   font-weight: 500;
