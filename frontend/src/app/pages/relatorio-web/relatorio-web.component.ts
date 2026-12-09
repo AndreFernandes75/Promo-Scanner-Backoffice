@@ -373,74 +373,72 @@ interface GroupMetric {
           </div>
 
           <!-- Gráfico Empilhado: Índices c/ Promoções por Insígnia (estilo Power BI) -->
-          <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm">
-            <h2 class="mb-5 text-center text-sm font-bold text-gray-800">
-              Índices c/ Promoções por Insígnia
-            </h2>
-            <div class="mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 sm:gap-7">
+          <div class="mb-5 rounded-xl border border-gray-200 bg-white px-6 py-6 shadow-sm">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-gray-800">
+                Índices c/ Promoções por Insígnia
+              </h2>
+              <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#1e3a8a"></span>
+                  <span>Total</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#2563eb"></span>
+                  <span>MDD</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#60a5fa"></span>
+                  <span>MDF</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#93c5fd"></span>
+                  <span>Perecíveis</span>
+                </span>
+              </div>
+            </div>
+            <div class="mx-auto grid max-w-5xl grid-cols-6 items-end gap-4 sm:gap-8">
               @for (row of byInsignia(); track row.label) {
-                <div class="flex flex-col items-center">
-                  <div class="flex w-14 flex-col overflow-hidden rounded-t-md shadow-sm sm:w-16">
-                    <!-- Perecíveis (topo - azul muito claro) -->
+                <div class="group flex flex-col items-center">
+                  <div class="flex w-full max-w-[84px] flex-col divide-y divide-white/25 overflow-hidden rounded-lg shadow-md transition-transform group-hover:-translate-y-0.5">
                     <div
-                      class="flex h-11 items-center justify-center text-xs font-extrabold text-gray-900"
+                      class="flex h-12 items-center justify-center text-sm font-extrabold text-slate-900"
                       style="background:#93c5fd"
                       [title]="'Perecíveis: ' + fmtIndex(row.pereciveis)"
                     >
                       {{ row.pereciveis != null ? row.pereciveis.toFixed(0) : '—' }}
                     </div>
-                    <!-- MDF (azul médio-claro) -->
                     <div
-                      class="flex h-11 items-center justify-center text-xs font-extrabold text-gray-900"
+                      class="flex h-12 items-center justify-center text-sm font-extrabold text-slate-900"
                       style="background:#60a5fa"
                       [title]="'MDF: ' + fmtIndex(row.mdf)"
                     >
                       {{ row.mdf != null ? row.mdf.toFixed(0) : '—' }}
                     </div>
-                    <!-- MDD (azul royal) -->
                     <div
-                      class="flex h-11 items-center justify-center text-xs font-extrabold text-white"
+                      class="flex h-12 items-center justify-center text-sm font-extrabold text-white"
                       style="background:#2563eb"
                       [title]="'MDD: ' + fmtIndex(row.mdd)"
                     >
                       {{ row.mdd != null ? row.mdd.toFixed(0) : '—' }}
                     </div>
-                    <!-- Total (base - azul marinho) -->
                     <div
-                      class="flex h-11 items-center justify-center text-xs font-extrabold text-white"
+                      class="flex h-12 items-center justify-center text-sm font-extrabold text-white"
                       style="background:#1e3a8a"
                       [title]="'Total: ' + fmtIndex(row.total)"
                     >
                       {{ row.total != null ? row.total.toFixed(0) : '—' }}
                     </div>
                   </div>
-                  <div class="mt-3 flex h-10 items-center justify-center">
+                  <div class="mt-3 flex h-11 items-center justify-center">
                     <img
                       [src]="insigniaLogo(row.label)"
                       [alt]="row.label"
-                      class="max-h-9 max-w-[56px] object-contain"
+                      class="max-h-10 max-w-[64px] object-contain"
                     />
                   </div>
                 </div>
               }
-            </div>
-            <div class="mt-4 flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-gray-700">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block h-3 w-3 rounded-sm" style="background:#1e3a8a"></span>
-                <span>Total</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block h-3 w-3 rounded-sm" style="background:#2563eb"></span>
-                <span>MDD</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block h-3 w-3 rounded-sm" style="background:#60a5fa"></span>
-                <span>MDF</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="inline-block h-3 w-3 rounded-sm" style="background:#93c5fd"></span>
-                <span>Perecíveis</span>
-              </span>
             </div>
           </div>
 
@@ -631,15 +629,15 @@ interface GroupMetric {
           activeTab() === 'GESTOR'
         ) {
           <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <!-- Painel Esquerdo: Checklist de seleção (Área / Diretor / Gestor) -->
+            <!-- Painel Esquerdo: Checklist de seleção -->
             <div
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-4"
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-3"
             >
               <div class="mb-3 flex items-center justify-between border-b border-gray-100 pb-2">
                 <h2 class="text-sm font-bold text-gray-800">
                   {{ detailSelectorTitle() }}
                 </h2>
-                <span class="text-[11px] text-gray-500">
+                <span class="rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700">
                   {{ selectedDetailCount() }}/{{ detailOptions().length }}
                 </span>
               </div>
@@ -656,10 +654,11 @@ interface GroupMetric {
                 <span>Selecionar tudo</span>
               </label>
 
-              <div class="max-h-[58vh] space-y-1 overflow-y-auto pr-1 text-xs">
+              <div class="max-h-[64vh] space-y-1 overflow-y-auto pr-1 text-xs">
                 @for (opt of detailOptions(); track opt) {
                   <label
-                    class="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-gray-700 hover:bg-primary-50/60"
+                    class="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-gray-700 transition hover:bg-primary-50/70"
+                    [class]="isDetailSelected(opt) && !isAllDetailSelected() ? 'bg-primary-50/50 font-semibold text-primary-900' : ''"
                   >
                     <input
                       type="checkbox"
@@ -673,58 +672,108 @@ interface GroupMetric {
               </div>
             </div>
 
-            <!-- Painel Direito: 3 Gráficos Verticais por Insígnia (Total, MDD, MDF) -->
-            <div class="space-y-5 lg:col-span-8">
-              @for (
-                chart of [
-                  { title: 'Índice c/ Promoções', field: 'total' },
-                  { title: 'Índice c/ Promoções MDD', field: 'mdd' },
-                  { title: 'Índice c/ Promoções MDF', field: 'mdf' }
-                ];
-                track chart.field
-              ) {
-                <div
-                  class="rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm"
-                >
-                  <h3 class="mb-5 text-center text-sm font-bold tracking-wide text-gray-800">
-                    {{ chart.title }}
+            <!-- Painel Direito: 1 Gráfico Hero (Total) + 2 Gráficos lado a lado (MDD e MDF) -->
+            <div class="space-y-5 lg:col-span-9">
+              <!-- Gráfico Principal: Índice c/ Promoções -->
+              <div class="rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm">
+                <div class="mb-4 flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-gray-800">
+                    Índice c/ Promoções (Total)
                   </h3>
-                  <div class="grid grid-cols-6 items-end gap-4 px-2 sm:gap-6 sm:px-6">
-                    @for (row of detailInsigniaMetrics(); track row.label) {
-                      <div class="flex flex-col items-center">
-                        <div class="flex h-52 w-full items-end justify-center border-b border-gray-100 pb-1">
-                          @if (metricVal(row, chart.field); as val) {
-                            <div
-                              class="flex w-12 items-center justify-center rounded-t-lg shadow-md transition-all sm:w-16"
-                              [style.height.%]="verticalBarHeight(val)"
-                              [style.background]="insigniaBarGradient(row.label)"
-                              [style.color]="row.label === 'LIDL' ? '#1f2937' : '#ffffff'"
-                              [title]="row.label + ': ' + val.toFixed(1)"
-                            >
-                              <span class="text-sm font-extrabold">
-                                {{ val.toFixed(0) }}
-                              </span>
-                            </div>
-                          } @else {
-                            <div
-                              class="flex h-10 w-12 items-center justify-center rounded-t-lg bg-gray-100 text-xs font-semibold text-gray-400 sm:w-16"
-                            >
-                              —
-                            </div>
-                          }
-                        </div>
-                        <div class="mt-3 flex h-11 items-center justify-center">
-                          <img
-                            [src]="insigniaLogo(row.label)"
-                            [alt]="row.label"
-                            class="max-h-10 max-w-[60px] object-contain"
-                          />
-                        </div>
-                      </div>
-                    }
-                  </div>
+                  <span class="text-[11px] font-medium text-gray-400">
+                    Linha de referência: 100
+                  </span>
                 </div>
-              }
+                <div class="relative mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 px-2 sm:gap-8">
+                  <div
+                    class="pointer-events-none absolute right-0 left-0 border-t border-dashed border-gray-300"
+                    style="bottom: 118px"
+                  ></div>
+                  @for (row of detailInsigniaMetrics(); track row.label) {
+                    <div class="group flex flex-col items-center">
+                      <div class="flex h-52 w-full items-end justify-center border-b border-gray-200 pb-1">
+                        @if (row.total; as val) {
+                          <div
+                            class="flex w-full max-w-[76px] items-center justify-center rounded-t-lg shadow-md transition-all group-hover:brightness-105"
+                            [style.height.%]="verticalBarHeight(val)"
+                            [style.background]="insigniaBarGradient(row.label)"
+                            [style.color]="row.label === 'LIDL' ? '#1f2937' : '#ffffff'"
+                            [title]="row.label + ': ' + val.toFixed(1)"
+                          >
+                            <span class="text-base font-extrabold">
+                              {{ val.toFixed(0) }}
+                            </span>
+                          </div>
+                        } @else {
+                          <div
+                            class="flex h-10 w-full max-w-[76px] items-center justify-center rounded-t-lg bg-gray-100 text-xs font-semibold text-gray-400"
+                          >
+                            —
+                          </div>
+                        }
+                      </div>
+                      <div class="mt-3 flex h-11 items-center justify-center">
+                        <img
+                          [src]="insigniaLogo(row.label)"
+                          [alt]="row.label"
+                          class="max-h-10 max-w-[64px] object-contain"
+                        />
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- 2 Gráficos lado a lado: MDD e MDF -->
+              <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                @for (
+                  chart of [
+                    { title: 'Índice c/ Promoções MDD', field: 'mdd' },
+                    { title: 'Índice c/ Promoções MDF', field: 'mdf' }
+                  ];
+                  track chart.field
+                ) {
+                  <div class="rounded-xl border border-gray-200 bg-white px-5 py-5 shadow-sm">
+                    <h3 class="mb-4 text-center text-sm font-bold text-gray-800">
+                      {{ chart.title }}
+                    </h3>
+                    <div class="grid grid-cols-6 items-end gap-2.5 sm:gap-4">
+                      @for (row of detailInsigniaMetrics(); track row.label) {
+                        <div class="group flex flex-col items-center">
+                          <div class="flex h-44 w-full items-end justify-center border-b border-gray-200 pb-1">
+                            @if (metricVal(row, chart.field); as val) {
+                              <div
+                                class="flex w-full max-w-[54px] items-center justify-center rounded-t-md shadow-sm transition-all group-hover:brightness-105"
+                                [style.height.%]="verticalBarHeight(val)"
+                                [style.background]="insigniaBarGradient(row.label)"
+                                [style.color]="row.label === 'LIDL' ? '#1f2937' : '#ffffff'"
+                                [title]="row.label + ': ' + val.toFixed(1)"
+                              >
+                                <span class="text-xs font-extrabold sm:text-sm">
+                                  {{ val.toFixed(0) }}
+                                </span>
+                              </div>
+                            } @else {
+                              <div
+                                class="flex h-9 w-full max-w-[54px] items-center justify-center rounded-t-md bg-gray-100 text-[11px] font-semibold text-gray-400"
+                              >
+                                —
+                              </div>
+                            }
+                          </div>
+                          <div class="mt-2.5 flex h-9 items-center justify-center">
+                            <img
+                              [src]="insigniaLogo(row.label)"
+                              [alt]="row.label"
+                              class="max-h-8 max-w-[46px] object-contain"
+                            />
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
           </div>
         }
@@ -789,21 +838,21 @@ interface GroupMetric {
             class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
-              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
+              <thead class="sticky top-0 z-10 bg-primary-600 text-white">
                 <tr>
-                  <th class="px-2.5 py-2.5 text-left">Código</th>
-                  <th class="px-2.5 py-2.5 text-left">Descrição do Artigo</th>
-                  <th class="px-2 py-2.5 text-left">UMV</th>
-                  <th class="px-2 py-2.5 text-left">Marca</th>
+                  <th class="px-3 py-3 text-center align-middle">Código</th>
+                  <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Descrição do Artigo</th>
+                  <th class="border-l border-white/15 px-2.5 py-3 text-center align-middle">UMV</th>
+                  <th class="border-l border-white/15 px-2.5 py-3 text-center align-middle">Marca</th>
                   @if (showHist()) {
                     @for (wk of histWeeks(); track wk) {
-                      <th class="border-l border-white/15 bg-emerald-700/80 px-1.5 py-2.5 text-center text-[10px]">
+                      <th class="border-l border-white/15 bg-emerald-700/80 px-2 py-3 text-center align-middle text-[10px]">
                         PD {{ wk }}
                       </th>
                     }
                   }
-                  <th class="border-l border-white/20 px-2.5 py-2.5 text-right">
-                    <div class="inline-flex items-center gap-1">
+                  <th class="border-l border-white/25 px-3 py-3 text-center align-middle">
+                    <div class="inline-flex items-center justify-center gap-1.5">
                       <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
                       <span>PD</span>
                     </div>
@@ -811,21 +860,21 @@ interface GroupMetric {
                   @for (ins of visibleInsignias(); track ins) {
                     @if (showHist()) {
                       @for (wk of histWeeks(); track wk) {
-                        <th class="border-l border-white/15 bg-slate-700/80 px-1.5 py-2.5 text-center text-[10px]">
+                        <th class="border-l border-white/15 bg-slate-700/80 px-2 py-3 text-center align-middle text-[10px]">
                           {{ ins }} {{ wk }}
                         </th>
                       }
                     }
-                    <th class="border-l border-white/25 px-2 py-2.5 text-right">
-                      <div class="inline-flex items-center gap-1">
+                    <th class="border-l border-white/25 px-3 py-3 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1.5">
                         <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
                         <span>{{ ins }}</span>
                       </div>
                     </th>
-                    <th class="px-1.5 py-2.5 text-right">VAR</th>
-                    <th class="px-1.5 py-2.5 text-center">HIGH</th>
+                    <th class="border-l border-white/15 px-2 py-3 text-center align-middle">VAR</th>
+                    <th class="border-l border-white/15 px-2 py-3 text-center align-middle">HIGH</th>
                     @if (showDesc()) {
-                      <th class="px-2 py-2.5 text-left">Desc. {{ ins }}</th>
+                      <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Desc. {{ ins }}</th>
                     }
                   }
                 </tr>
@@ -926,20 +975,20 @@ interface GroupMetric {
             class="h-[calc(100vh-300px)] min-h-[340px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
-              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
+              <thead class="sticky top-0 z-10 bg-primary-600 text-white">
                 <tr>
-                  <th class="px-2.5 py-2.5 text-left">Código</th>
-                  <th class="px-2.5 py-2.5 text-left">Artigo</th>
-                  <th class="px-2.5 py-2.5 text-left">Insígnia</th>
-                  <th class="px-2.5 py-2.5 text-left">Loja</th>
-                  <th class="px-2 py-2.5 text-right">PVP PD c/ Promo</th>
-                  <th class="px-2 py-2.5 text-right">PVP PD Prat.</th>
-                  <th class="px-2 py-2.5 text-right">PVP Conc. c/ Promo</th>
-                  <th class="px-2 py-2.5 text-right">PVP Conc. Conv. Promo</th>
-                  <th class="px-2 py-2.5 text-right">PVP Conc. Prat.</th>
-                  <th class="px-2 py-2.5 text-right">PVP Conc. Conv.</th>
-                  <th class="px-2.5 py-2.5 text-left">Artigo Concorrente</th>
-                  <th class="px-2 py-2.5 text-center">Promoção</th>
+                  <th class="px-3 py-3 text-center align-middle">Código</th>
+                  <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Artigo</th>
+                  <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Insígnia</th>
+                  <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Loja</th>
+                  <th class="border-l border-white/20 bg-emerald-700/90 px-2.5 py-3 text-center align-middle">PVP PD c/ Promo</th>
+                  <th class="border-l border-white/15 bg-emerald-700/90 px-2.5 py-3 text-center align-middle">PVP PD Prat.</th>
+                  <th class="border-l border-white/20 bg-amber-600/90 px-2.5 py-3 text-center align-middle">PVP Conc. c/ Promo</th>
+                  <th class="border-l border-white/15 bg-amber-600/90 px-2.5 py-3 text-center align-middle">PVP Conc. Conv. Promo</th>
+                  <th class="border-l border-white/20 bg-blue-700/90 px-2.5 py-3 text-center align-middle">PVP Conc. Prat.</th>
+                  <th class="border-l border-white/15 bg-blue-700/90 px-2.5 py-3 text-center align-middle">PVP Conc. Conv.</th>
+                  <th class="border-l border-white/20 px-3 py-3 text-center align-middle">Artigo Concorrente</th>
+                  <th class="border-l border-white/15 px-2.5 py-3 text-center align-middle">Promoção</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
