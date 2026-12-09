@@ -35,6 +35,8 @@ interface ArtigoWeb {
   peso: number | null;
   pd: number | null;
   precos: Record<InsigniaKey, number | null>;
+  promos?: Record<'PD' | InsigniaKey, boolean>;
+  convertido?: Record<'CNT' | 'LIDL' | 'MCD', boolean>;
   vars: Record<InsigniaKey, number | null>;
   semanasHel: Record<'CNT' | 'LIDL' | 'MCD', number | null>;
 }
@@ -52,6 +54,8 @@ interface LevantamentoWeb {
   pvpConvertido: number | null;
   pvpPromo: number | null;
   pvpConvPromo: number | null;
+  promoConc?: boolean;
+  promoPd?: boolean;
   descConcorrente: string;
   obs: string;
   diretor: string;
@@ -179,7 +183,7 @@ interface GroupMetric {
 
       <!-- Barra de Filtros Globais -->
       <div
-        class="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-gray-200 bg-white p-3 text-xs shadow-sm md:grid-cols-6"
+        class="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-gray-200 bg-white p-3 text-xs shadow-sm md:grid-cols-7"
       >
         <select
           [ngModel]="filterDiretor()"
@@ -222,6 +226,17 @@ interface GroupMetric {
           <option value="">Todas as Marcas</option>
           <option value="PROPRIA">Marca Própria (MDD)</option>
           <option value="FORNECEDOR">Marca Fornecedor (MDF)</option>
+        </select>
+
+        <select
+          [ngModel]="filterUmv()"
+          (ngModelChange)="filterUmv.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">UMV (Todas)</option>
+          @for (u of umvOptions(); track u) {
+            <option [value]="u">{{ u }}</option>
+          }
         </select>
 
         <select
@@ -580,69 +595,72 @@ interface GroupMetric {
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-500 text-white">
                 <tr>
-                  <th class="px-3 py-2.5 text-left">Código</th>
-                  <th class="px-3 py-2.5 text-left">Descrição do Artigo</th>
-                  <th class="px-3 py-2.5 text-left">Marca</th>
-                  <th class="px-3 py-2.5 text-right">
+                  <th class="px-2.5 py-2.5 text-left">Código</th>
+                  <th class="px-2.5 py-2.5 text-left">Descrição do Artigo</th>
+                  <th class="px-2 py-2.5 text-left">UMV</th>
+                  <th class="px-2 py-2.5 text-left">Marca</th>
+                  <th class="border-l border-white/20 px-2.5 py-2.5 text-right">
                     <div class="inline-flex items-center gap-1">
                       <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
                       <span>PD</span>
                     </div>
                   </th>
-                  @for (ins of insignias; track ins) {
-                    <th class="px-3 py-2.5 text-right">
+                  @for (ins of visibleInsignias(); track ins) {
+                    <th class="border-l border-white/25 px-2 py-2.5 text-right">
                       <div class="inline-flex items-center gap-1">
                         <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
                         <span>{{ ins }}</span>
                       </div>
                     </th>
+                    <th class="px-1.5 py-2.5 text-right">VAR</th>
+                    <th class="px-1.5 py-2.5 text-center">HIGH</th>
                   }
-                  <th class="px-3 py-2.5 text-right">
-                    VAR ({{ activeVarInsignia() }})
-                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
                 @for (a of filteredArtigos().slice(0, 300); track a.chave) {
                   <tr class="hover:bg-primary-50/40">
-                    <td class="whitespace-nowrap px-3 py-2 font-mono font-semibold">
+                    <td class="whitespace-nowrap px-2.5 py-2 font-mono font-semibold">
                       {{ a.codigo }}
                     </td>
-                    <td class="px-3 py-2 font-medium text-gray-900">
+                    <td class="max-w-xs truncate px-2.5 py-2 font-medium text-gray-900" [title]="a.descricao">
                       {{ a.descricao }}
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-gray-500">
+                    <td class="whitespace-nowrap px-2 py-2 text-gray-500">
+                      {{ a.umv }}
+                    </td>
+                    <td class="whitespace-nowrap px-2 py-2 text-gray-500">
                       {{ a.tipoMarca }}
                     </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-2 text-right font-bold text-primary-800"
-                    >
-                      {{ fmtPrice(a.pd) }}
+                    <td class="whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right font-bold text-primary-800">
+                      <span>{{ fmtPrice(a.pd) }}</span>
+                      @if (a.promos?.PD) {
+                        <span class="ml-1 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800">P</span>
+                      }
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.CNT) }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.LIDL) }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.MCD) }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.AUCHAN) }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.ITM) }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(a.precos.ALDI) }}
-                    </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-2 text-right font-bold"
-                      [class]="varColor(a.vars[activeVarInsignia()])"
-                    >
-                      {{ fmtVar(a.vars[activeVarInsignia()]) }}
-                    </td>
+                    @for (ins of visibleInsignias(); track ins) {
+                      <td class="whitespace-nowrap border-l border-gray-200 px-2 py-2 text-right">
+                        <span>{{ fmtPrice(a.precos[ins]) }}</span>
+                        @if (a.promos?.[ins]) {
+                          <span class="ml-0.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800" title="Em Promoção">P</span>
+                        }
+                        @if (isConverted(a, ins)) {
+                          <span class="ml-0.5 rounded bg-sky-100 px-1 py-0.5 text-[9px] font-bold text-sky-800" title="Preço Convertido">C</span>
+                        }
+                      </td>
+                      <td class="whitespace-nowrap px-1.5 py-2 text-right font-semibold" [class]="varColor(a.vars[ins])">
+                        {{ fmtVar(a.vars[ins]) }}
+                      </td>
+                      <td class="whitespace-nowrap px-1.5 py-2 text-center">
+                        @if (helBadge(a, ins); as b) {
+                          <span class="rounded px-1.5 py-0.5 text-[10px] font-bold" [class]="b.cls">
+                            {{ b.text }}
+                          </span>
+                        } @else {
+                          <span class="text-gray-300">—</span>
+                        }
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
@@ -679,6 +697,7 @@ interface GroupMetric {
                   <th class="px-3 py-2.5 text-right">PVP Prat.</th>
                   <th class="px-3 py-2.5 text-right">PVP Conv.</th>
                   <th class="px-3 py-2.5 text-right">PVP Promo</th>
+                  <th class="px-3 py-2.5 text-center">Promoção</th>
                   <th class="px-3 py-2.5 text-left">Desc. Concorrente</th>
                   <th class="px-3 py-2.5 text-left">Obs.</th>
                 </tr>
@@ -720,6 +739,15 @@ interface GroupMetric {
                       class="whitespace-nowrap px-3 py-2 text-right text-emerald-700"
                     >
                       {{ fmtPrice(l.pvpPromo) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-center">
+                      @if (l.promoConc) {
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          PROMO
+                        </span>
+                      } @else {
+                        <span class="text-gray-300">—</span>
+                      }
                     </td>
                     <td class="px-3 py-2 text-gray-600">
                       {{ l.descConcorrente }}
@@ -812,6 +840,7 @@ export class RelatorioWebComponent {
   protected filterGestor = signal<string>('');
   protected filterArea = signal<string>('');
   protected filterMarca = signal<string>('');
+  protected filterUmv = signal<string>('');
   protected filterPosicao = signal<string>('');
   protected searchText = signal<string>('');
 
@@ -832,12 +861,29 @@ export class RelatorioWebComponent {
   protected areaOptions = computed(() =>
     Array.from(new Set(this.artigos().map((a) => a.area).filter(Boolean))).sort(),
   );
+  protected umvOptions = computed(() =>
+    Array.from(new Set(this.artigos().map((a) => a.umv).filter(Boolean))).sort(),
+  );
+
+  protected visibleInsignias = computed<InsigniaKey[]>(() => {
+    const s = this.selectedInsignia();
+    return s === 'ALL' ? this.insignias : [s];
+  });
+
+  private pesoByChave = computed(() => {
+    const m = new Map<string, number>();
+    for (const a of this.artigos()) {
+      m.set(a.chave, a.peso ?? 0);
+    }
+    return m;
+  });
 
   protected filteredArtigos = computed(() => {
     const dir = this.filterDiretor();
     const ges = this.filterGestor();
     const area = this.filterArea();
     const marca = this.filterMarca();
+    const umv = this.filterUmv();
     const pos = this.filterPosicao();
     const q = this.searchText().trim().toLowerCase();
     const ins = this.activeVarInsignia();
@@ -848,6 +894,7 @@ export class RelatorioWebComponent {
         if (ges && a.gestor !== ges) return false;
         if (area && a.area !== area) return false;
         if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
+        if (umv && a.umv !== umv) return false;
         if (q && !a.codigo.toLowerCase().includes(q) && !a.descricao.toLowerCase().includes(q)) {
           return false;
         }
@@ -868,8 +915,10 @@ export class RelatorioWebComponent {
     const ges = this.filterGestor();
     const area = this.filterArea();
     const marca = this.filterMarca();
+    const umv = this.filterUmv();
     const q = this.searchText().trim().toLowerCase();
     const ins = this.selectedInsignia();
+    const pesoMap = this.pesoByChave();
 
     return this.levantamentos()
       .filter((l) => {
@@ -878,16 +927,23 @@ export class RelatorioWebComponent {
         if (ges && l.gestor !== ges) return false;
         if (area && l.area !== area) return false;
         if (marca && !l.tipoMarca.toUpperCase().includes(marca)) return false;
+        if (umv && l.umv !== umv) return false;
         if (q && !l.codigo.toLowerCase().includes(q) && !l.descricao.toLowerCase().includes(q)) {
           return false;
         }
         return true;
       })
       .sort((a, b) => {
+        // 1. Artigos ordenados por PESO descendente (Rank_Peso)
+        const pa = pesoMap.get(a.chave) ?? 0;
+        const pb = pesoMap.get(b.chave) ?? 0;
+        if (pa !== pb) return pb - pa;
+        // 2. Manter o mesmo artigo agrupado
+        if (a.chave !== b.chave) return a.chave.localeCompare(b.chave);
+        // 3. Dentro de cada artigo, marcas seguidas pela Ordem_Insignias (PD, CNT, LIDL, MCD, AUCHAN, ITM, ALDI)
         const oa = this.insigniaOrder[a.insignia] ?? 99;
         const ob = this.insigniaOrder[b.insignia] ?? 99;
-        if (oa !== ob) return oa - ob;
-        return a.codigo.localeCompare(b.codigo);
+        return oa - ob;
       });
   });
 
@@ -1034,6 +1090,35 @@ export class RelatorioWebComponent {
 
   protected barWidth(val: number): number {
     return Math.max(4, Math.min(100, (val / 150) * 100));
+  }
+
+  protected isConverted(a: ArtigoWeb, ins: InsigniaKey): boolean {
+    if (ins === 'CNT' || ins === 'LIDL' || ins === 'MCD') {
+      return Boolean(a.convertido?.[ins]);
+    }
+    return false;
+  }
+
+  protected helBadge(
+    a: ArtigoWeb,
+    ins: InsigniaKey,
+  ): { text: string; cls: string } | null {
+    const v = a.vars[ins];
+    if (v == null) return null;
+    const sem =
+      ins === 'CNT' || ins === 'LIDL' || ins === 'MCD'
+        ? a.semanasHel?.[ins]
+        : null;
+    if (v > 0.0001) {
+      return {
+        text: sem && sem > 0 ? `H (${sem}s)` : 'HIGH',
+        cls: 'bg-red-100 text-red-700',
+      };
+    }
+    if (v < -0.0001) {
+      return { text: 'LOW', cls: 'bg-emerald-100 text-emerald-700' };
+    }
+    return { text: 'EQ', cls: 'bg-gray-100 text-gray-600' };
   }
 
   protected fmtIndex(v: number | null): string {
