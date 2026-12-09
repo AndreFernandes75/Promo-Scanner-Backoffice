@@ -36,7 +36,7 @@ interface ArtigoWeb {
   pd: number | null;
   precos: Record<InsigniaKey, number | null>;
   promos?: Record<'PD' | InsigniaKey, boolean>;
-  convertido?: Record<'CNT' | 'LIDL' | 'MCD', boolean>;
+  convertido?: Record<InsigniaKey, boolean>;
   vars: Record<InsigniaKey, number | null>;
   semanasHel: Record<'CNT' | 'LIDL' | 'MCD', number | null>;
 }
@@ -50,6 +50,8 @@ interface LevantamentoWeb {
   tipoMarca: string;
   insignia: string;
   loja: string;
+  pvpPdPromo?: number | null;
+  pvpPdPrat?: number | null;
   pvpPrateleira: number | null;
   pvpConvertido: number | null;
   pvpPromo: number | null;
@@ -581,7 +583,19 @@ interface GroupMetric {
 
         <!-- TAB 5: PVP POR ARTIGO (MATRIZ) -->
         @if (activeTab() === 'PVP') {
-          <div class="mb-2 flex justify-end">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1">
+                <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" class="h-3.5 w-3.5" />
+                <span>Em Promoção</span>
+              </span>
+              <span class="underline decoration-amber-800 decoration-2 font-semibold">
+                Preço Convertido
+              </span>
+              <span class="rounded bg-red-100 px-1.5 py-0.5 font-bold text-red-700">
+                H (Ns) = Semanas HIGH
+              </span>
+            </div>
             <app-button
               [isSecondary]="true"
               [leftIcon]="faDownload"
@@ -635,17 +649,19 @@ interface GroupMetric {
                     <td class="whitespace-nowrap border-l border-gray-200 px-2.5 py-2 text-right font-bold text-primary-800">
                       <span>{{ fmtPrice(a.pd) }}</span>
                       @if (a.promos?.PD) {
-                        <span class="ml-1 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800">P</span>
+                        <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="PD em Promoção" class="ml-1 inline-block h-3 w-3 align-middle" />
                       }
                     </td>
                     @for (ins of visibleInsignias(); track ins) {
                       <td class="whitespace-nowrap border-l border-gray-200 px-2 py-2 text-right">
-                        <span>{{ fmtPrice(a.precos[ins]) }}</span>
+                        <span
+                          [class]="isConverted(a, ins) ? 'underline decoration-amber-800 decoration-2 font-semibold' : ''"
+                          [title]="isConverted(a, ins) ? 'Preço Convertido' : ''"
+                        >
+                          {{ fmtPrice(a.precos[ins]) }}
+                        </span>
                         @if (a.promos?.[ins]) {
-                          <span class="ml-0.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800" title="Em Promoção">P</span>
-                        }
-                        @if (isConverted(a, ins)) {
-                          <span class="ml-0.5 rounded bg-sky-100 px-1 py-0.5 text-[9px] font-bold text-sky-800" title="Preço Convertido">C</span>
+                          <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" title="Em Promoção" class="ml-1 inline-block h-3 w-3 align-middle" />
                         }
                       </td>
                       <td class="whitespace-nowrap px-1.5 py-2 text-right font-semibold" [class]="varColor(a.vars[ins])">
@@ -690,16 +706,18 @@ interface GroupMetric {
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-500 text-white">
                 <tr>
-                  <th class="px-3 py-2.5 text-left">Código</th>
-                  <th class="px-3 py-2.5 text-left">Artigo</th>
-                  <th class="px-3 py-2.5 text-left">Insígnia</th>
-                  <th class="px-3 py-2.5 text-left">Loja</th>
-                  <th class="px-3 py-2.5 text-right">PVP Prat.</th>
-                  <th class="px-3 py-2.5 text-right">PVP Conv.</th>
-                  <th class="px-3 py-2.5 text-right">PVP Promo</th>
-                  <th class="px-3 py-2.5 text-center">Promoção</th>
-                  <th class="px-3 py-2.5 text-left">Desc. Concorrente</th>
-                  <th class="px-3 py-2.5 text-left">Obs.</th>
+                  <th class="px-2.5 py-2.5 text-left">Código</th>
+                  <th class="px-2.5 py-2.5 text-left">Artigo</th>
+                  <th class="px-2.5 py-2.5 text-left">Insígnia</th>
+                  <th class="px-2.5 py-2.5 text-left">Loja</th>
+                  <th class="px-2 py-2.5 text-right">PVP PD c/ Promo</th>
+                  <th class="px-2 py-2.5 text-right">PVP PD Prat.</th>
+                  <th class="px-2 py-2.5 text-right">PVP Conc. c/ Promo</th>
+                  <th class="px-2 py-2.5 text-right">PVP Conc. Conv. Promo</th>
+                  <th class="px-2 py-2.5 text-right">PVP Conc. Prat.</th>
+                  <th class="px-2 py-2.5 text-right">PVP Conc. Conv.</th>
+                  <th class="px-2.5 py-2.5 text-left">Artigo Concorrente</th>
+                  <th class="px-2 py-2.5 text-center">Promoção</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
@@ -708,13 +726,13 @@ interface GroupMetric {
                   track $index
                 ) {
                   <tr class="hover:bg-primary-50/40">
-                    <td class="whitespace-nowrap px-3 py-2 font-mono">
+                    <td class="whitespace-nowrap px-2.5 py-2 font-mono">
                       {{ l.codigo }}
                     </td>
-                    <td class="px-3 py-2 font-medium text-gray-900">
+                    <td class="max-w-xs truncate px-2.5 py-2 font-medium text-gray-900" [title]="l.descricao">
                       {{ l.descricao }}
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 font-semibold">
+                    <td class="whitespace-nowrap px-2.5 py-2 font-semibold">
                       <div class="flex items-center gap-1.5">
                         <img
                           [src]="insigniaLogo(l.insignia)"
@@ -724,35 +742,39 @@ interface GroupMetric {
                         <span>{{ l.insignia }}</span>
                       </div>
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-gray-600">
+                    <td class="whitespace-nowrap px-2.5 py-2 text-gray-600">
                       {{ l.loja }}
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-right">
-                      {{ fmtPrice(l.pvpPrateleira) }}
+                    <td class="whitespace-nowrap px-2 py-2 text-right font-semibold text-primary-800">
+                      {{ fmtPrice(l.pvpPdPromo ?? null) }}
                     </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-2 text-right font-bold"
-                    >
-                      {{ fmtPrice(l.pvpConvertido) }}
+                    <td class="whitespace-nowrap px-2 py-2 text-right text-gray-600">
+                      {{ fmtPrice(l.pvpPdPrat ?? null) }}
                     </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-2 text-right text-emerald-700"
-                    >
+                    <td class="whitespace-nowrap px-2 py-2 text-right text-emerald-700">
                       {{ fmtPrice(l.pvpPromo) }}
                     </td>
-                    <td class="whitespace-nowrap px-3 py-2 text-center">
+                    <td class="whitespace-nowrap px-2 py-2 text-right font-semibold text-emerald-800">
+                      {{ fmtPrice(l.pvpConvPromo) }}
+                    </td>
+                    <td class="whitespace-nowrap px-2 py-2 text-right">
+                      {{ fmtPrice(l.pvpPrateleira) }}
+                    </td>
+                    <td class="whitespace-nowrap px-2 py-2 text-right font-bold">
+                      {{ fmtPrice(l.pvpConvertido) }}
+                    </td>
+                    <td class="max-w-xs truncate px-2.5 py-2 text-gray-600" [title]="l.descConcorrente">
+                      {{ l.descConcorrente }}
+                    </td>
+                    <td class="whitespace-nowrap px-2 py-2 text-center">
                       @if (l.promoConc) {
                         <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                          PROMO
+                          Promoção
                         </span>
                       } @else {
                         <span class="text-gray-300">—</span>
                       }
                     </td>
-                    <td class="px-3 py-2 text-gray-600">
-                      {{ l.descConcorrente }}
-                    </td>
-                    <td class="px-3 py-2 text-gray-500">{{ l.obs }}</td>
                   </tr>
                 }
               </tbody>
@@ -1093,10 +1115,7 @@ export class RelatorioWebComponent {
   }
 
   protected isConverted(a: ArtigoWeb, ins: InsigniaKey): boolean {
-    if (ins === 'CNT' || ins === 'LIDL' || ins === 'MCD') {
-      return Boolean(a.convertido?.[ins]);
-    }
-    return false;
+    return Boolean(a.convertido?.[ins]);
   }
 
   protected helBadge(
@@ -1191,26 +1210,32 @@ export class RelatorioWebComponent {
   protected exportLevantamentosExcel(): void {
     const rows = this.filteredLevantamentos();
     const header = [
-      'Codigo',
+      'Código',
       'Artigo',
-      'Insignia',
+      'Insígnia',
       'Loja',
-      'PVP_Prateleira',
-      'PVP_Convertido',
-      'PVP_Promo',
-      'Desc_Concorrente',
-      'Obs',
+      'PVP PD c/ Promo',
+      'PVP PD Prateleira',
+      'PVP Conc. c/ Promo',
+      'PVP Conc. Conv. c/ Promo',
+      'PVP Conc. Prateleira',
+      'PVP Conc. Convertido',
+      'Artigo Concorrente',
+      'Promoção',
     ];
     const data = rows.map((r) => [
       r.codigo,
       r.descricao,
       r.insignia,
       r.loja,
+      r.pvpPdPromo ?? '',
+      r.pvpPdPrat ?? '',
+      r.pvpPromo ?? '',
+      r.pvpConvPromo ?? '',
       r.pvpPrateleira ?? '',
       r.pvpConvertido ?? '',
-      r.pvpPromo ?? '',
       r.descConcorrente,
-      r.obs,
+      r.promoConc ? 'Promoção' : '',
     ]);
     this.downloadHtmlExcel(
       header,
