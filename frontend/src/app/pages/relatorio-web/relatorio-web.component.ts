@@ -676,19 +676,10 @@ interface GroupMetric {
             <div class="space-y-5 lg:col-span-9">
               <!-- Gráfico Principal: Índice c/ Promoções -->
               <div class="rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm">
-                <div class="mb-4 flex items-center justify-between">
-                  <h3 class="text-sm font-bold text-gray-800">
-                    Índice c/ Promoções (Total)
-                  </h3>
-                  <span class="text-[11px] font-medium text-gray-400">
-                    Linha de referência: 100
-                  </span>
-                </div>
-                <div class="relative mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 px-2 sm:gap-8">
-                  <div
-                    class="pointer-events-none absolute right-0 left-0 border-t border-dashed border-gray-300"
-                    style="bottom: 118px"
-                  ></div>
+                <h3 class="mb-4 text-center text-sm font-bold text-gray-800">
+                  Índice c/ Promoções (Total)
+                </h3>
+                <div class="mx-auto grid max-w-4xl grid-cols-6 items-end gap-4 px-2 sm:gap-8">
                   @for (row of detailInsigniaMetrics(); track row.label) {
                     <div class="group flex flex-col items-center">
                       <div class="flex h-52 w-full items-end justify-center border-b border-gray-200 pb-1">
@@ -794,6 +785,33 @@ interface GroupMetric {
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                (click)="filterOnlyPromo.set(!filterOnlyPromo())"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
+                [class]="
+                  filterOnlyPromo()
+                    ? 'border-amber-500 bg-amber-500 text-white hover:bg-amber-600'
+                    : 'border-gray-300 bg-white text-gray-700 hover:border-amber-400 hover:bg-amber-50/60'
+                "
+              >
+                <img src="https://cdn-icons-png.flaticon.com/512/726/726476.png" alt="Promo" class="h-3.5 w-3.5" />
+                <span>Promoção</span>
+              </button>
+              <button
+                type="button"
+                (click)="filterOnlyConv.set(!filterOnlyConv())"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
+                [class]="
+                  filterOnlyConv()
+                    ? 'border-amber-800 bg-amber-800 text-white hover:bg-amber-900'
+                    : 'border-gray-300 bg-white text-gray-700 hover:border-amber-700 hover:bg-amber-50/60'
+                "
+              >
+                <span class="underline decoration-2" [class]="filterOnlyConv() ? 'decoration-white' : 'decoration-amber-800'">
+                  Convertido
+                </span>
+              </button>
               <button
                 type="button"
                 (click)="showDesc.set(!showDesc())"
@@ -1160,6 +1178,8 @@ export class RelatorioWebComponent {
   protected filterMarca = signal<string>('');
   protected filterUmv = signal<string>('');
   protected filterPosicao = signal<string>('');
+  protected filterOnlyPromo = signal<boolean>(false);
+  protected filterOnlyConv = signal<boolean>(false);
   protected searchText = signal<string>('');
 
   protected isLoading = signal<boolean>(false);
@@ -1203,8 +1223,11 @@ export class RelatorioWebComponent {
     const marca = this.filterMarca();
     const umv = this.filterUmv();
     const pos = this.filterPosicao();
+    const onlyPromo = this.filterOnlyPromo();
+    const onlyConv = this.filterOnlyConv();
     const q = this.searchText().trim().toLowerCase();
     const ins = this.activeVarInsignia();
+    const visible = this.visibleInsignias();
 
     return this.artigos()
       .filter((a) => {
@@ -1213,6 +1236,15 @@ export class RelatorioWebComponent {
         if (area && a.area !== area) return false;
         if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
         if (umv && a.umv !== umv) return false;
+        if (onlyPromo) {
+          const hasPromo =
+            Boolean(a.promos?.PD) || visible.some((k) => Boolean(a.promos?.[k]));
+          if (!hasPromo) return false;
+        }
+        if (onlyConv) {
+          const hasConv = visible.some((k) => Boolean(a.convertido?.[k]));
+          if (!hasConv) return false;
+        }
         if (q && !a.codigo.toLowerCase().includes(q) && !a.descricao.toLowerCase().includes(q)) {
           return false;
         }
