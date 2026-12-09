@@ -363,6 +363,18 @@ export class DriveLayoutComponent implements OnInit {
   }
 
   private async handleUpload(files: File[]): Promise<void> {
+    const names = files.map((f) => f.name).join(', ');
+    const folderLabel = this.currentPrefix() || this.translate.instant('drive.root');
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: 'drive.confirmUpload.title',
+      messageKey: 'drive.confirmUpload.message',
+      messageParams: { count: files.length, names, folder: folderLabel },
+      confirmLabelKey: 'drive.confirmUpload.confirm',
+      cancelLabelKey: 'drive.confirmUpload.cancel',
+      isDangerousConfirm: false,
+    });
+    if (!confirmed) return;
+
     this.isUploading.set(true);
     try {
       await this.driveService.uploadFiles(this.currentPrefix(), files);

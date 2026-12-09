@@ -207,10 +207,16 @@
       "create": "Criar Pasta",
       "cancel": "Cancelar"
     },
+    "confirmUpload": {
+      "title": "Confirmar Carregamento",
+      "message": "Pretendes carregar {{count}} ficheiro(s) ({{names}}) para \"{{folder}}\"? Se já existir um ficheiro com o mesmo nome, será substituído.",
+      "confirm": "Carregar",
+      "cancel": "Cancelar"
+    },
     "confirmDelete": {
-      "title": "Eliminar Ficheiro",
-      "message": "Tens a certeza que pretendes eliminar \"{{label}}\"?",
-      "confirm": "Eliminar",
+      "title": "Confirmar Eliminação",
+      "message": "Tens a certeza que pretendes eliminar permanentemente \"{{label}}\"? Esta ação não pode ser desfeita.",
+      "confirm": "Sim, Eliminar",
       "cancel": "Cancelar"
     },
     "messages": {

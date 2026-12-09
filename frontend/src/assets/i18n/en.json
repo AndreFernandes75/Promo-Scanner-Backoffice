@@ -23,37 +23,37 @@
     "collapse": "Collapse menu",
     "buttons": {
       "dashboard": "Overview",
-      "cabaz-recolha": "Collections",
+      "cabaz-recolha": "Price Collections",
       "cabaz-semanal": "Weekly Basket",
       "artigos-concorrencia": "Competitors",
       "lojas-insignias": "Stores & Chains",
-      "drive": "Drive (MinIO)"
+      "drive": "Files & Reports"
     },
     "descriptions": {
-      "cabaz-recolha": "View and edit collected prices, promotions, packs, and notes in cabaz_recolha.",
-      "cabaz-semanal": "Manage weekly basket articles, categories, and Central/Parapharmacy baskets in cabaz_semanal.",
+      "cabaz-recolha": "View and edit collected prices, promotions, packs, and notes from weekly surveys.",
+      "cabaz-semanal": "Manage weekly basket articles, areas, categories, and official baskets (Central and Parapharmacy).",
       "artigos-concorrencia": "Configure competitor product descriptions, net quantities, and conversion factors.",
       "lojas-insignias": "Manage active competitor chains and store locations.",
-      "drive": "Upload and organize spreadsheets, reports, and files directly in MinIO (S3)."
+      "drive": "Upload weekly Excel files, browse version history, and publish the official report."
     }
   },
   "dashboard": {
-    "title": "Welcome to Promo-Scanner Backoffice",
-    "subtitle": "Manage price collection, weekly basket, and competitor database tables secured with Keycloak.",
+    "title": "Welcome to Promo-Scanner",
+    "subtitle": "Manage price collections, weekly baskets, new articles, and weekly report publishing in one place.",
     "loginBannerTitle": "Not signed in",
-    "loginBannerText": "Sign in with Keycloak to manage database tables. If Keycloak is not running yet, you can explore using the \"Demo Admin\" button.",
+    "loginBannerText": "Sign in with your account to access basket management, price collections, and report publishing.",
     "cards": {
-      "recolhas": "Collections (cabaz_recolha)",
-      "cabaz": "Basket Articles (cabaz_semanal)",
-      "concorrencia": "Competitors (artigos_concorrencia)",
-      "lojas": "Stores & Chains (lojas_insignias)"
+      "recolhas": "Price Collections",
+      "cabaz": "Weekly Basket",
+      "concorrencia": "Competitor Mappings",
+      "lojas": "Stores & Chains"
     },
-    "openTable": "Open table",
-    "goToTables": "Browse All Tables",
-    "resetMock": "Reset Sample Data"
+    "openTable": "Open",
+    "goToTables": "Manage Data",
+    "resetMock": "Reset Data"
   },
   "operations": {
-    "title": "Database Tables Management",
+    "title": "Data Management",
     "subtitle": "Select a table below to search, create, edit, or delete records.",
     "cta-button": "Manage Table",
     "table": {
@@ -83,7 +83,7 @@
       "cancel": "Cancel"
     },
     "recolha": {
-      "title": "Table: cabaz_recolha",
+      "title": "Price Collections",
       "subtitle": "Price collections captured by shoppers per week, store, and article.",
       "create": "New Collection",
       "editTitle": "Edit Collection #{{id}}",
@@ -103,7 +103,7 @@
       }
     },
     "cabaz": {
-      "title": "Table: cabaz_semanal",
+      "title": "Weekly Basket",
       "subtitle": "Weekly basket article definitions, basket IDs (Central 230 / Parapharmacy), and hierarchy.",
       "create": "New Basket Article",
       "editTitle": "Edit Basket Article #{{id}}",
@@ -122,8 +122,8 @@
       }
     },
     "concorrencia": {
-      "title": "Table: artigos_concorrencia",
-      "subtitle": "Competitor product mappings and conversion factors per chain (with Continente Madeira isolation).",
+      "title": "Competitor Mappings",
+      "subtitle": "Competitor product mappings and conversion factors per chain.",
       "create": "New Mapping",
       "editTitle": "Edit Competitor Mapping #{{id}}",
       "createTitle": "Create Competitor Mapping",
@@ -139,7 +139,7 @@
       }
     },
     "lojas": {
-      "title": "Table: lojas_insignias",
+      "title": "Stores & Chains",
       "subtitle": "Catalog of competitor chains and stores active for collection.",
       "create": "New Store",
       "editTitle": "Edit Store #{{id}}",
@@ -172,25 +172,25 @@
     },
     "resetMock": {
       "title": "Data Reset",
-      "message": "Local sample data has been restored."
+      "message": "Sample data has been restored."
     },
     "keycloakError": {
-      "title": "Keycloak unavailable",
-      "message": "Could not reach Keycloak at localhost:8085. Start Docker Compose or use the Demo Admin button."
+      "title": "Authentication service unavailable",
+      "message": "Could not sign in at the moment. Please try again shortly."
     }
   },
   "drive": {
-    "title": "File Drive (MinIO)",
-    "subtitle": "Organize folders and upload files directly to the MinIO S3 bucket for backend processing.",
-    "root": "Root",
+    "title": "Files & Reports",
+    "subtitle": "Organize folders, upload weekly files, and publish the official report.",
+    "root": "Home",
     "newFolder": "New Folder",
     "uploadFiles": "Upload Files",
-    "openMinioConsole": "MinIO Console",
+    "openMinioConsole": "Advanced Management",
     "refresh": "Refresh",
-    "searchPlaceholder": "Search folders or files in current directory...",
+    "searchPlaceholder": "Search folders or files...",
     "dropTitle": "Drag & drop files here or click to browse",
-    "dropSubtitle": "Excel (.xlsx), CSV, PDF, images — stored directly in MinIO bucket",
-    "uploading": "Uploading files to MinIO...",
+    "dropSubtitle": "Excel (.xlsx), CSV, PDF, or images",
+    "uploading": "Uploading files...",
     "foldersTitle": "Folders",
     "filesTitle": "Files",
     "emptyFolder": "This folder is empty. Create a subfolder or upload a file above.",
@@ -207,18 +207,24 @@
       "create": "Create Folder",
       "cancel": "Cancel"
     },
+    "confirmUpload": {
+      "title": "Confirm Upload",
+      "message": "Do you want to upload {{count}} file(s) ({{names}}) to \"{{folder}}\"? Existing files with the same name will be replaced.",
+      "confirm": "Upload",
+      "cancel": "Cancel"
+    },
     "confirmDelete": {
-      "title": "Delete from MinIO",
-      "message": "Are you sure you want to delete \"{{label}}\" from the MinIO bucket?",
-      "confirm": "Delete",
+      "title": "Confirm Deletion",
+      "message": "Are you sure you want to permanently delete \"{{label}}\"? This action cannot be undone.",
+      "confirm": "Yes, Delete",
       "cancel": "Cancel"
     },
     "messages": {
-      "folderCreated": "Folder created in MinIO.",
-      "uploaded": "File(s) uploaded to MinIO.",
-      "deleted": "Deleted from MinIO.",
-      "errorTitle": "MinIO Error",
-      "loadError": "Could not connect to MinIO. Make sure it is running at localhost:9000."
+      "folderCreated": "Folder created successfully.",
+      "uploaded": "File(s) uploaded successfully.",
+      "deleted": "Deleted successfully.",
+      "errorTitle": "Error",
+      "loadError": "Could not load files at the moment."
     }
   }
 }
