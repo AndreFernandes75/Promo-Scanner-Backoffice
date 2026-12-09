@@ -800,8 +800,8 @@ interface GroupMetric {
               <span class="underline decoration-amber-800 decoration-2 font-semibold">
                 Preço Convertido
               </span>
-              <span class="rounded bg-red-100 px-1.5 py-0.5 font-bold text-red-700">
-                H (Ns) = Semanas HIGH
+              <span class="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+                ⚠️ 7–8 semanas consecutivas em HIGH
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
