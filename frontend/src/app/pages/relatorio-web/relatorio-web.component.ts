@@ -951,13 +951,9 @@ interface GroupMetric {
                       <td class="whitespace-nowrap px-1.5 py-2 text-right font-semibold" [class]="varColor(a.vars[ins])">
                         {{ fmtVar(a.vars[ins]) }}
                       </td>
-                      <td class="whitespace-nowrap px-1.5 py-2 text-center">
-                        @if (helBadge(a, ins); as b) {
-                          <span class="rounded px-1.5 py-0.5 text-[10px] font-bold" [class]="b.cls">
-                            {{ b.text }}
-                          </span>
-                        } @else {
-                          <span class="text-gray-300">—</span>
+                      <td class="whitespace-nowrap px-1.5 py-2 text-center font-semibold text-gray-800">
+                        @if (helBadge(a, ins); as txt) {
+                          <span>{{ txt }}</span>
                         }
                       </td>
                       @if (showDesc()) {
@@ -1548,27 +1544,12 @@ export class RelatorioWebComponent {
     return Boolean(a.convertido?.[ins]);
   }
 
-  protected helBadge(
-    a: ArtigoWeb,
-    ins: InsigniaKey,
-  ): { text: string; cls: string } | null {
-    const v = a.vars[ins];
-    if (v == null) return null;
-    const sem =
-      ins === 'CNT' || ins === 'LIDL' || ins === 'MCD'
-        ? a.semanasHel?.[ins]
-        : null;
-    if (v > 0.0001) {
-      const warn = sem && sem >= 7 && sem <= 8 ? ' ⚠️' : '';
-      return {
-        text: sem && sem > 0 ? `H (${sem}s)${warn}` : 'HIGH',
-        cls: 'bg-red-100 text-red-700',
-      };
-    }
-    if (v < -0.0001) {
-      return { text: 'LOW', cls: 'bg-emerald-100 text-emerald-700' };
-    }
-    return { text: 'EQ', cls: 'bg-gray-100 text-gray-600' };
+  protected helBadge(a: ArtigoWeb, ins: InsigniaKey): string | null {
+    if (ins !== 'CNT' && ins !== 'LIDL' && ins !== 'MCD') return null;
+    const sem = a.semanasHel?.[ins];
+    if (!sem || sem <= 0) return null;
+    const warn = sem >= 7 && sem <= 8 ? ' ⚠️' : '';
+    return `${sem}${warn}`;
   }
 
   protected fmtIndex(v: number | null): string {
