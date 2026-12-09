@@ -105,14 +105,16 @@ body#keycloak-bg::before {
 #kc-header-wrapper.pf-v5-c-brand::before {
   content: "";
   display: block;
-  width: 60px;
-  height: 60px;
-  background-image: url('../img/logo.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  border-radius: 15px;
-  box-shadow: 0 12px 26px -6px rgba(107, 148, 53, 0.45);
+  width: 310px;
+  height: 68px;
+  background-color: #ffffff;
+  background-image: url('../img/levelsource.png'), url('../img/pingo_doce.png');
+  background-size: 135px auto, 125px auto;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 18px center, calc(100% - 18px) center;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px -6px rgba(37, 61, 6, 0.14);
 }
 
 #kc-header-wrapper.pf-v5-c-brand::after {
