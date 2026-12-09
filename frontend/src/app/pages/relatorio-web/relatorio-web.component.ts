@@ -874,6 +874,7 @@ interface GroupMetric {
           </div>
           <div
             class="h-[calc(100vh-385px)] min-h-[240px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            (scroll)="onPvpScroll($event)"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-600 text-white">
@@ -918,7 +919,7 @@ interface GroupMetric {
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
-                @for (a of filteredArtigos().slice(0, 300); track a.chave) {
+                @for (a of filteredArtigos().slice(0, pvpLimit()); track a.chave) {
                   <tr class="hover:bg-primary-50/40">
                     <td class="whitespace-nowrap px-2.5 py-2 font-mono font-semibold">
                       {{ a.codigo }}
@@ -987,12 +988,21 @@ interface GroupMetric {
               </tbody>
             </table>
           </div>
-          @if (filteredArtigos().length > 300) {
-            <p class="mt-2 text-xs text-gray-500">
-              A mostrar os primeiros 300 de {{ filteredArtigos().length }}
-              artigos filtrados. Use os filtros acima para afinar.
-            </p>
-          }
+          <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
+            <span>
+              A mostrar {{ Math.min(pvpLimit(), filteredArtigos().length) }} de
+              {{ filteredArtigos().length }} artigos (deslize para baixo para ver todos).
+            </span>
+            @if (pvpLimit() < filteredArtigos().length) {
+              <button
+                type="button"
+                (click)="pvpLimit.set(filteredArtigos().length)"
+                class="font-semibold text-primary-600 hover:underline"
+              >
+                Mostrar todos ({{ filteredArtigos().length }})
+              </button>
+            }
+          </div>
         }
 
         <!-- TAB 6: LEVANTAMENTO DETALHADO -->
@@ -1007,6 +1017,7 @@ interface GroupMetric {
           </div>
           <div
             class="h-[calc(100vh-385px)] min-h-[240px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+            (scroll)="onLevScroll($event)"
           >
             <table class="min-w-full divide-y divide-gray-200 text-xs">
               <thead class="sticky top-0 z-10 bg-primary-600 text-white">
@@ -1027,7 +1038,7 @@ interface GroupMetric {
               </thead>
               <tbody class="divide-y divide-gray-100">
                 @for (
-                  l of filteredLevantamentos().slice(0, 300);
+                  l of filteredLevantamentos().slice(0, levLimit());
                   track $index
                 ) {
                   <tr class="hover:bg-primary-50/40">
@@ -1084,6 +1095,21 @@ interface GroupMetric {
                 }
               </tbody>
             </table>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
+            <span>
+              A mostrar {{ Math.min(levLimit(), filteredLevantamentos().length) }} de
+              {{ filteredLevantamentos().length }} recolhas (deslize para baixo para ver todas).
+            </span>
+            @if (levLimit() < filteredLevantamentos().length) {
+              <button
+                type="button"
+                (click)="levLimit.set(filteredLevantamentos().length)"
+                class="font-semibold text-primary-600 hover:underline"
+              >
+                Mostrar todas ({{ filteredLevantamentos().length }})
+              </button>
+            }
           </div>
         }
       }
@@ -1150,6 +1176,30 @@ export class RelatorioWebComponent {
     { id: 'PVP', label: 'PVP POR ARTIGO' },
     { id: 'LEVANTAMENTO', label: 'LEVANTAMENTO DETALHADO' },
   ];
+
+  protected Math = Math;
+  protected pvpLimit = signal<number>(120);
+  protected levLimit = signal<number>(120);
+
+  protected onPvpScroll(ev: Event): void {
+    const el = ev.target as HTMLElement;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 250) {
+      const total = this.filteredArtigos().length;
+      if (this.pvpLimit() < total) {
+        this.pvpLimit.set(Math.min(total, this.pvpLimit() + 150));
+      }
+    }
+  }
+
+  protected onLevScroll(ev: Event): void {
+    const el = ev.target as HTMLElement;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 250) {
+      const total = this.filteredLevantamentos().length;
+      if (this.levLimit() < total) {
+        this.levLimit.set(Math.min(total, this.levLimit() + 200));
+      }
+    }
+  }
 
   protected activeTab = signal<ReportTab>('RESUMO');
   protected selectedInsignias = signal<Set<InsigniaKey>>(new Set());
