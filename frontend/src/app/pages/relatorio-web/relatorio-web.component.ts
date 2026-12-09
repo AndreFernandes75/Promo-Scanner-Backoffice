@@ -896,9 +896,9 @@ interface GroupMetric {
                     <h3 class="mb-4 text-center text-sm font-bold text-gray-800">
                       {{ chart.title }}
                     </h3>
-                    <div class="flex flex-wrap items-end justify-center gap-4 sm:gap-6">
+                    <div class="flex flex-nowrap items-end justify-center gap-2 sm:gap-3">
                       @for (row of detailInsigniaMetrics(); track row.label) {
-                        <div class="group flex w-14 flex-col items-center sm:w-16">
+                        <div class="group flex min-w-0 flex-1 max-w-[56px] flex-col items-center">
                           <div class="flex h-44 w-full items-end justify-center border-b border-gray-200 pb-1">
                             @if (metricVal(row, chart.field); as val) {
                               <div
@@ -1038,9 +1038,11 @@ interface GroupMetric {
                       </th>
                     }
                   }
-                  <th class="border-l border-white/25 px-3 py-3 text-center align-middle">
+                  <th class="border-l border-white/25 px-3 py-2.5 text-center align-middle">
                     <div class="inline-flex items-center justify-center gap-1.5">
-                      <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
+                      <span class="inline-flex h-6 items-center justify-center rounded bg-white px-1.5 shadow-sm">
+                        <img [src]="insigniaLogo('PD')" alt="PD" class="h-4 max-w-[34px] object-contain" />
+                      </span>
                       <span>PD</span>
                     </div>
                   </th>
@@ -1052,14 +1054,18 @@ interface GroupMetric {
                         </th>
                       }
                     }
-                    <th class="border-l border-white/25 px-3 py-3 text-center align-middle">
+                    <th class="border-l border-white/25 px-3 py-2.5 text-center align-middle">
                       <div class="inline-flex items-center justify-center gap-1.5">
-                        <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
+                        <span class="inline-flex h-6 items-center justify-center rounded bg-white px-1.5 shadow-sm">
+                          <img [src]="insigniaLogo(ins)" [alt]="ins" class="h-4 max-w-[36px] object-contain" />
+                        </span>
                         <span>{{ ins }}</span>
                       </div>
                     </th>
                     <th class="border-l border-white/15 px-2 py-3 text-center align-middle">VAR</th>
-                    <th class="border-l border-white/15 px-2 py-3 text-center align-middle">HIGH</th>
+                    @if (hasHighCol(ins)) {
+                      <th class="border-l border-white/15 px-2 py-3 text-center align-middle">HIGH</th>
+                    }
                     @if (showDesc()) {
                       <th class="border-l border-white/15 px-3 py-3 text-center align-middle">Desc. {{ ins }}</th>
                     }
@@ -1120,11 +1126,13 @@ interface GroupMetric {
                       <td class="whitespace-nowrap px-1.5 py-2 text-right font-semibold" [class]="varColor(a.vars[ins])">
                         {{ fmtVar(a.vars[ins]) }}
                       </td>
-                      <td class="whitespace-nowrap px-1.5 py-2 text-center font-semibold text-gray-800">
-                        @if (helBadge(a, ins); as txt) {
-                          <span>{{ txt }}</span>
-                        }
-                      </td>
+                      @if (hasHighCol(ins)) {
+                        <td class="whitespace-nowrap px-1.5 py-2 text-center font-semibold text-gray-800">
+                          @if (helBadge(a, ins); as txt) {
+                            <span>{{ txt }}</span>
+                          }
+                        </td>
+                      }
                       @if (showDesc()) {
                         <td class="min-w-[200px] max-w-[240px] whitespace-normal break-words px-2 py-1.5 text-[11px] leading-snug text-gray-700">
                           {{ a.descs?.[ins] || '—' }}
@@ -1823,6 +1831,10 @@ export class RelatorioWebComponent {
 
   protected isConverted(a: ArtigoWeb, ins: InsigniaKey): boolean {
     return Boolean(a.convertido?.[ins]);
+  }
+
+  protected hasHighCol(ins: InsigniaKey): boolean {
+    return ins === 'CNT' || ins === 'LIDL' || ins === 'MCD';
   }
 
   protected helBadge(a: ArtigoWeb, ins: InsigniaKey): string | null {
