@@ -1254,6 +1254,9 @@ export class RelatorioWebComponent {
     const dir = this.filterDiretor();
     const ges = this.filterGestor();
     const area = this.filterArea();
+    const selAreas = this.selectedAreas();
+    const selDirs = this.selectedDiretores();
+    const selGess = this.selectedGestores();
     const marca = this.filterMarca();
     const umv = this.filterUmv();
     const pos = this.filterPosicao();
@@ -1268,6 +1271,9 @@ export class RelatorioWebComponent {
         if (dir && a.diretor !== dir) return false;
         if (ges && a.gestor !== ges) return false;
         if (area && a.area !== area) return false;
+        if (selAreas !== null && !selAreas.has(a.area)) return false;
+        if (selDirs !== null && !selDirs.has(a.diretor)) return false;
+        if (selGess !== null && !selGess.has(a.gestor)) return false;
         if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
         if (umv && a.umv !== umv) return false;
         if (onlyPromo) {
@@ -1298,6 +1304,9 @@ export class RelatorioWebComponent {
     const dir = this.filterDiretor();
     const ges = this.filterGestor();
     const area = this.filterArea();
+    const selAreas = this.selectedAreas();
+    const selDirs = this.selectedDiretores();
+    const selGess = this.selectedGestores();
     const marca = this.filterMarca();
     const umv = this.filterUmv();
     const q = this.searchText().trim().toLowerCase();
@@ -1310,6 +1319,9 @@ export class RelatorioWebComponent {
         if (dir && l.diretor !== dir) return false;
         if (ges && l.gestor !== ges) return false;
         if (area && l.area !== area) return false;
+        if (selAreas !== null && !selAreas.has(l.area)) return false;
+        if (selDirs !== null && !selDirs.has(l.diretor)) return false;
+        if (selGess !== null && !selGess.has(l.gestor)) return false;
         if (marca && !l.tipoMarca.toUpperCase().includes(marca)) return false;
         if (umv && l.umv !== umv) return false;
         if (q && !l.codigo.toLowerCase().includes(q) && !l.descricao.toLowerCase().includes(q)) {
@@ -1416,15 +1428,7 @@ export class RelatorioWebComponent {
   }
 
   protected detailInsigniaMetrics = computed<GroupMetric[]>(() => {
-    const t = this.activeTab();
-    const sel = this.activeDetailSet();
-    const base = this.filteredArtigos().filter((a) => {
-      if (sel === null) return true;
-      if (sel.size === 0) return false;
-      if (t === 'AREA') return sel.has(a.area);
-      if (t === 'DIRETOR') return sel.has(a.diretor);
-      return sel.has(a.gestor);
-    });
+    const base = this.filteredArtigos();
     return this.visibleInsignias().map((ins) => this.computeGroupMetric(ins, base, [ins]));
   });
 

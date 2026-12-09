@@ -25,9 +25,13 @@ import { NavbarButton } from 'core/models';
           class="flex items-center gap-2.5 text-lg font-bold tracking-tight"
         >
           <span
-            class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15"
+            class="flex h-10 items-center justify-center rounded-lg bg-white px-2 shadow-sm"
           >
-            <fa-icon [icon]="faBarcode"></fa-icon>
+            <img
+              src="assets/logos/levelsource.png"
+              alt="Levelsource"
+              class="h-7 object-contain"
+            />
           </span>
           <span>{{ 'app.title' | translate }}</span>
         </a>
