@@ -501,37 +501,41 @@ interface GroupMetric {
                 </span>
               </div>
             </div>
-            <div class="mx-auto flex max-w-5xl flex-wrap items-end justify-center gap-6 sm:gap-10">
+            <div class="mx-auto flex max-w-5xl items-end justify-center gap-3 overflow-x-auto pb-1 sm:gap-6">
               @for (row of byInsignia(); track row.label) {
-                <div class="group flex w-20 flex-col items-center sm:w-24">
-                  <div class="flex w-full max-w-[84px] flex-col divide-y divide-white/25 overflow-hidden rounded-lg shadow-md transition-transform group-hover:-translate-y-0.5">
+                <div class="group flex w-16 shrink-0 flex-col items-center sm:w-20">
+                  <div class="flex w-full flex-col divide-y divide-white/25 overflow-hidden rounded-lg shadow-md transition-transform group-hover:-translate-y-0.5">
+                    <!-- Topo: Total (#93c5fd) -->
                     <div
                       class="flex h-12 items-center justify-center text-sm font-extrabold text-slate-900"
                       style="background:#93c5fd"
-                      [title]="'Perecíveis: ' + fmtIndex(row.pereciveis)"
+                      [title]="'Total: ' + fmtIndex(row.total)"
                     >
-                      {{ row.pereciveis != null ? row.pereciveis.toFixed(0) : '—' }}
+                      {{ row.total != null ? row.total.toFixed(0) : '—' }}
                     </div>
+                    <!-- 2º: MDD (#60a5fa) -->
                     <div
                       class="flex h-12 items-center justify-center text-sm font-extrabold text-slate-900"
                       style="background:#60a5fa"
-                      [title]="'MDF: ' + fmtIndex(row.mdf)"
-                    >
-                      {{ row.mdf != null ? row.mdf.toFixed(0) : '—' }}
-                    </div>
-                    <div
-                      class="flex h-12 items-center justify-center text-sm font-extrabold text-white"
-                      style="background:#2563eb"
                       [title]="'MDD: ' + fmtIndex(row.mdd)"
                     >
                       {{ row.mdd != null ? row.mdd.toFixed(0) : '—' }}
                     </div>
+                    <!-- 3º: MDF (#2563eb) -->
+                    <div
+                      class="flex h-12 items-center justify-center text-sm font-extrabold text-white"
+                      style="background:#2563eb"
+                      [title]="'MDF: ' + fmtIndex(row.mdf)"
+                    >
+                      {{ row.mdf != null ? row.mdf.toFixed(0) : '—' }}
+                    </div>
+                    <!-- Base: Perecíveis (#1e3a8a) -->
                     <div
                       class="flex h-12 items-center justify-center text-sm font-extrabold text-white"
                       style="background:#1e3a8a"
-                      [title]="'Total: ' + fmtIndex(row.total)"
+                      [title]="'Perecíveis: ' + fmtIndex(row.pereciveis)"
                     >
-                      {{ row.total != null ? row.total.toFixed(0) : '—' }}
+                      {{ row.pereciveis != null ? row.pereciveis.toFixed(0) : '—' }}
                     </div>
                   </div>
                   <div class="mt-3 flex h-11 items-center justify-center">
@@ -557,24 +561,24 @@ interface GroupMetric {
               <table class="min-w-full divide-y divide-gray-200 text-xs">
                 <thead class="bg-primary-600 text-white">
                   <tr>
-                    <th class="px-2.5 py-2 text-center">Insígnia</th>
-                    <th class="px-2 py-2 text-center">Total</th>
-                    <th class="px-2 py-2 text-center">MDD</th>
-                    <th class="px-2 py-2 text-center">MDF</th>
-                    <th class="px-2 py-2 text-center">Perecíveis</th>
+                    <th class="px-2 py-2 text-center">Insígnia</th>
+                    <th class="px-2 py-2 text-center">Índice c/ Promoções</th>
+                    <th class="px-2 py-2 text-center">Índice c/ Promoções MDD</th>
+                    <th class="px-2 py-2 text-center">Índice c/ Promoções MDF</th>
+                    <th class="px-2 py-2 text-center">Índice c/ Promoções Perecíveis</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                   @for (row of byInsignia(); track row.label) {
                     <tr class="hover:bg-primary-50/40">
-                      <td class="px-2.5 py-2 font-bold">
-                        <div class="flex items-center gap-2">
+                      <td class="px-2 py-2 text-center">
+                        <div class="flex items-center justify-center">
                           <img
                             [src]="insigniaLogo(row.label)"
                             [alt]="row.label"
-                            class="h-5 w-5 rounded bg-white object-contain"
+                            [title]="row.label"
+                            class="h-6 max-w-[44px] object-contain"
                           />
-                          <span>{{ row.label }}</span>
                         </div>
                       </td>
                       <td class="px-2 py-2 text-center font-bold text-gray-900">
