@@ -42,6 +42,7 @@ interface ArtigoWeb {
   convertido?: Record<InsigniaKey, boolean>;
   descs?: Record<InsigniaKey, string>;
   historico?: Record<'PD' | InsigniaKey, (number | null)[]>;
+  idx?: Record<InsigniaKey, number[]>;
   vars: Record<InsigniaKey, number | null>;
   semanasHel: Record<'CNT' | 'LIDL' | 'MCD', number | null>;
 }
@@ -1711,47 +1712,42 @@ export class RelatorioWebComponent {
 
     for (const a of list) {
       const pd = a.pd;
-      if (pd == null || pd <= 0) continue;
-      const w = a.peso && a.peso > 0 ? a.peso : 0;
-      const m = (a.tipoMarca || '').toUpperCase();
-      const areaU = (a.area || '').toUpperCase();
-      const isMdd = m.includes('PROPRIA') || m.includes('PRÓPRIA');
-      const isPerec = m.includes('PEREC') || areaU.includes('PEREC');
+      const areaU = (a.area || '').trim().toUpperCase();
+      const isPerec = areaU === 'PERECIVEIS ESPECIALIZADOS' || areaU === 'PERECÍVEIS ESPECIALIZADOS';
 
       for (const ins of targets) {
         const c = a.precos[ins];
-        if (c == null || c <= 0) continue;
-        const ratio = pd / c;
-        if (w > 0) {
-          numTotal += ratio * w;
-          denTotal += w;
+        const idxArr = a.idx?.[ins];
+        if (idxArr && idxArr.length === 6) {
+          numTotal += idxArr[0];
+          denTotal += idxArr[1];
+          numMdd += idxArr[2];
+          denMdd += idxArr[3];
+          numMdf += idxArr[4];
+          denMdf += idxArr[5];
           if (isPerec) {
-            numPerec += ratio * w;
-            denPerec += w;
-          } else if (isMdd) {
-            numMdd += ratio * w;
-            denMdd += w;
-          } else {
-            numMdf += ratio * w;
-            denMdf += w;
+            numPerec += idxArr[0];
+            denPerec += idxArr[1];
           }
         }
-        count++;
-        const v = a.vars[ins];
-        if (v != null) {
-          if (v > 0.0001) highs++;
-          else if (v < -0.0001) lows++;
-          else equals++;
+        if (pd != null && pd > 0 && c != null && c > 0) {
+          count++;
+          const v = a.vars[ins];
+          if (v != null) {
+            if (v > 0.0001) highs++;
+            else if (v < -0.0001) lows++;
+            else equals++;
+          }
         }
       }
     }
 
     return {
       label,
-      total: denTotal > 0 ? (numTotal / denTotal) * 100 : null,
-      mdd: denMdd > 0 ? (numMdd / denMdd) * 100 : null,
-      mdf: denMdf > 0 ? (numMdf / denMdf) * 100 : null,
-      pereciveis: denPerec > 0 ? (numPerec / denPerec) * 100 : null,
+      total: denTotal > 0 ? numTotal / denTotal : null,
+      mdd: denMdd > 0 ? numMdd / denMdd : null,
+      mdf: denMdf > 0 ? numMdf / denMdf : null,
+      pereciveis: denPerec > 0 ? numPerec / denPerec : null,
       count,
       highs,
       equals,
