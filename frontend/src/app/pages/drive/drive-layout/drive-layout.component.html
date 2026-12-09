@@ -315,11 +315,19 @@
                       @if (canDelete() && isXlsxFile(file.name)) {
                         <button
                           type="button"
-                          (click)="openPublishModal(file)"
-                          class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50"
-                          title="Publicar no Power BI"
+                          (click)="publishToWeb(file)"
+                          class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-100"
+                          title="Publicar apenas no Portal Web (sem alterar Power BI)"
                         >
-                          <fa-icon [icon]="faChartLine"></fa-icon>
+                          Portal Web
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openPublishModal(file)"
+                          class="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100"
+                          title="Publicar para Power BI (RELATORIO_ATUAL.xlsx)"
+                        >
+                          Power BI
                         </button>
                       }
                       <button

@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -21,6 +23,7 @@ import {
   IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import {
+  AppConfigurationService,
   ConfirmationDialogService,
   DriveEntry,
   DriveService,
@@ -58,6 +61,8 @@ interface Breadcrumb {
   templateUrl: './drive-layout.component.html',
 })
 export class DriveLayoutComponent implements OnInit {
+  private http = inject(HttpClient);
+  private appConfig = inject(AppConfigurationService);
   private driveService = inject(DriveService);
   private relatorioService = inject(RelatorioPowerBiService);
   private confirmationDialog = inject(ConfirmationDialogService);
@@ -154,6 +159,45 @@ export class DriveLayoutComponent implements OnInit {
 
   protected isXlsxFile(name: string): boolean {
     return name.toLowerCase().endsWith('.xlsx');
+  }
+
+  protected async publishToWeb(file: DriveEntry): Promise<void> {
+    const matchIso = file.name.match(/20\d{2}(\d{2})/);
+    const matchW = file.name.match(/(?:W|semana[_\s-]?)(\d{1,2})/i);
+    const detected = matchIso ? matchIso[1] : matchW ? matchW[1] : '';
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: 'Publicar no Portal Web',
+      messageKey: `Publicar "${file.name}" no Relatório Web${detected ? ' (Semana ' + detected + ')' : ''}? Esta ação atualiza apenas o cartão dessa semana no Portal Web e não altera o Power BI.`,
+      confirmLabelKey: 'Publicar no Portal Web',
+      cancelLabelKey: 'Cancelar',
+      isDangerousConfirm: false,
+    });
+    if (!confirmed) return;
+
+    try {
+      const apiUrl = this.appConfig.appConfiguration?.apiUrl ?? '';
+      const resp = await firstValueFrom(
+        this.http.post<{ semanaNum: number; webKey: string }>(
+          `${apiUrl}/backoffice/relatorio-web/publicar`,
+          { sourceKey: file.key, semana: detected },
+        ),
+      );
+      this.snackbar
+        .success(
+          'Publicado no Portal Web',
+          `Semana ${resp.semanaNum} atualizada no Relatório Web (Power BI intacto).`,
+        )
+        .during(5000)
+        .show();
+    } catch (err: any) {
+      this.snackbar
+        .danger(
+          'Erro ao publicar no Portal Web',
+          err?.error?.error || err?.message || 'Não foi possível publicar.',
+        )
+        .during(5000)
+        .show();
+    }
   }
 
   protected openPublishModal(file: DriveEntry): void {
