@@ -555,19 +555,19 @@ interface GroupMetric {
                 Índice por Insígnia
               </h2>
               <table class="min-w-full divide-y divide-gray-200 text-xs">
-                <thead class="bg-primary-500 text-white">
+                <thead class="bg-primary-600 text-white">
                   <tr>
-                    <th class="px-3 py-2 text-left">Insígnia</th>
-                    <th class="px-3 py-2 text-right">Total</th>
-                    <th class="px-3 py-2 text-right">MDD</th>
-                    <th class="px-3 py-2 text-right">MDF</th>
-                    <th class="px-3 py-2 text-right">Artigos</th>
+                    <th class="px-2.5 py-2 text-center">Insígnia</th>
+                    <th class="px-2 py-2 text-center">Total</th>
+                    <th class="px-2 py-2 text-center">MDD</th>
+                    <th class="px-2 py-2 text-center">MDF</th>
+                    <th class="px-2 py-2 text-center">Perecíveis</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                   @for (row of byInsignia(); track row.label) {
                     <tr class="hover:bg-primary-50/40">
-                      <td class="px-3 py-2 font-bold">
+                      <td class="px-2.5 py-2 font-bold">
                         <div class="flex items-center gap-2">
                           <img
                             [src]="insigniaLogo(row.label)"
@@ -577,20 +577,17 @@ interface GroupMetric {
                           <span>{{ row.label }}</span>
                         </div>
                       </td>
-                      <td
-                        class="px-3 py-2 text-right font-bold"
-                        [class]="indexColor(row.total)"
-                      >
-                        {{ fmtIndex(row.total) }}
+                      <td class="px-2 py-2 text-center font-bold text-gray-900">
+                        {{ row.total != null ? row.total.toFixed(0) : '—' }}
                       </td>
-                      <td class="px-3 py-2 text-right">
-                        {{ fmtIndex(row.mdd) }}
+                      <td class="px-2 py-2 text-center font-bold text-gray-900">
+                        {{ row.mdd != null ? row.mdd.toFixed(0) : '—' }}
                       </td>
-                      <td class="px-3 py-2 text-right">
-                        {{ fmtIndex(row.mdf) }}
+                      <td class="px-2 py-2 text-center font-bold text-gray-900">
+                        {{ row.mdf != null ? row.mdf.toFixed(0) : '—' }}
                       </td>
-                      <td class="px-3 py-2 text-right text-gray-500">
-                        {{ row.count }}
+                      <td class="px-2 py-2 text-center font-bold text-gray-900">
+                        {{ row.pereciveis != null ? row.pereciveis.toFixed(0) : '—' }}
                       </td>
                     </tr>
                   }
@@ -626,10 +623,9 @@ interface GroupMetric {
               </div>
               <div class="max-h-80 overflow-y-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
-                  <thead class="sticky top-0 bg-primary-500 text-white">
+                  <thead class="sticky top-0 bg-primary-600 text-white">
                     <tr>
                       <th class="px-2.5 py-2 text-left">Diretor</th>
-                      <th class="px-2 py-2 text-right">Total</th>
                       <th class="px-2 py-2 text-right">HIGH</th>
                       <th class="px-2 py-2 text-right">EQ</th>
                       <th class="px-2 py-2 text-right">LOW</th>
@@ -639,12 +635,6 @@ interface GroupMetric {
                     @for (row of byDiretor(); track row.label) {
                       <tr class="hover:bg-primary-50/40">
                         <td class="px-2.5 py-2 font-medium">{{ row.label }}</td>
-                        <td
-                          class="px-2 py-2 text-right font-bold"
-                          [class]="indexColor(row.total)"
-                        >
-                          {{ fmtIndex(row.total) }}
-                        </td>
                         <td class="px-2 py-2 text-right font-semibold text-red-600">
                           {{ fmtHelCount(row.highs, row.count) }}
                         </td>
@@ -689,10 +679,9 @@ interface GroupMetric {
               </div>
               <div class="max-h-80 overflow-y-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
-                  <thead class="sticky top-0 bg-primary-500 text-white">
+                  <thead class="sticky top-0 bg-primary-600 text-white">
                     <tr>
                       <th class="px-2.5 py-2 text-left">Gestor</th>
-                      <th class="px-2 py-2 text-right">Total</th>
                       <th class="px-2 py-2 text-right">HIGH</th>
                       <th class="px-2 py-2 text-right">EQ</th>
                       <th class="px-2 py-2 text-right">LOW</th>
@@ -702,12 +691,6 @@ interface GroupMetric {
                     @for (row of byGestor(); track row.label) {
                       <tr class="hover:bg-primary-50/40">
                         <td class="px-2.5 py-2 font-medium">{{ row.label }}</td>
-                        <td
-                          class="px-2 py-2 text-right font-bold"
-                          [class]="indexColor(row.total)"
-                        >
-                          {{ fmtIndex(row.total) }}
-                        </td>
                         <td class="px-2 py-2 text-right font-semibold text-red-600">
                           {{ fmtHelCount(row.highs, row.count) }}
                         </td>
@@ -1540,11 +1523,13 @@ export class RelatorioWebComponent {
   );
 
   protected byDiretor = computed(() =>
-    this.groupBy(this.filteredArtigos(), (a) => a.diretor || 'Sem Diretor', this.visibleInsignias()),
+    this.groupBy(this.filteredArtigos(), (a) => a.diretor || 'Sem Diretor', this.visibleInsignias())
+      .sort((a, b) => a.label.localeCompare(b.label, 'pt')),
   );
 
   protected byGestor = computed(() =>
-    this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.visibleInsignias()),
+    this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.visibleInsignias())
+      .sort((a, b) => a.label.localeCompare(b.label, 'pt')),
   );
 
   // null = todas selecionadas; Set vazio = seleção limpa (0 selecionadas)
