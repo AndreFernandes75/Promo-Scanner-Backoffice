@@ -550,8 +550,8 @@ interface GroupMetric {
             </div>
           </div>
 
-          <!-- Resumo por Insígnia + Diretores + Gestores -->
-          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <!-- Linha 1: Índice por Insígnia + Posicionamento por Insígnia (HIGHS % / EQUALS % / LOWS %) -->
+          <div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
@@ -599,6 +599,73 @@ interface GroupMetric {
               </table>
             </div>
 
+            <!-- Posicionamento por Insígnia (HIGHS % / EQUALS % / LOWS %) -->
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-gray-800">
+                  Posicionamento por Insígnia
+                </h2>
+                <div class="inline-flex overflow-hidden rounded-md border border-gray-300 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(false)"
+                    class="px-2 py-0.5 transition"
+                    [class]="!showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    Nº
+                  </button>
+                  <button
+                    type="button"
+                    (click)="showPctResumo.set(true)"
+                    class="border-l border-gray-300 px-2 py-0.5 transition"
+                    [class]="showPctResumo() ? 'bg-primary-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'"
+                  >
+                    %
+                  </button>
+                </div>
+              </div>
+              <table class="min-w-full divide-y divide-gray-200 text-xs">
+                <thead class="bg-primary-600 text-white">
+                  <tr>
+                    <th class="px-2 py-2 text-center">Insígnia</th>
+                    <th class="px-2 py-2 text-center">{{ showPctResumo() ? 'HIGHS %' : 'HIGHS' }}</th>
+                    <th class="px-2 py-2 text-center">{{ showPctResumo() ? 'EQUALS %' : 'EQUALS' }}</th>
+                    <th class="px-2 py-2 text-center">{{ showPctResumo() ? 'LOWS %' : 'LOWS' }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  @for (row of byInsignia(); track row.label) {
+                    <tr class="hover:bg-primary-50/40">
+                      <td class="px-2 py-2 text-center">
+                        <div class="flex items-center justify-center">
+                          <img
+                            [src]="insigniaLogo(row.label)"
+                            [alt]="row.label"
+                            [title]="row.label"
+                            class="h-6 max-w-[44px] object-contain"
+                          />
+                        </div>
+                      </td>
+                      <td class="px-2 py-2 text-center font-bold text-red-600">
+                        {{ fmtHelCount(row.highs, row.count) }}
+                      </td>
+                      <td class="px-2 py-2 text-center font-bold text-gray-700">
+                        {{ fmtHelCount(row.equals, row.count) }}
+                      </td>
+                      <td class="px-2 py-2 text-center font-bold text-emerald-600">
+                        {{ fmtHelCount(row.lows, row.count) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Linha 2: Diretores + Gestores (HIGHS / EQ / LOWS) -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div
               class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
@@ -1324,7 +1391,7 @@ export class RelatorioWebComponent {
   protected selectedInsignias = signal<Set<InsigniaKey>>(new Set());
   protected showDesc = signal<boolean>(false);
   protected showHist = signal<boolean>(false);
-  protected showPctResumo = signal<boolean>(false);
+  protected showPctResumo = signal<boolean>(true);
 
   protected isInsigniaSelected(ins: InsigniaKey): boolean {
     return this.selectedInsignias().has(ins);
