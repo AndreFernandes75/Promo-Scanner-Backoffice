@@ -247,9 +247,11 @@ import {
               semana seguinte (<strong>{{ semanaDestino() }}</strong>)?
             </p>
             <p class="text-xs text-gray-500">
-              Estes artigos serão inseridos em <code>cabaz_semanal</code> para a
-              semana <strong>{{ semanaDestino() }}</strong> e passarão a
-              alimentar automaticamente a aplicação na próxima semana.
+              Para cada artigo sem código será gerado um
+              <strong>código relacional aleatório único</strong> (não existente
+              nos ficheiros .xlsx nem na BD). Serão também criados
+              <strong>novos ficheiros .xlsx versionados com data/hora</strong>
+              em <code>Cabazes/</code> e <code>Relacoes-Insignias/</code>.
             </p>
 
             <div class="grid grid-cols-2 gap-3">
@@ -275,6 +277,22 @@ import {
               </div>
             </div>
 
+            <label
+              class="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+            >
+              <input
+                type="checkbox"
+                class="mt-0.5"
+                [ngModel]="approveConfirmed()"
+                (ngModelChange)="approveConfirmed.set($event)"
+              />
+              <span>
+                Confirmo que revi o(s) artigo(s) selecionado(s) e pretendo
+                aprová-lo(s), gerar o código relacional único e criar os
+                ficheiros <code>.xlsx</code> oficiais versionados.
+              </span>
+            </label>
+
             <div class="flex justify-end gap-2 pt-2">
               <app-button
                 [isSecondary]="true"
@@ -282,11 +300,11 @@ import {
                 (buttonClick)="approveModalOpen.set(false)"
               ></app-button>
               <app-button
-                [disabled]="isApproving()"
+                [disabled]="isApproving() || !approveConfirmed()"
                 [label]="
                   isApproving()
-                    ? 'A aprovar...'
-                    : 'Sim, adicionar ao Cabaz Oficial'
+                    ? 'A aprovar e gerar .xlsx...'
+                    : 'Sim, aprovar e gerar ficheiros'
                 "
                 (buttonClick)="confirmApprove()"
               ></app-button>
@@ -317,6 +335,7 @@ export class ArtigosNovosComponent implements OnInit {
 
   protected selectedIds = signal<Set<number>>(new Set());
   protected approveModalOpen = signal<boolean>(false);
+  protected approveConfirmed = signal<boolean>(false);
   protected pendingApproveIds = signal<number[]>([]);
   protected semanaDestino = signal<string>('');
   protected numeroCabaz = signal<string>('230');
@@ -404,12 +423,13 @@ export class ArtigosNovosComponent implements OnInit {
     if (!ids.length) return;
     this.pendingApproveIds.set(ids);
     this.semanaDestino.set(this.proximaSemana() || '');
+    this.approveConfirmed.set(false);
     this.approveModalOpen.set(true);
   }
 
   protected async confirmApprove(): Promise<void> {
     const ids = this.pendingApproveIds();
-    if (!ids.length) return;
+    if (!ids.length || !this.approveConfirmed()) return;
     this.isApproving.set(true);
     try {
       const res = await this.service.aprovar(
@@ -419,13 +439,13 @@ export class ArtigosNovosComponent implements OnInit {
         'CENTRAL TOTAL',
       );
       this.approveModalOpen.set(false);
+      const filesCount = res.ficheirosGerados?.length ?? 0;
       this.snackbar
         .success(
-          'Artigos aprovados para o Cabaz Oficial',
-          `${res.adicionadosCabaz} adicionado(s) à semana ${res.semanaDestino}` +
-            (res.jaExistiam > 0 ? ` (${res.jaExistiam} já existia(m))` : ''),
+          'Artigos aprovados e .xlsx versionados gerados',
+          `${res.adicionadosCabaz} adicionado(s) à semana ${res.semanaDestino} · ${filesCount} ficheiro(s) .xlsx gerados no Drive`,
         )
-        .during(SNACKBAR_DURATION_DEFAULT)
+        .during(6000)
         .show();
       await this.load();
     } catch (err: any) {

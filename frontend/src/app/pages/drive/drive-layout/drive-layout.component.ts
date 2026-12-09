@@ -227,6 +227,15 @@ export class DriveLayoutComponent implements OnInit {
   }
 
   protected async restoreVersion(item: RelatorioVersaoItem): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: 'Confirmar Reposição de Versão',
+      messageKey: `Tens a certeza que pretendes repor "${item.name}" como relatório ativo no Power BI?`,
+      confirmLabelKey: 'Sim, Repor',
+      cancelLabelKey: 'Cancelar',
+      isDangerousConfirm: true,
+    });
+    if (!confirmed) return;
+
     this.isRestoring.set(true);
     try {
       const resp = await this.relatorioService.repor(item.key);

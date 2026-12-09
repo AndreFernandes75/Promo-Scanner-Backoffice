@@ -41,6 +41,9 @@ export interface AprovarArtigosResponse {
   aprovados: number;
   adicionadosCabaz: number;
   jaExistiam: number;
+  codigosGerados?: Record<string, string>;
+  ficheirosGerados?: string[];
+  avisos?: string[];
 }
 
 @Injectable({

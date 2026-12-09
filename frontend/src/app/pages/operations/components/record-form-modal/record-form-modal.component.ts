@@ -1,6 +1,7 @@
-import { Component, effect, input, output } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { ConfirmationDialogService } from 'core';
 import { FormFieldConfig } from 'core/models';
 import { ButtonComponent, DialogWindowComponent } from 'shared';
 
@@ -112,6 +113,8 @@ export class RecordFormModalComponent {
   saved = output<Record<string, any>>();
   cancelled = output<void>();
 
+  private confirmationDialog = inject(ConfirmationDialogService);
+
   protected formModel: Record<string, any> = {};
 
   constructor() {
@@ -130,7 +133,20 @@ export class RecordFormModalComponent {
     });
   }
 
-  protected onSubmit(): void {
+  protected async onSubmit(): Promise<void> {
+    const confirmed = await this.confirmationDialog.confirm({
+      titleKey: this.isEditMode()
+        ? 'Confirmar Alteração'
+        : 'Confirmar Criação',
+      messageKey: this.isEditMode()
+        ? 'Tens a certeza que pretendes guardar estas alterações na base de dados?'
+        : 'Tens a certeza que pretendes criar este novo registo na base de dados?',
+      confirmLabelKey: 'operations.actions.save',
+      cancelLabelKey: 'operations.actions.cancel',
+      isDangerousConfirm: false,
+    });
+    if (!confirmed) return;
+
     const result: Record<string, any> = {};
     for (const field of this.fields()) {
       const raw = this.formModel[field.key];
