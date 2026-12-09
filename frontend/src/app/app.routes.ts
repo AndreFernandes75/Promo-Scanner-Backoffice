@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthCallbackComponent, SilentCallbackComponent } from 'core/callbacks';
+import { AuthenticationGuard } from 'core/guards';
 
 export const routes: Routes = [
   {
@@ -31,6 +32,7 @@ export const routes: Routes = [
   },
   {
     path: 'relatorio',
+    canActivate: [AuthenticationGuard],
     loadComponent: () =>
       import('./pages/relatorio-web/relatorio-web.component').then(
         (m) => m.RelatorioWebComponent,

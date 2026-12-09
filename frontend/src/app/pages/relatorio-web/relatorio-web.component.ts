@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -8,7 +8,7 @@ import {
   faRotate,
 } from '@fortawesome/free-solid-svg-icons';
 import { firstValueFrom } from 'rxjs';
-import { AppConfigurationService } from 'core';
+import { AppConfigurationService, AuthService } from 'core';
 import { ButtonComponent, LoadingIndicatorComponent } from 'shared';
 
 type InsigniaKey = 'CNT' | 'LIDL' | 'MCD' | 'AUCHAN' | 'ITM' | 'ALDI';
@@ -667,9 +667,20 @@ interface GroupMetric {
     </div>
   `,
 })
-export class RelatorioWebComponent implements OnInit {
+export class RelatorioWebComponent {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
+  private authService = inject(AuthService);
+  private initialLoaded = false;
+
+  constructor() {
+    effect(() => {
+      if (this.authService.isLoggedIn && !this.initialLoaded) {
+        this.initialLoaded = true;
+        this.load(false);
+      }
+    });
+  }
 
   protected faRotate = faRotate;
   protected faDownload = faDownload;
@@ -831,10 +842,6 @@ export class RelatorioWebComponent implements OnInit {
     if (tab === 'DIRETOR') return this.byDiretor();
     return this.byGestor();
   });
-
-  ngOnInit(): void {
-    this.load(false);
-  }
 
   protected async load(forceRefresh: boolean): Promise<void> {
     this.isLoading.set(true);
