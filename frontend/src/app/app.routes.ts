@@ -30,6 +30,13 @@ export const routes: Routes = [
       import('./pages/drive/drive.routes').then((m) => m.DRIVE_ROUTES),
   },
   {
+    path: 'relatorio',
+    loadComponent: () =>
+      import('./pages/relatorio-web/relatorio-web.component').then(
+        (m) => m.RelatorioWebComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full',

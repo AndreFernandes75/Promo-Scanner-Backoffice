@@ -19,4 +19,10 @@ export const NavbarButtonsList: NavbarButton[] = [
     exactRouteMatch: false,
     role: ['drive'],
   },
+  {
+    label: 'Relatório Web',
+    route: 'relatorio',
+    exactRouteMatch: false,
+    role: ['dashboard'],
+  },
 ];

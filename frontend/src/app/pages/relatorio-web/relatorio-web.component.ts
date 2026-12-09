@@ -1,0 +1,945 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import {
+  faChartColumn,
+  faDownload,
+  faRotate,
+} from '@fortawesome/free-solid-svg-icons';
+import { firstValueFrom } from 'rxjs';
+import { AppConfigurationService } from 'core';
+import { ButtonComponent, LoadingIndicatorComponent } from 'shared';
+
+type InsigniaKey = 'CNT' | 'LIDL' | 'MCD' | 'AUCHAN' | 'ITM' | 'ALDI';
+type ReportTab =
+  | 'RESUMO'
+  | 'AREA'
+  | 'DIRETOR'
+  | 'GESTOR'
+  | 'PVP'
+  | 'LEVANTAMENTO';
+
+interface ArtigoWeb {
+  chave: string;
+  codigo: string;
+  descricao: string;
+  umv: string;
+  tipoMarca: string;
+  area: string;
+  divisao: string;
+  categoria: string;
+  gestor: string;
+  diretor: string;
+  peso: number | null;
+  pd: number | null;
+  precos: Record<InsigniaKey, number | null>;
+  vars: Record<InsigniaKey, number | null>;
+  semanasHel: Record<'CNT' | 'LIDL' | 'MCD', number | null>;
+}
+
+interface LevantamentoWeb {
+  chave: string;
+  semana: string;
+  codigo: string;
+  descricao: string;
+  umv: string;
+  tipoMarca: string;
+  insignia: string;
+  loja: string;
+  pvpPrateleira: number | null;
+  pvpConvertido: number | null;
+  pvpPromo: number | null;
+  pvpConvPromo: number | null;
+  descConcorrente: string;
+  obs: string;
+  diretor: string;
+  gestor: string;
+  area: string;
+}
+
+interface RelatorioWebResponse {
+  semana: string;
+  updatedAt: string | null;
+  totalArtigos: number;
+  totalLevantamentos: number;
+  artigos: ArtigoWeb[];
+  levantamentos: LevantamentoWeb[];
+}
+
+interface GroupMetric {
+  label: string;
+  total: number | null;
+  mdd: number | null;
+  mdf: number | null;
+  count: number;
+  highs: number;
+  equals: number;
+  lows: number;
+}
+
+@Component({
+  selector: 'app-relatorio-web',
+  standalone: true,
+  imports: [
+    FormsModule,
+    FontAwesomeModule,
+    ButtonComponent,
+    LoadingIndicatorComponent,
+  ],
+  template: `
+    <div class="mx-auto max-w-[1440px] p-5">
+      <!-- Cabeçalho -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-bold text-primary-700">
+              Relatório Semanal de Preços
+            </h1>
+            @if (semana()) {
+              <span
+                class="rounded-full bg-primary-100 px-3 py-0.5 text-xs font-bold text-primary-800"
+              >
+                Semana {{ semana() }}
+              </span>
+            }
+            <span class="text-xs text-gray-500">
+              {{ totalArtigos() }} artigos · {{ totalLevantamentos() }} recolhas
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Seletor de Insígnia principal -->
+          <div
+            class="flex overflow-hidden rounded-lg border border-gray-300 bg-white text-xs font-bold"
+          >
+            @for (ins of insignias; track ins) {
+              <button
+                type="button"
+                (click)="selectedInsignia.set(ins)"
+                class="px-3 py-1.5 transition"
+                [class]="
+                  selectedInsignia() === ins
+                    ? 'bg-primary-600 text-white'
+                    : 'text-gray-700 hover:bg-gray-100'
+                "
+              >
+                {{ ins }}
+              </button>
+            }
+          </div>
+
+          <app-button
+            [isSecondary]="true"
+            [leftIcon]="faRotate"
+            label="Atualizar"
+            (buttonClick)="load(true)"
+          ></app-button>
+        </div>
+      </div>
+
+      <!-- Abas (as 6 páginas do Power BI) -->
+      <div
+        class="mb-4 flex flex-wrap gap-1 border-b border-gray-200 pb-2 text-xs font-bold"
+      >
+        @for (t of tabs; track t.id) {
+          <button
+            type="button"
+            (click)="activeTab.set(t.id)"
+            class="rounded-lg px-3.5 py-2 transition"
+            [class]="
+              activeTab() === t.id
+                ? 'bg-primary-600 text-white shadow-sm'
+                : 'bg-white text-gray-700 hover:bg-primary-50'
+            "
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      <!-- Barra de Filtros Globais -->
+      <div
+        class="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-gray-200 bg-white p-3 text-xs shadow-sm md:grid-cols-6"
+      >
+        <select
+          [ngModel]="filterDiretor()"
+          (ngModelChange)="filterDiretor.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">Todos os Diretores</option>
+          @for (d of diretorOptions(); track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+
+        <select
+          [ngModel]="filterGestor()"
+          (ngModelChange)="filterGestor.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">Todos os Gestores</option>
+          @for (g of gestorOptions(); track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+
+        <select
+          [ngModel]="filterArea()"
+          (ngModelChange)="filterArea.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">Todas as Áreas</option>
+          @for (a of areaOptions(); track a) {
+            <option [value]="a">{{ a }}</option>
+          }
+        </select>
+
+        <select
+          [ngModel]="filterMarca()"
+          (ngModelChange)="filterMarca.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">Todas as Marcas</option>
+          <option value="PROPRIA">Marca Própria (MDD)</option>
+          <option value="FORNECEDOR">Marca Fornecedor (MDF)</option>
+        </select>
+
+        <select
+          [ngModel]="filterPosicao()"
+          (ngModelChange)="filterPosicao.set($event)"
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        >
+          <option value="">Posição (Todas)</option>
+          <option value="HIGH">HIGH (PD mais caro)</option>
+          <option value="EQUAL">EQUAL (Igual)</option>
+          <option value="LOW">LOW (PD mais barato)</option>
+        </select>
+
+        <input
+          type="text"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          placeholder="Pesquisar código ou artigo..."
+          class="rounded-lg border border-gray-300 px-2.5 py-1.5"
+        />
+      </div>
+
+      @if (errorMsg()) {
+        <div
+          class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+        >
+          {{ errorMsg() }}
+        </div>
+      }
+
+      @if (isLoading()) {
+        <app-loading-indicator></app-loading-indicator>
+      } @else {
+        <!-- TAB 1: RESUMO -->
+        @if (activeTab() === 'RESUMO') {
+          <!-- KPIs Principais -->
+          <div class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-4">
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div class="text-xs font-semibold uppercase text-gray-500">
+                Índice Total vs {{ selectedInsignia() }}
+              </div>
+              <div
+                class="mt-1 text-3xl font-extrabold"
+                [class]="indexColor(resumoKpi().total)"
+              >
+                {{ fmtIndex(resumoKpi().total) }}
+              </div>
+              <div class="mt-1 text-xs text-gray-500">
+                {{ resumoKpi().count }} artigos comparados
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div class="text-xs font-semibold uppercase text-gray-500">
+                Marca Própria (MDD)
+              </div>
+              <div
+                class="mt-1 text-3xl font-extrabold"
+                [class]="indexColor(resumoKpi().mdd)"
+              >
+                {{ fmtIndex(resumoKpi().mdd) }}
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div class="text-xs font-semibold uppercase text-gray-500">
+                Marca Fornecedor (MDF)
+              </div>
+              <div
+                class="mt-1 text-3xl font-extrabold"
+                [class]="indexColor(resumoKpi().mdf)"
+              >
+                {{ fmtIndex(resumoKpi().mdf) }}
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div class="text-xs font-semibold uppercase text-gray-500">
+                Posicionamento ({{ selectedInsignia() }})
+              </div>
+              <div class="mt-2 flex items-center gap-3 text-xs font-bold">
+                <span class="rounded bg-red-100 px-2 py-1 text-red-700">
+                  HIGH: {{ resumoKpi().highs }}
+                </span>
+                <span class="rounded bg-gray-100 px-2 py-1 text-gray-700">
+                  EQ: {{ resumoKpi().equals }}
+                </span>
+                <span class="rounded bg-emerald-100 px-2 py-1 text-emerald-700">
+                  LOW: {{ resumoKpi().lows }}
+                </span>
+              </div>
+              <!-- Barra proporcional -->
+              @if (resumoKpi().count > 0) {
+                <div
+                  class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-gray-100"
+                >
+                  <div
+                    class="bg-red-500"
+                    [style.width.%]="
+                      (resumoKpi().highs / resumoKpi().count) * 100
+                    "
+                  ></div>
+                  <div
+                    class="bg-gray-400"
+                    [style.width.%]="
+                      (resumoKpi().equals / resumoKpi().count) * 100
+                    "
+                  ></div>
+                  <div
+                    class="bg-emerald-500"
+                    [style.width.%]="
+                      (resumoKpi().lows / resumoKpi().count) * 100
+                    "
+                  ></div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Resumo por Insígnia + Diretores -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-3 text-sm font-bold text-gray-800">
+                Índice por Insígnia
+              </h2>
+              <table class="min-w-full divide-y divide-gray-200 text-xs">
+                <thead class="bg-primary-500 text-white">
+                  <tr>
+                    <th class="px-3 py-2 text-left">Insígnia</th>
+                    <th class="px-3 py-2 text-right">Total</th>
+                    <th class="px-3 py-2 text-right">MDD</th>
+                    <th class="px-3 py-2 text-right">MDF</th>
+                    <th class="px-3 py-2 text-right">Artigos</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  @for (row of byInsignia(); track row.label) {
+                    <tr class="hover:bg-primary-50/40">
+                      <td class="px-3 py-2 font-bold">{{ row.label }}</td>
+                      <td
+                        class="px-3 py-2 text-right font-bold"
+                        [class]="indexColor(row.total)"
+                      >
+                        {{ fmtIndex(row.total) }}
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        {{ fmtIndex(row.mdd) }}
+                      </td>
+                      <td class="px-3 py-2 text-right">
+                        {{ fmtIndex(row.mdf) }}
+                      </td>
+                      <td class="px-3 py-2 text-right text-gray-500">
+                        {{ row.count }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-3 text-sm font-bold text-gray-800">
+                Índice por Diretor (vs {{ selectedInsignia() }})
+              </h2>
+              <div class="max-h-72 overflow-y-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-xs">
+                  <thead class="sticky top-0 bg-primary-500 text-white">
+                    <tr>
+                      <th class="px-3 py-2 text-left">Diretor</th>
+                      <th class="px-3 py-2 text-right">Total</th>
+                      <th class="px-3 py-2 text-right">MDD</th>
+                      <th class="px-3 py-2 text-right">MDF</th>
+                      <th class="px-3 py-2 text-right">HIGH</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    @for (row of byDiretor(); track row.label) {
+                      <tr class="hover:bg-primary-50/40">
+                        <td class="px-3 py-2 font-medium">{{ row.label }}</td>
+                        <td
+                          class="px-3 py-2 text-right font-bold"
+                          [class]="indexColor(row.total)"
+                        >
+                          {{ fmtIndex(row.total) }}
+                        </td>
+                        <td class="px-3 py-2 text-right">
+                          {{ fmtIndex(row.mdd) }}
+                        </td>
+                        <td class="px-3 py-2 text-right">
+                          {{ fmtIndex(row.mdf) }}
+                        </td>
+                        <td class="px-3 py-2 text-right text-red-600">
+                          {{ row.highs }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- TABS 2, 3, 4: DETALHE POR ÁREA / DIRETOR / GESTOR -->
+        @if (
+          activeTab() === 'AREA' ||
+          activeTab() === 'DIRETOR' ||
+          activeTab() === 'GESTOR'
+        ) {
+          <div
+            class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+          >
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
+                <tr>
+                  <th class="px-4 py-3 text-left">
+                    {{
+                      activeTab() === 'AREA'
+                        ? 'Área'
+                        : activeTab() === 'DIRETOR'
+                          ? 'Diretor'
+                          : 'Gestor de Categoria'
+                    }}
+                  </th>
+                  <th class="px-4 py-3 text-right">
+                    Índice Total ({{ selectedInsignia() }})
+                  </th>
+                  <th class="px-4 py-3 text-right">MDD</th>
+                  <th class="px-4 py-3 text-right">MDF</th>
+                  <th class="px-4 py-3 text-right">HIGH</th>
+                  <th class="px-4 py-3 text-right">EQUAL</th>
+                  <th class="px-4 py-3 text-right">LOW</th>
+                  <th class="px-4 py-3 text-right">Artigos</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                @for (row of activeGroupRows(); track row.label) {
+                  <tr class="hover:bg-primary-50/40">
+                    <td class="px-4 py-2.5 font-semibold text-gray-900">
+                      {{ row.label }}
+                    </td>
+                    <td
+                      class="px-4 py-2.5 text-right font-bold"
+                      [class]="indexColor(row.total)"
+                    >
+                      {{ fmtIndex(row.total) }}
+                    </td>
+                    <td class="px-4 py-2.5 text-right">
+                      {{ fmtIndex(row.mdd) }}
+                    </td>
+                    <td class="px-4 py-2.5 text-right">
+                      {{ fmtIndex(row.mdf) }}
+                    </td>
+                    <td class="px-4 py-2.5 text-right font-semibold text-red-600">
+                      {{ row.highs }}
+                    </td>
+                    <td class="px-4 py-2.5 text-right text-gray-600">
+                      {{ row.equals }}
+                    </td>
+                    <td
+                      class="px-4 py-2.5 text-right font-semibold text-emerald-600"
+                    >
+                      {{ row.lows }}
+                    </td>
+                    <td class="px-4 py-2.5 text-right text-gray-500">
+                      {{ row.count }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <!-- TAB 5: PVP POR ARTIGO (MATRIZ) -->
+        @if (activeTab() === 'PVP') {
+          <div
+            class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+          >
+            <table class="min-w-full divide-y divide-gray-200 text-xs">
+              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
+                <tr>
+                  <th class="px-3 py-2.5 text-left">Código</th>
+                  <th class="px-3 py-2.5 text-left">Descrição do Artigo</th>
+                  <th class="px-3 py-2.5 text-left">Marca</th>
+                  <th class="px-3 py-2.5 text-right">PD</th>
+                  <th class="px-3 py-2.5 text-right">CNT</th>
+                  <th class="px-3 py-2.5 text-right">LIDL</th>
+                  <th class="px-3 py-2.5 text-right">MCD</th>
+                  <th class="px-3 py-2.5 text-right">AUCHAN</th>
+                  <th class="px-3 py-2.5 text-right">ITM</th>
+                  <th class="px-3 py-2.5 text-right">ALDI</th>
+                  <th class="px-3 py-2.5 text-right">
+                    VAR ({{ selectedInsignia() }})
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                @for (a of filteredArtigos().slice(0, 300); track a.chave) {
+                  <tr class="hover:bg-primary-50/40">
+                    <td class="whitespace-nowrap px-3 py-2 font-mono font-semibold">
+                      {{ a.codigo }}
+                    </td>
+                    <td class="px-3 py-2 font-medium text-gray-900">
+                      {{ a.descricao }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-gray-500">
+                      {{ a.tipoMarca }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-3 py-2 text-right font-bold text-primary-800"
+                    >
+                      {{ fmtPrice(a.pd) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.CNT) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.LIDL) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.MCD) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.AUCHAN) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.ITM) }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(a.precos.ALDI) }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-3 py-2 text-right font-bold"
+                      [class]="varColor(a.vars[selectedInsignia()])"
+                    >
+                      {{ fmtVar(a.vars[selectedInsignia()]) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (filteredArtigos().length > 300) {
+            <p class="mt-2 text-xs text-gray-500">
+              A mostrar os primeiros 300 de {{ filteredArtigos().length }}
+              artigos filtrados. Use os filtros acima para afinar.
+            </p>
+          }
+        }
+
+        <!-- TAB 6: LEVANTAMENTO DETALHADO -->
+        @if (activeTab() === 'LEVANTAMENTO') {
+          <div class="mb-2 flex justify-end">
+            <app-button
+              [isSecondary]="true"
+              [leftIcon]="faDownload"
+              label="Exportar CSV"
+              (buttonClick)="exportLevantamentosCsv()"
+            ></app-button>
+          </div>
+          <div
+            class="max-h-[65vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+          >
+            <table class="min-w-full divide-y divide-gray-200 text-xs">
+              <thead class="sticky top-0 z-10 bg-primary-500 text-white">
+                <tr>
+                  <th class="px-3 py-2.5 text-left">Código</th>
+                  <th class="px-3 py-2.5 text-left">Artigo</th>
+                  <th class="px-3 py-2.5 text-left">Insígnia</th>
+                  <th class="px-3 py-2.5 text-left">Loja</th>
+                  <th class="px-3 py-2.5 text-right">PVP Prat.</th>
+                  <th class="px-3 py-2.5 text-right">PVP Conv.</th>
+                  <th class="px-3 py-2.5 text-right">PVP Promo</th>
+                  <th class="px-3 py-2.5 text-left">Desc. Concorrente</th>
+                  <th class="px-3 py-2.5 text-left">Obs.</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                @for (
+                  l of filteredLevantamentos().slice(0, 300);
+                  track $index
+                ) {
+                  <tr class="hover:bg-primary-50/40">
+                    <td class="whitespace-nowrap px-3 py-2 font-mono">
+                      {{ l.codigo }}
+                    </td>
+                    <td class="px-3 py-2 font-medium text-gray-900">
+                      {{ l.descricao }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 font-semibold">
+                      {{ l.insignia }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-gray-600">
+                      {{ l.loja }}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-2 text-right">
+                      {{ fmtPrice(l.pvpPrateleira) }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-3 py-2 text-right font-bold"
+                    >
+                      {{ fmtPrice(l.pvpConvertido) }}
+                    </td>
+                    <td
+                      class="whitespace-nowrap px-3 py-2 text-right text-emerald-700"
+                    >
+                      {{ fmtPrice(l.pvpPromo) }}
+                    </td>
+                    <td class="px-3 py-2 text-gray-600">
+                      {{ l.descConcorrente }}
+                    </td>
+                    <td class="px-3 py-2 text-gray-500">{{ l.obs }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  `,
+})
+export class RelatorioWebComponent implements OnInit {
+  private http = inject(HttpClient);
+  private appConfig = inject(AppConfigurationService);
+
+  protected faRotate = faRotate;
+  protected faDownload = faDownload;
+  protected faChartColumn = faChartColumn;
+
+  protected readonly insignias: InsigniaKey[] = [
+    'CNT',
+    'LIDL',
+    'MCD',
+    'AUCHAN',
+    'ITM',
+    'ALDI',
+  ];
+
+  protected readonly tabs: { id: ReportTab; label: string }[] = [
+    { id: 'RESUMO', label: 'RESUMO' },
+    { id: 'AREA', label: 'DETALHE POR ÁREA' },
+    { id: 'DIRETOR', label: 'DETALHE POR DIRETOR' },
+    { id: 'GESTOR', label: 'DETALHE POR GESTOR' },
+    { id: 'PVP', label: 'PVP POR ARTIGO' },
+    { id: 'LEVANTAMENTO', label: 'LEVANTAMENTO DETALHADO' },
+  ];
+
+  protected activeTab = signal<ReportTab>('RESUMO');
+  protected selectedInsignia = signal<InsigniaKey>('CNT');
+
+  protected filterDiretor = signal<string>('');
+  protected filterGestor = signal<string>('');
+  protected filterArea = signal<string>('');
+  protected filterMarca = signal<string>('');
+  protected filterPosicao = signal<string>('');
+  protected searchText = signal<string>('');
+
+  protected isLoading = signal<boolean>(false);
+  protected errorMsg = signal<string | null>(null);
+  protected semana = signal<string>('');
+  protected totalArtigos = signal<number>(0);
+  protected totalLevantamentos = signal<number>(0);
+  protected artigos = signal<ArtigoWeb[]>([]);
+  protected levantamentos = signal<LevantamentoWeb[]>([]);
+
+  protected diretorOptions = computed(() =>
+    Array.from(new Set(this.artigos().map((a) => a.diretor).filter(Boolean))).sort(),
+  );
+  protected gestorOptions = computed(() =>
+    Array.from(new Set(this.artigos().map((a) => a.gestor).filter(Boolean))).sort(),
+  );
+  protected areaOptions = computed(() =>
+    Array.from(new Set(this.artigos().map((a) => a.area).filter(Boolean))).sort(),
+  );
+
+  protected filteredArtigos = computed(() => {
+    const dir = this.filterDiretor();
+    const ges = this.filterGestor();
+    const area = this.filterArea();
+    const marca = this.filterMarca();
+    const pos = this.filterPosicao();
+    const q = this.searchText().trim().toLowerCase();
+    const ins = this.selectedInsignia();
+
+    return this.artigos().filter((a) => {
+      if (dir && a.diretor !== dir) return false;
+      if (ges && a.gestor !== ges) return false;
+      if (area && a.area !== area) return false;
+      if (marca && !a.tipoMarca.toUpperCase().includes(marca)) return false;
+      if (q && !a.codigo.toLowerCase().includes(q) && !a.descricao.toLowerCase().includes(q)) {
+        return false;
+      }
+      if (pos) {
+        const v = a.vars[ins];
+        if (v == null) return false;
+        if (pos === 'HIGH' && !(v > 0.0001)) return false;
+        if (pos === 'LOW' && !(v < -0.0001)) return false;
+        if (pos === 'EQUAL' && Math.abs(v) > 0.0001) return false;
+      }
+      return true;
+    });
+  });
+
+  protected filteredLevantamentos = computed(() => {
+    const dir = this.filterDiretor();
+    const ges = this.filterGestor();
+    const area = this.filterArea();
+    const marca = this.filterMarca();
+    const q = this.searchText().trim().toLowerCase();
+    const ins = this.selectedInsignia();
+
+    return this.levantamentos().filter((l) => {
+      if (l.insignia !== ins) return false;
+      if (dir && l.diretor !== dir) return false;
+      if (ges && l.gestor !== ges) return false;
+      if (area && l.area !== area) return false;
+      if (marca && !l.tipoMarca.toUpperCase().includes(marca)) return false;
+      if (q && !l.codigo.toLowerCase().includes(q) && !l.descricao.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  });
+
+  protected resumoKpi = computed(() =>
+    this.computeGroupMetric('Total', this.filteredArtigos(), this.selectedInsignia()),
+  );
+
+  protected byInsignia = computed(() =>
+    this.insignias.map((ins) =>
+      this.computeGroupMetric(ins, this.filteredArtigos(), ins),
+    ),
+  );
+
+  protected byArea = computed(() =>
+    this.groupBy(this.filteredArtigos(), (a) => a.area || 'Sem Área', this.selectedInsignia()),
+  );
+
+  protected byDiretor = computed(() =>
+    this.groupBy(this.filteredArtigos(), (a) => a.diretor || 'Sem Diretor', this.selectedInsignia()),
+  );
+
+  protected byGestor = computed(() =>
+    this.groupBy(this.filteredArtigos(), (a) => a.gestor || 'Sem Gestor', this.selectedInsignia()),
+  );
+
+  protected activeGroupRows = computed(() => {
+    const tab = this.activeTab();
+    if (tab === 'AREA') return this.byArea();
+    if (tab === 'DIRETOR') return this.byDiretor();
+    return this.byGestor();
+  });
+
+  ngOnInit(): void {
+    this.load(false);
+  }
+
+  protected async load(forceRefresh: boolean): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMsg.set(null);
+    try {
+      const apiUrl = this.appConfig.appConfiguration?.apiUrl ?? '';
+      const res = await firstValueFrom(
+        this.http.get<RelatorioWebResponse>(
+          `${apiUrl}/backoffice/relatorio-web/dados?refresh=${forceRefresh}`,
+        ),
+      );
+      this.semana.set(res.semana || '');
+      this.totalArtigos.set(res.totalArtigos || 0);
+      this.totalLevantamentos.set(res.totalLevantamentos || 0);
+      this.artigos.set(res.artigos || []);
+      this.levantamentos.set(res.levantamentos || []);
+    } catch (err: any) {
+      this.errorMsg.set(
+        err?.error?.error ||
+          err?.message ||
+          'Não foi possível carregar o relatório web.',
+      );
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private groupBy(
+    list: ArtigoWeb[],
+    keyFn: (a: ArtigoWeb) => string,
+    ins: InsigniaKey,
+  ): GroupMetric[] {
+    const map = new Map<string, ArtigoWeb[]>();
+    for (const a of list) {
+      const k = keyFn(a);
+      const arr = map.get(k);
+      if (arr) arr.push(a);
+      else map.set(k, [a]);
+    }
+    return Array.from(map.entries())
+      .map(([k, rows]) => this.computeGroupMetric(k, rows, ins))
+      .filter((m) => m.count > 0)
+      .sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
+  }
+
+  private computeGroupMetric(
+    label: string,
+    list: ArtigoWeb[],
+    ins: InsigniaKey,
+  ): GroupMetric {
+    let sumPd = 0,
+      sumConc = 0;
+    let sumPdMdd = 0,
+      sumConcMdd = 0;
+    let sumPdMdf = 0,
+      sumConcMdf = 0;
+    let count = 0,
+      highs = 0,
+      equals = 0,
+      lows = 0;
+
+    for (const a of list) {
+      const pd = a.pd;
+      const c = a.precos[ins];
+      if (pd == null || c == null || pd <= 0 || c <= 0) continue;
+      const w = a.peso && a.peso > 0 ? a.peso : 1;
+      sumPd += pd * w;
+      sumConc += c * w;
+      count++;
+
+      const v = a.vars[ins];
+      if (v != null) {
+        if (v > 0.0001) highs++;
+        else if (v < -0.0001) lows++;
+        else equals++;
+      }
+
+      const m = (a.tipoMarca || '').toUpperCase();
+      if (m.includes('PROPRIA') || m.includes('PRÓPRIA')) {
+        sumPdMdd += pd * w;
+        sumConcMdd += c * w;
+      } else {
+        sumPdMdf += pd * w;
+        sumConcMdf += c * w;
+      }
+    }
+
+    return {
+      label,
+      total: sumConc > 0 ? (sumPd / sumConc) * 100 : null,
+      mdd: sumConcMdd > 0 ? (sumPdMdd / sumConcMdd) * 100 : null,
+      mdf: sumConcMdf > 0 ? (sumPdMdf / sumConcMdf) * 100 : null,
+      count,
+      highs,
+      equals,
+      lows,
+    };
+  }
+
+  protected fmtIndex(v: number | null): string {
+    return v == null ? '—' : `${v.toFixed(1)}`;
+  }
+
+  protected fmtPrice(v: number | null): string {
+    return v == null ? '—' : `${v.toFixed(2)} €`;
+  }
+
+  protected fmtVar(v: number | null): string {
+    if (v == null) return '—';
+    const pct = v * 100;
+    return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+  }
+
+  protected indexColor(v: number | null): string {
+    if (v == null) return 'text-gray-400';
+    if (v > 100.5) return 'text-red-600';
+    if (v < 99.5) return 'text-emerald-600';
+    return 'text-gray-800';
+  }
+
+  protected varColor(v: number | null): string {
+    if (v == null) return 'text-gray-400';
+    if (v > 0.0001) return 'text-red-600';
+    if (v < -0.0001) return 'text-emerald-600';
+    return 'text-gray-600';
+  }
+
+  protected exportLevantamentosCsv(): void {
+    const rows = this.filteredLevantamentos();
+    const header = [
+      'Codigo',
+      'Artigo',
+      'Insignia',
+      'Loja',
+      'PVP_Prateleira',
+      'PVP_Convertido',
+      'PVP_Promo',
+      'Desc_Concorrente',
+      'Obs',
+    ];
+    const lines = [
+      header.join(';'),
+      ...rows.map((r) =>
+        [
+          r.codigo,
+          r.descricao,
+          r.insignia,
+          r.loja,
+          r.pvpPrateleira ?? '',
+          r.pvpConvertido ?? '',
+          r.pvpPromo ?? '',
+          r.descConcorrente,
+          r.obs,
+        ]
+          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+          .join(';'),
+      ),
+    ];
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `levantamento_${this.semana() || 'atual'}_${this.selectedInsignia()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
