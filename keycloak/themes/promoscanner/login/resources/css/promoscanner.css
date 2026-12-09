@@ -105,13 +105,13 @@ body#keycloak-bg::before {
 #kc-header-wrapper.pf-v5-c-brand::before {
   content: "";
   display: block;
-  width: 310px;
-  height: 68px;
+  width: 300px;
+  height: 78px;
   background-color: #ffffff;
   background-image: url('../img/levelsource.png'), url('../img/pingo_doce.png');
-  background-size: 135px auto, 125px auto;
+  background-size: auto 58px, auto 44px;
   background-repeat: no-repeat, no-repeat;
-  background-position: 18px center, calc(100% - 18px) center;
+  background-position: 28px center, calc(100% - 24px) center;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   box-shadow: 0 10px 24px -6px rgba(37, 61, 6, 0.14);
@@ -235,6 +235,17 @@ body#keycloak-bg::before {
   gap: 0.5rem !important;
 }
 
+.pf-v5-c-input-group__item {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.pf-v5-c-input-group__item::before,
+.pf-v5-c-input-group__item::after {
+  display: none !important;
+  border: none !important;
+}
+
 .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
   background-color: #f9fafb !important;
   color: #4b5563 !important;
@@ -337,7 +348,7 @@ body#keycloak-bg::before {
 }
 
 .pf-v5-c-login__main-footer::after {
-  content: "Promo-Scanner Backoffice · Autenticação Segura Keycloak OIDC";
+  content: "Promo-Scanner Backoffice · Acesso Reservado";
   display: block;
   font-size: 0.78rem;
   font-weight: 500;

@@ -24,15 +24,11 @@ import { NavbarButton } from 'core/models';
           routerLink="/dashboard"
           class="flex items-center gap-2.5 text-lg font-bold tracking-tight"
         >
-          <span
-            class="flex h-10 items-center justify-center rounded-lg bg-white px-2 shadow-sm"
-          >
-            <img
-              src="assets/logos/levelsource.png"
-              alt="Levelsource"
-              class="h-7 object-contain"
-            />
-          </span>
+          <img
+            src="assets/logos/levelsource.png"
+            alt="Levelsource"
+            class="h-9 object-contain"
+          />
           <span>{{ 'app.title' | translate }}</span>
         </a>
 
