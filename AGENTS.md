@@ -288,7 +288,7 @@ Qualquer alteração ao portal tem de preservar integralmente:
 
 ## 9. Checklist "Definition of Done" (para agentes e humanos)
 
-- [ ] **Git verificado antes e depois**: `git status`, `git log --oneline -5`, branch conforme 6.1, commits conforme 6.2 (nunca fazer deploy de alterações não comitadas)
+- [ ] **Git verificado antes e depois**: correr `git fetch --all --prune`, `git status` e `git log --oneline -5`, confirmar que o branch local está atualizado face ao remoto (sem commits em atraso), branch conforme 6.1, commits conforme 6.2 (nunca fazer deploy de alterações não comitadas)
 - [ ] **Build de produção limpo**: `cd frontend && npm ci && npm run build:production` passa sem erros nem alertas de budget
 - [ ] **Testes unitários**: correr `npm test` (se existirem `*.spec.ts`) e adicionar testes unitários sempre que se introduza lógica nova de cálculo/transformação em serviços
 - [ ] **Regressão das funcionalidades protegidas (8.1)** verificada
