@@ -12,3 +12,7 @@ body {
 .main-height {
   height: calc(100vh - 64px - 36px);
 }
+
+input[type='checkbox'] {
+  accent-color: #5FA52E;
+}

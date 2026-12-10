@@ -193,7 +193,7 @@
     "uploading": "A carregar ficheiros...",
     "foldersTitle": "Pastas",
     "filesTitle": "Ficheiros",
-    "emptyFolder": "Esta pasta está vazia. Cria uma subpasta ou carrega um ficheiro acima.",
+    "emptyFolder": "Esta pasta está vazia. Cria uma subpasta ou carrega um ficheiro abaixo.",
     "columns": {
       "name": "Nome",
       "size": "Tamanho",
@@ -225,6 +225,12 @@
       "deleted": "Eliminado com sucesso.",
       "errorTitle": "Erro",
       "loadError": "Não foi possível carregar os ficheiros neste momento."
+    }
+  },
+  "snackbar": {
+    "keycloakError": {
+      "title": "Autenticação Indisponível",
+      "message": "Não foi possível iniciar sessão neste momento. Por favor, tente novamente dentro de instantes."
     }
   }
 }

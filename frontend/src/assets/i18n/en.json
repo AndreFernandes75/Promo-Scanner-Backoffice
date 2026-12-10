@@ -193,7 +193,7 @@
     "uploading": "Uploading files...",
     "foldersTitle": "Folders",
     "filesTitle": "Files",
-    "emptyFolder": "This folder is empty. Create a subfolder or upload a file above.",
+    "emptyFolder": "This folder is empty. Create a subfolder or upload a file below.",
     "columns": {
       "name": "Name",
       "size": "Size",
@@ -225,6 +225,12 @@
       "deleted": "Deleted successfully.",
       "errorTitle": "Error",
       "loadError": "Could not load files at the moment."
+    }
+  },
+  "snackbar": {
+    "keycloakError": {
+      "title": "Authentication Unavailable",
+      "message": "Could not sign in at the moment. Please try again shortly."
     }
   }
 }
