@@ -438,19 +438,19 @@ interface GroupMetric {
               </h2>
               <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600">
                 <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#1e3a8a"></span>
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#93c5fd"></span>
                   <span>Total</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#2563eb"></span>
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#60a5fa"></span>
                   <span>MDD</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#60a5fa"></span>
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#2563eb"></span>
                   <span>MDF</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#93c5fd"></span>
+                  <span class="inline-block h-3 w-3 rounded-sm" style="background:#1e3a8a"></span>
                   <span>Perecíveis</span>
                 </span>
               </div>
