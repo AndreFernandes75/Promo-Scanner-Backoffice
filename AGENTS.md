@@ -130,8 +130,12 @@ git pull
 cp .env.example .env && chmod 600 .env   # na 1.ª vez; preencher com segredos de DEV
 ./deploy/deploy-dev.sh infra   # só Keycloak + MinIO
 ./deploy/deploy-dev.sh all     # Keycloak + MinIO + Frontend (:4200)
+# Deploy APENAS do frontend (OBRIGATÓRIO em atualizações de UI — não reinicia Keycloak nem MinIO):
+docker compose -f docker-compose.dev.yml up -d --build --no-deps backoffice-frontend
 docker compose -f docker-compose.dev.yml ps
 ```
+- **Regra crítica de deploy em DEV**: usar **sempre** `-f docker-compose.dev.yml` (nunca `docker-compose.yml` sem `-f` em DEV, pois recria `promoscanner_keycloak` com configuração local/errada e provoca erros `403` no backend). Para alterações só de frontend, usar **sempre** `--no-deps backoffice-frontend`.
+- Se `spring_pingodoce` for recriado em DEV, confirmar que mantém `KEYCLOAK_ISSUER_URI=http://159.173.143.87:8085/realms/promoscanner` e está ligado às redes `app_default` **e** `promo-scanner-backoffice_default`.
 - O script abre portas no `ufw`, corrige permissões do volume Keycloak (UID 1000) e faz `up -d --build`.
 - **Antes** de qualquer deploy: confirmar com `hostname -I` que estás em `159.173.143.87`.
 - Registar cada deploy no `CHANGELOG.md` (secção *Deploys*) com data, commit (`git rev-parse --short HEAD`) e modo.
@@ -163,7 +167,10 @@ Base: `apiUrl` (DEV: `http://159.173.143.87:8080/api`). Todos os pedidos levam `
 | Cabaz semanal | `GET/POST {apiUrl}/cabaz-semanal`, `PUT/DELETE {apiUrl}/cabaz-semanal/{id}` |
 | Artigos concorrência | `GET/POST {apiUrl}/artigos-concorrencia`, `PUT/DELETE {apiUrl}/artigos-concorrencia/{id}` |
 | Lojas/insígnias | `GET/POST {apiUrl}/lojas-insignias`, `PUT/DELETE {apiUrl}/lojas-insignias/{id}` |
+| Artigos novos | `GET {apiUrl}/backoffice/artigos-novos`, aprovação e integração no cabaz da semana seguinte |
 | Drive (modo `backend`) | `GET {apiUrl}/drive/list`, `POST {apiUrl}/drive/folder`, `POST {apiUrl}/drive/upload` (multipart), `GET {apiUrl}/drive/download`, `DELETE {apiUrl}/drive/object` |
+| Relatório Web (Portal) | `GET {apiUrl}/backoffice/relatorio-web/semanas`, `GET {apiUrl}/backoffice/relatorio-web/dados`, `POST {apiUrl}/backoffice/relatorio-web/publicar` (isolado do Power BI) |
+| Power BI (Publicação) | `POST {apiUrl}/relatorio/publicar`, `GET {apiUrl}/relatorio/estado`, `GET {apiUrl}/relatorio/versoes`, `POST {apiUrl}/relatorio/repor` (gera 3 abas via Python `openpyxl`) |
 
 Os modelos TypeScript em `frontend/src/app/core/models/` são a **fonte de verdade do lado do frontend**. Alterar um modelo = alterar o DTO no backend no mesmo ciclo, com os PRs referenciados entre si.
 
@@ -270,18 +277,28 @@ Um agente **não deve** corrigir S1–S7 por iniciativa própria sem um ticket; 
 - Erros HTTP: mostrar via `SnackbarService`; nunca engolir silenciosamente.
 - Não adicionar dependências sem necessidade; se adicionares, `npm install <pkg>` (atualiza o lock) e justifica no PR.
 
+### 8.1 Funcionalidades protegidas (não podem regredir)
+Qualquer alteração ao portal tem de preservar integralmente:
+1. **Menu lateral esquerdo fixo (`w-56`)**: sem botão de recolher, exibindo sempre todas as opções (Painel Geral, Recolhas, Cabaz Semanal, Concorrência, Lojas & Insígnias, Artigos Novos, Ficheiros & Relatórios e Relatório Web) em todas as páginas.
+2. **Drive (`Ficheiros & Relatórios`)**: zona de drag & drop sempre **por baixo** das pastas e ficheiros; diálogos de confirmação obrigatórios em upload, eliminação, publicação e reposição; botões separados **Portal Web** e **Power BI** em ficheiros `.xlsx`.
+3. **Relatório Web**: ecrã inicial por cartões de semana (`ATUAL`), legenda e cores do gráfico alinhadas (`Total #93c5fd` → `MDD #60a5fa` → `MDF #2563eb` → `Perecíveis #1e3a8a`), cálculos com precisão numérica total (sem arredondamento intermédio), filtros persistentes entre abas, exportação `.xls` fiel ao Power BI e checkboxes na cor verde do tema (`#5FA52E`).
+4. **Branding e i18n**: logos Levelsource e Pingo Doce equilibrados no login, traduções PT/EN completas (incluindo `snackbar.keycloakError.*`), sem expor termos técnicos internos (`Keycloak OIDC`) ao utilizador final.
+
 ---
 
 ## 9. Checklist "Definition of Done" (para agentes e humanos)
 
-- [ ] Branch com nome conforme 6.1; commits conforme 6.2
-- [ ] `cd frontend && npm ci && npm run build:production` passa
+- [ ] **Git verificado antes e depois**: `git status`, `git log --oneline -5`, branch conforme 6.1, commits conforme 6.2 (nunca fazer deploy de alterações não comitadas)
+- [ ] **Build de produção limpo**: `cd frontend && npm ci && npm run build:production` passa sem erros nem alertas de budget
+- [ ] **Testes unitários**: correr `npm test` (se existirem `*.spec.ts`) e adicionar testes unitários sempre que se introduza lógica nova de cálculo/transformação em serviços
+- [ ] **Regressão das funcionalidades protegidas (8.1)** verificada
 - [ ] Se mudou config: `config.json` **e** `config.dev.json` coerentes; `enableDevDemoLogin: false` em DEV
 - [ ] Se mudou roles/rotas: `roleMapping`, guard, sidebar e backend alinhados
 - [ ] Se mudou modelos/endpoints: secção 5 atualizada e PR no backend referenciado
 - [ ] Se mudou compose/deploy/variáveis: `.env.example` e tabela 7.2 atualizados
 - [ ] Verificação de segredos 7.3 limpa
-- [ ] Traduções PT e EN atualizadas
+- [ ] Traduções PT e EN atualizadas (sem chaves em falta no browser)
+- [ ] **Smoke test pós-deploy em DEV**: `4.5` + confirmar `200 OK` autenticado em `/api/drive/list` e `/api/backoffice/relatorio-web/semanas`
 - [ ] `CHANGELOG.md` atualizado; ADR criado se aplicável (6.5)
 - [ ] PR com template preenchido, incluindo rollback
 - [ ] Este `AGENTS.md` atualizado se algum comando, estrutura ou convenção mudou
@@ -300,4 +317,4 @@ Um agente **não deve** corrigir S1–S7 por iniciativa própria sem um ticket; 
 
 ---
 
-*Mantido por: equipa Promo-Scanner. Última revisão: 2026-12-07.*
+*Mantido por: equipa Promo-Scanner. Última revisão: 2026-12-10.*
