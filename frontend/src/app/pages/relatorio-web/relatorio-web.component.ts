@@ -1278,11 +1278,12 @@ export class RelatorioWebComponent {
       this.semanasList.set(items);
       if (this.requestedSemana && !this.selectedReportKey()) {
         const req = this.requestedSemana.replace(/\D/g, '');
+        const reqShort = req.length >= 2 ? req.slice(-2) : req;
         const match = items.find(
           (i) =>
-            i.semana === req ||
-            i.semana.endsWith(req) ||
-            i.label.includes(req),
+            String(i.semanaNum) === req ||
+            String(i.semanaNum) === String(Number(reqShort)) ||
+            i.semanaLabel.includes(reqShort),
         );
         if (match) {
           this.openSemana(match);
