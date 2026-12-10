@@ -39,6 +39,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'ver',
+    loadComponent: () =>
+      import('./pages/relatorio-web/relatorio-web.component').then(
+        (m) => m.RelatorioWebComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full',

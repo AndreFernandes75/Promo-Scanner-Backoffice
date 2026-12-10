@@ -1232,10 +1232,28 @@ export class RelatorioWebComponent {
   private appConfig = inject(AppConfigurationService);
   private authService = inject(AuthService);
   private initialLoaded = false;
+  private requestedSemana: string | null = null;
 
   constructor() {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      if (urlToken) {
+        sessionStorage.setItem('report_sso_token', urlToken);
+        params.delete('token');
+        const cleanQuery = params.toString();
+        const cleanUrl =
+          window.location.pathname + (cleanQuery ? '?' + cleanQuery : '');
+        window.history.replaceState({}, '', cleanUrl);
+      }
+      this.requestedSemana = params.get('semana');
+    }
+
     effect(() => {
-      if (this.authService.isLoggedIn && !this.initialLoaded) {
+      const hasSso =
+        typeof sessionStorage !== 'undefined' &&
+        !!sessionStorage.getItem('report_sso_token');
+      if ((this.authService.isLoggedIn || hasSso) && !this.initialLoaded) {
         this.initialLoaded = true;
         this.loadSemanas();
       }
@@ -1256,7 +1274,20 @@ export class RelatorioWebComponent {
           `${apiUrl}/backoffice/relatorio-web/semanas`,
         ),
       );
-      this.semanasList.set(res.items || []);
+      const items = res.items || [];
+      this.semanasList.set(items);
+      if (this.requestedSemana && !this.selectedReportKey()) {
+        const req = this.requestedSemana.replace(/\D/g, '');
+        const match = items.find(
+          (i) =>
+            i.semana === req ||
+            i.semana.endsWith(req) ||
+            i.label.includes(req),
+        );
+        if (match) {
+          this.openSemana(match);
+        }
+      }
     } catch (err: any) {
       this.errorMsg.set(
         err?.error?.error ||

@@ -45,6 +45,8 @@ export class AppComponent implements OnInit {
   private router = inject(Router);
 
   protected sidebarExpanded = true;
+  protected isStandaloneReport = false;
+
   protected currentLanguage = 'pt';
 
   protected sidebarButtons = computed(() => {
@@ -77,6 +79,7 @@ export class AppComponent implements OnInit {
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((event) => {
+        this.isStandaloneReport = event.urlAfterRedirects.startsWith('/ver');
         if (event.urlAfterRedirects.startsWith('/operations')) {
           this.appStateService.setContext('operations');
         } else if (event.urlAfterRedirects.startsWith('/drive')) {

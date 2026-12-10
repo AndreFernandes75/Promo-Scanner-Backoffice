@@ -1,33 +1,41 @@
-<header>
-  <app-navbar
-    [buttons]="navbarButtons()"
-    [isLoggedIn]="isLoggedIn"
-    [displayName]="displayName"
-    [userRoles]="userRoles"
-    [isDemoSession]="isDemoSession"
-    [enableDevDemoLogin]="enableDevDemoLogin"
-    [isMockMode]="isMockMode"
-    [currentLanguage]="currentLanguage"
-    (loginClick)="login()"
-    (demoLoginClick)="loginDemo()"
-    (logoutClick)="logout()"
-    (profileClick)="viewProfile()"
-    (languageChange)="switchLanguage($event)"
-  ></app-navbar>
-</header>
+@if (!isStandaloneReport) {
+  <header>
+    <app-navbar
+      [buttons]="navbarButtons()"
+      [isLoggedIn]="isLoggedIn"
+      [displayName]="displayName"
+      [userRoles]="userRoles"
+      [isDemoSession]="isDemoSession"
+      [enableDevDemoLogin]="enableDevDemoLogin"
+      [isMockMode]="isMockMode"
+      [currentLanguage]="currentLanguage"
+      (loginClick)="login()"
+      (demoLoginClick)="loginDemo()"
+      (logoutClick)="logout()"
+      (profileClick)="viewProfile()"
+      (languageChange)="switchLanguage($event)"
+    ></app-navbar>
+  </header>
 
-<main class="main-height flex flex-row overflow-hidden bg-gray-50">
-  <app-sidebar
-    [isExpanded]="sidebarExpanded"
-    [buttonsList]="sidebarButtons()"
-    [isLoggedIn]="isLoggedIn"
-    (toggleExpanded)="toggleSidebarExpansion()"
-  ></app-sidebar>
+  <main class="main-height flex flex-row overflow-hidden bg-gray-50">
+    <app-sidebar
+      [isExpanded]="sidebarExpanded"
+      [buttonsList]="sidebarButtons()"
+      [isLoggedIn]="isLoggedIn"
+      (toggleExpanded)="toggleSidebarExpansion()"
+    ></app-sidebar>
 
-  <div class="flex-1 overflow-x-hidden overflow-y-auto">
-    <router-outlet></router-outlet>
-  </div>
-</main>
+    <div class="flex-1 overflow-x-hidden overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+} @else {
+  <main class="flex h-[calc(100vh-36px)] flex-col overflow-hidden bg-gray-50">
+    <div class="flex-1 overflow-x-hidden overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+}
 
 <app-snackbar></app-snackbar>
 <app-confirmation-dialog></app-confirmation-dialog>
