@@ -1,15 +1,15 @@
 {
-  "apiUrl": "http://159.173.143.87:8080/api",
+  "apiUrl": "https://api-dev.levelsourcelda.com/api",
   "useMockData": false,
   "enableDevDemoLogin": false,
   "keycloak": {
-    "account": "http://159.173.143.87:8085/realms/promoscanner/account",
+    "account": "https://auth-dev.levelsourcelda.com/realms/promoscanner/account",
     "auth": {
-      "authority": "http://159.173.143.87:8085/realms/promoscanner",
+      "authority": "https://auth-dev.levelsourcelda.com/realms/promoscanner",
       "client_id": "promoscanner-backoffice",
-      "redirect_uri": "http://159.173.143.87:4200/auth-callback",
-      "silent_redirect_uri": "http://159.173.143.87:4200/silent-callback",
-      "post_logout_redirect_uri": "http://159.173.143.87:4200",
+      "redirect_uri": "https://backoffice.levelsourcelda.com/auth-callback",
+      "silent_redirect_uri": "https://backoffice.levelsourcelda.com/silent-callback",
+      "post_logout_redirect_uri": "https://backoffice.levelsourcelda.com",
       "response_type": "code",
       "scope": "openid profile email",
       "filterProtocolClaims": true,
