@@ -41,6 +41,7 @@
     "cabaz-semanal": ["admin", "operator", "viewer"],
     "artigos-concorrencia": ["admin", "operator", "viewer"],
     "lojas-insignias": ["admin", "operator"],
+    "artigos-novos-mapear": ["admin", "operator", "viewer"],
     "write": ["admin", "operator"],
     "delete": ["admin"]
   }

@@ -9,6 +9,7 @@ import {
 import {
   ArtigoNovoItem,
   ArtigosNovosService,
+  CabazAtualItem,
   RoleMappingService,
   SNACKBAR_DURATION_DEFAULT,
   SnackbarService,
@@ -56,8 +57,9 @@ import {
             }
           </div>
           <p class="mt-1 text-sm text-gray-600">
-            Consulte artigos novos registados no terreno por semana e aprove os
-            que devem passar a integrar o cabaz oficial da semana seguinte.
+            Consulte artigos novos registados no terreno por semana e aprove-os,
+            relacionando o EAN levantado com um artigo do cabaz atual. A
+            relação passa a valer na semana seguinte, só para a insígnia levantada.
           </p>
         </div>
 
@@ -72,9 +74,7 @@ import {
           @if (canWrite() && selectedIds().size > 0) {
             <app-button
               [leftIcon]="faCirclePlus"
-              [label]="
-                'Adicionar ao Cabaz Oficial (' + selectedIds().size + ')'
-              "
+              [label]="'Aprovar (' + selectedIds().size + ')'"
               (buttonClick)="openApproveModal(selectedIdsArray())"
             ></app-button>
           }
@@ -216,13 +216,15 @@ import {
                   </td>
                   @if (canWrite()) {
                     <td class="whitespace-nowrap px-3 py-3 text-right">
-                      <button
-                        type="button"
-                        (click)="openApproveModal([item.id])"
-                        class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
-                      >
-                        + Cabaz Oficial
-                      </button>
+                      @if (!item.validado) {
+                        <button
+                          type="button"
+                          (click)="openApproveModal([item.id])"
+                          class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                        >
+                          Aprovar
+                        </button>
+                      }
                     </td>
                   }
                 </tr>
@@ -232,80 +234,166 @@ import {
         </div>
       }
 
-      <!-- Modal de Confirmação de Aprovação -->
-      @if (approveModalOpen()) {
+      <!-- Modal de Aprovação: mapeamento do artigo novo para um artigo do cabaz atual -->
+      @if (approveModalOpen() && artigoEmMapeamento(); as art) {
         <app-dialog-window
-          title="Aprovar para o Cabaz Semanal Oficial"
-          [dialogWidthClasses]="'max-w-lg'"
-          (dialogClosed)="approveModalOpen.set(false)"
+          title="Aprovar: relacionar com artigo do cabaz semanal"
+          [dialogWidthClasses]="'max-w-5xl'"
+          (dialogClosed)="closeApproveModal()"
         >
           <div class="flex flex-col gap-4">
-            <p class="text-sm text-gray-700">
-              Confirma que pretende aprovar
-              <strong>{{ pendingApproveIds().length }} artigo(s)</strong> para
-              passar(em) a fazer parte do <strong>cabaz oficial</strong> da
-              semana seguinte (<strong>{{ semanaDestino() }}</strong>)?
-            </p>
-            <p class="text-xs text-gray-500">
-              Para cada artigo sem código será gerado um
-              <strong>código relacional aleatório único</strong> (não existente
-              nos ficheiros .xlsx nem na BD). Serão também criados
-              <strong>novos ficheiros .xlsx versionados com data/hora</strong>
-              em <code>Cabazes/</code> e <code>Relacoes-Insignias/</code>.
-            </p>
+            @if (pendingApproveIds().length > 1) {
+              <p class="text-xs font-semibold text-gray-500">
+                Artigo {{ approveIndex() + 1 }} de {{ pendingApproveIds().length }}
+              </p>
+            }
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-gray-600">
-                  Semana destino
-                </label>
-                <app-text-input
-                  [value]="semanaDestino()"
-                  (valueChange)="semanaDestino.set($event)"
-                  placeholder="202651"
-                ></app-text-input>
+            <!-- Artigo novo levantado -->
+            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
+              <div class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                Artigo novo levantado
               </div>
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-gray-600">
-                  N.º Cabaz
-                </label>
+              <div class="mt-1 font-semibold text-gray-900">
+                {{ art.descricao_artigo || '—' }}
+              </div>
+              <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-700">
+                <span>EAN: <span class="font-mono">{{ art.ean || '—' }}</span></span>
+                <span>Insígnia: <strong>{{ art.insignia || '—' }}</strong></span>
+                <span>Loja: {{ art.loja || '—' }}</span>
+                <span>
+                  PVP: {{ art.preco_regular != null ? art.preco_regular.toFixed(2) + ' €' : '—' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Tabela do cabaz atual -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-gray-600">
+                Cabaz semanal {{ cabazSemana() }} · {{ cabazFiltrado().length }} artigo(s)
+              </span>
+              <div class="w-full sm:w-80">
                 <app-text-input
-                  [value]="numeroCabaz()"
-                  (valueChange)="numeroCabaz.set($event)"
-                  placeholder="230"
+                  [value]="cabazSearch()"
+                  (valueChange)="cabazSearch.set($event)"
+                  placeholder="Pesquisar código, descrição, marca, cabaz..."
                 ></app-text-input>
               </div>
             </div>
 
-            <label
-              class="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
-            >
-              <input
-                type="checkbox"
-                class="mt-0.5"
-                [ngModel]="approveConfirmed()"
-                (ngModelChange)="approveConfirmed.set($event)"
-              />
-              <span>
-                Confirmo que revi o(s) artigo(s) selecionado(s) e pretendo
-                aprová-lo(s), gerar o código relacional único e criar os
-                ficheiros <code>.xlsx</code> oficiais versionados.
-              </span>
-            </label>
+            @if (isLoadingCabaz()) {
+              <app-loading-indicator></app-loading-indicator>
+            } @else {
+              <div class="max-h-[40vh] overflow-auto rounded-lg border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200 text-left text-xs">
+                  <thead class="sticky top-0 bg-primary-500 text-white">
+                    <tr>
+                      <th class="w-8 px-2 py-2"></th>
+                      <th class="px-2 py-2 font-semibold">Código</th>
+                      <th class="px-2 py-2 font-semibold">Descrição</th>
+                      <th class="px-2 py-2 font-semibold">Marca / UMV</th>
+                      <th class="px-2 py-2 font-semibold">Cabaz</th>
+                      <th class="px-2 py-2 font-semibold">Relação {{ art.insignia }}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    @for (c of cabazVisivel(); track c.codigo_artigo) {
+                      <tr
+                        class="cursor-pointer transition hover:bg-primary-50/60"
+                        [class.bg-emerald-50]="codigoSelecionado() === c.codigo_artigo"
+                        (click)="codigoSelecionado.set(c.codigo_artigo)"
+                      >
+                        <td class="px-2 py-2">
+                          <input
+                            type="radio"
+                            name="artigoCabaz"
+                            [checked]="codigoSelecionado() === c.codigo_artigo"
+                          />
+                        </td>
+                        <td class="whitespace-nowrap px-2 py-2 font-mono">{{ c.codigo_artigo }}</td>
+                        <td class="px-2 py-2 font-medium text-gray-900">{{ c.descricao_artigo || '—' }}</td>
+                        <td class="px-2 py-2 text-gray-600">
+                          {{ c.tipo_marca || '' }} {{ c.umv ? '· ' + c.umv : '' }}
+                        </td>
+                        <td class="px-2 py-2 text-gray-600">{{ c.cabazes || '' }}</td>
+                        <td class="px-2 py-2">
+                          @if (c.tem_relacao) {
+                            <span class="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">
+                              Já existe
+                            </span>
+                          } @else {
+                            <span class="text-gray-400">—</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (cabazFiltrado().length > cabazVisivel().length) {
+                  <p class="px-3 py-2 text-center text-xs text-gray-500">
+                    A mostrar {{ cabazVisivel().length }} de {{ cabazFiltrado().length }}. Refine a pesquisa.
+                  </p>
+                }
+              </div>
+            }
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-gray-600">
+                  Fator de conversão
+                </label>
+                <app-text-input
+                  [value]="fatorConversao()"
+                  (valueChange)="fatorConversao.set($event)"
+                  placeholder="1"
+                ></app-text-input>
+              </div>
+              <label class="flex items-center gap-2 pt-5 text-xs text-gray-700">
+                <input
+                  type="checkbox"
+                  [ngModel]="pesoVariavel()"
+                  (ngModelChange)="pesoVariavel.set($event)"
+                />
+                Artigo de peso variável
+              </label>
+            </div>
+
+            @if (artigoCabazSelecionado(); as sel) {
+              <label
+                class="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+              >
+                <input
+                  type="checkbox"
+                  class="mt-0.5"
+                  [ngModel]="approveConfirmed()"
+                  (ngModelChange)="approveConfirmed.set($event)"
+                />
+                <span>
+                  Confirmo que o EAN <strong class="font-mono">{{ art.ean }}</strong>
+                  ({{ art.insignia }}) passa a corresponder ao artigo
+                  <strong>{{ sel.codigo_artigo }} – {{ sel.descricao_artigo }}</strong>
+                  a partir da semana <strong>{{ proximaSemana() }}</strong>. Serão
+                  criadas novas versões dos ficheiros <code>.xlsx</code> de EANs e de
+                  Relações de Insígnias. A semana atual não é alterada.
+                </span>
+              </label>
+            }
 
             <div class="flex justify-end gap-2 pt-2">
               <app-button
                 [isSecondary]="true"
                 label="Cancelar"
-                (buttonClick)="approveModalOpen.set(false)"
+                (buttonClick)="closeApproveModal()"
               ></app-button>
+              @if (pendingApproveIds().length > 1) {
+                <app-button
+                  [isSecondary]="true"
+                  label="Saltar"
+                  (buttonClick)="nextApprove()"
+                ></app-button>
+              }
               <app-button
-                [disabled]="isApproving() || !approveConfirmed()"
-                [label]="
-                  isApproving()
-                    ? 'A aprovar e gerar .xlsx...'
-                    : 'Sim, aprovar e gerar ficheiros'
-                "
+                [disabled]="isApproving() || !approveConfirmed() || !codigoSelecionado()"
+                [label]="isApproving() ? 'A guardar...' : 'Confirmar e aprovar'"
                 (buttonClick)="confirmApprove()"
               ></app-button>
             </div>
@@ -337,11 +425,45 @@ export class ArtigosNovosComponent implements OnInit {
   protected approveModalOpen = signal<boolean>(false);
   protected approveConfirmed = signal<boolean>(false);
   protected pendingApproveIds = signal<number[]>([]);
-  protected semanaDestino = signal<string>('');
-  protected numeroCabaz = signal<string>('230');
+  protected approveIndex = signal<number>(0);
   protected isApproving = signal<boolean>(false);
 
-  protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
+  // Mapeamento para o cabaz atual
+  protected cabazItems = signal<CabazAtualItem[]>([]);
+  protected cabazSemana = signal<string>('');
+  protected cabazSearch = signal<string>('');
+  protected isLoadingCabaz = signal<boolean>(false);
+  protected codigoSelecionado = signal<string | null>(null);
+  protected fatorConversao = signal<string>('1');
+  protected pesoVariavel = signal<boolean>(false);
+
+  protected canWrite = computed(() =>
+    this.roleMapping.userHasRole('artigos-novos-mapear'),
+  );
+
+  protected artigoEmMapeamento = computed<ArtigoNovoItem | null>(() => {
+    const id = this.pendingApproveIds()[this.approveIndex()];
+    return this.items().find((i) => i.id === id) ?? null;
+  });
+
+  protected cabazFiltrado = computed(() => {
+    const term = this.cabazSearch().trim().toLowerCase();
+    if (!term) return this.cabazItems();
+    return this.cabazItems().filter((c) =>
+      [c.codigo_artigo, c.descricao_artigo, c.tipo_marca, c.cabazes]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(term)),
+    );
+  });
+
+  protected cabazVisivel = computed(() => this.cabazFiltrado().slice(0, 300));
+
+  protected artigoCabazSelecionado = computed(
+    () =>
+      this.cabazItems().find(
+        (c) => c.codigo_artigo === this.codigoSelecionado(),
+      ) ?? null,
+  );
 
   protected selectedIdsArray = computed(() => Array.from(this.selectedIds()));
 
@@ -420,41 +542,101 @@ export class ArtigosNovosComponent implements OnInit {
   }
 
   protected openApproveModal(ids: number[]): void {
-    if (!ids.length) return;
-    this.pendingApproveIds.set(ids);
-    this.semanaDestino.set(this.proximaSemana() || '');
-    this.approveConfirmed.set(false);
+    const pendentes = ids.filter(
+      (id) => !this.items().find((i) => i.id === id)?.validado,
+    );
+    if (!pendentes.length) return;
+    this.pendingApproveIds.set(pendentes);
+    this.approveIndex.set(0);
     this.approveModalOpen.set(true);
+    this.prepararMapeamento();
   }
 
-  protected async confirmApprove(): Promise<void> {
-    const ids = this.pendingApproveIds();
-    if (!ids.length || !this.approveConfirmed()) return;
-    this.isApproving.set(true);
+  protected closeApproveModal(): void {
+    this.approveModalOpen.set(false);
+    this.pendingApproveIds.set([]);
+  }
+
+  protected nextApprove(): void {
+    if (this.approveIndex() + 1 >= this.pendingApproveIds().length) {
+      this.closeApproveModal();
+      void this.load();
+      return;
+    }
+    this.approveIndex.set(this.approveIndex() + 1);
+    this.prepararMapeamento();
+  }
+
+  private async prepararMapeamento(): Promise<void> {
+    this.codigoSelecionado.set(null);
+    this.approveConfirmed.set(false);
+    this.fatorConversao.set('1');
+    this.pesoVariavel.set(false);
+    this.cabazSearch.set(
+      (this.artigoEmMapeamento()?.descricao_artigo ?? '').split(' ')[0] ?? '',
+    );
+    this.isLoadingCabaz.set(true);
     try {
-      const res = await this.service.aprovar(
-        ids,
-        this.semanaDestino().trim() || undefined,
-        this.numeroCabaz().trim() || '230',
-        'CENTRAL TOTAL',
+      const res = await this.service.cabazAtual(
+        this.artigoEmMapeamento()?.insignia,
       );
-      this.approveModalOpen.set(false);
-      const filesCount = res.ficheirosGerados?.length ?? 0;
-      this.snackbar
-        .success(
-          'Artigos aprovados e .xlsx versionados gerados',
-          `${res.adicionadosCabaz} adicionado(s) à semana ${res.semanaDestino} · ${filesCount} ficheiro(s) .xlsx gerados no Drive`,
-        )
-        .during(6000)
-        .show();
-      await this.load();
+      this.cabazItems.set(res.items ?? []);
+      this.cabazSemana.set(res.semana);
     } catch (err: any) {
       this.snackbar
         .danger(
-          'Erro ao aprovar artigos',
-          err?.error?.error || err?.message || 'Falha na aprovação',
+          'Erro ao carregar o cabaz semanal',
+          err?.error?.error || err?.message || 'Falha ao carregar',
         )
         .during(5000)
+        .show();
+    } finally {
+      this.isLoadingCabaz.set(false);
+    }
+  }
+
+  protected async confirmApprove(): Promise<void> {
+    const art = this.artigoEmMapeamento();
+    const codigo = this.codigoSelecionado();
+    if (!art || !codigo || !this.approveConfirmed()) return;
+    const fator = Number(this.fatorConversao().replace(',', '.'));
+    if (!Number.isFinite(fator) || fator <= 0) {
+      this.snackbar
+        .danger('Fator de conversão inválido', 'Indique um número maior que 0')
+        .during(4000)
+        .show();
+      return;
+    }
+    this.isApproving.set(true);
+    try {
+      const res = await this.service.mapear(
+        art.id,
+        codigo,
+        fator,
+        this.pesoVariavel(),
+      );
+      const filesCount = res.ficheirosGerados?.length ?? 0;
+      const avisos = res.avisos?.length ? ` · Avisos: ${res.avisos.join('; ')}` : '';
+      this.snackbar
+        .success(
+          'Artigo aprovado e relacionado',
+          `EAN ${res.ean} (${res.insignia}) → ${res.codigoArtigo} a partir da semana ${res.semanaDestino} · ${filesCount} ficheiro(s) .xlsx gerados${avisos}`,
+        )
+        .during(7000)
+        .show();
+      this.items.set(
+        this.items().map((i) =>
+          i.id === art.id ? { ...i, validado: true, codigo_artigo: codigo } : i,
+        ),
+      );
+      this.nextApprove();
+    } catch (err: any) {
+      this.snackbar
+        .danger(
+          'Erro ao aprovar artigo',
+          err?.error?.error || err?.message || 'Falha na aprovação',
+        )
+        .during(6000)
         .show();
     } finally {
       this.isApproving.set(false);
