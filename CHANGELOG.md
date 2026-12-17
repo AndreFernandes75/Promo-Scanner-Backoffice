@@ -3,12 +3,15 @@
 ## [Unreleased]
 
 ### Added
+- Configuração de SMTP (`smtp.gmail.com:587` / `promoscannersupport@gmail.com`, sem segredos em Git) no realm `promoscanner` em DEV, ativando o fluxo *"Esqueceu-se da palavra-passe?"*.
+- Criação das 6 contas `admin` reais (`levelsource.pt` e `jeronimo-martins.com`) com alteração obrigatória de palavra-passe no 1.º login (`UPDATE_PASSWORD`) no Keycloak de DEV, documentadas em `AGENTS.md` (secção 3.1).
 - Rota standalone `/ver` (sem navbar nem sidebar) com autenticação SSO JWT HS256 só-leitura para integração com o portal cPanel (`reports.levelsource.pt/relatorio_web.php`).
 - Templates de integração cPanel em `docs/cpanel-sso/` (sem segredos).
 - Cloudflare Tunnel HTTPS para DEV: `relatorios.levelsourcelda.com`, `backoffice.levelsourcelda.com`, `api-dev.levelsourcelda.com` e `auth-dev.levelsourcelda.com`.
 - Secção de funcionalidades protegidas e checklist reforçada (Git fetch, testes, deploy isolado `--no-deps`) em `AGENTS.md`.
 
 ### Fixed
+- Erro `LOGOUT_ERROR` (`invalid_redirect_uri` para `https://backoffice.levelsourcelda.com`) no Keycloak de DEV corrigido ao incluir os domínios HTTPS (com e sem `/*`) em `redirectUris` e `post.logout.redirect.uris` (aplicado via `kcadm.sh` e sincronizado em `keycloak/realm-export.json`).
 - Precisão numérica IEEE 754 completa no leitor SAX do Relatório Web (`styles=null` no backend `Promo-Scanner`).
 - Legenda do gráfico de barras azuis alinhada 1-a-1 com as fatias (`Total` → `MDD` → `MDF` → `Perecíveis`).
 - Menu lateral esquerdo fixo (`w-56`) com todas as opções sempre visíveis em todas as páginas.
@@ -17,4 +20,5 @@
 - Traduções PT/EN para `snackbar.keycloakError.*` sem termos técnicos expostos.
 
 ## Deploys
+- **2026-12-17** — DEV (`159.173.143.87`) — Keycloak `promoscanner` atualizado em direto via `kcadm.sh` (URIs de logout HTTPS, SMTP Gmail para reset de password e 6 contas `admin` com `UPDATE_PASSWORD` no 1.º login, sem reinício de contentores).
 - **2026-12-10** — DEV (`159.173.143.87`) — Frontend `7b9e2d4` (`feat/relatorio-powerbi-ui`) + Backend `c0365e36` (`feat/relatorio-powerbi-api`) — HTTPS Cloudflare Tunnel + SSO cPanel validados ponta-a-ponta.

@@ -87,8 +87,24 @@ Promo-Scanner-Backoffice/
 | Ambiente | Onde | Frontend | Keycloak | MinIO API / Consola | API Spring |
 |---|---|---|---|---|---|
 | **Local** | máquina do dev | `http://localhost:4200` (`ng serve`) | `:8085` | `:9000` / `:9001` | mock (`useMockData: true`) ou DEV |
-| **DEV** | `159.173.143.87` | `:4200` (nginx container) | `:8085` | `:9000` / `:9001` | `:8080/api` |
+| **DEV** | `159.173.143.87` | `https://backoffice.levelsourcelda.com` (`:4200`) / `https://relatorios.levelsourcelda.com` | `https://auth-dev.levelsourcelda.com` (`:8085`) | `:9000` / `:9001` | `https://api-dev.levelsourcelda.com/api` (`:8080/api`) |
 | **PROD** | `165.227.173.57` | — | — | — | **fora do âmbito deste repo. Não tocar.** |
+
+### 3.1 Estado persistente do Keycloak em DEV (`promoscanner_keycloak` — NÃO APAGAR VOLUME)
+A instância `promoscanner_keycloak` em DEV (`159.173.143.87`) guarda dados reais na BD H2 do volume Docker `promo-scanner-backoffice_keycloak_data` (como `--import-realm` ignora realms já existentes, estas configurações vivem no volume persistente):
+- **Utilizadores `admin` reais configurados (2026-12-17)**:
+  - `andre.fernandes@levelsource.pt` (`andre.fernandes`)
+  - `dev@levelsource.pt` (`dev`)
+  - `rosa.mendes@jeronimo-martins.com` (`rosa.mendes`)
+  - `florbela.monteiro.baptista@jeronimo-martins.com` (`florbela.monteiro.baptista`)
+  - `gabriella.carpinteira@jeronimo-martins.com` (`gabriella.carpinteira`)
+  - `joao.antunes@jeronimo-martins.com` (`joao.antunes`)
+  - Todos possuem roles de realm `admin`, `operator`, `viewer` (e `realm-admin` em `realm-management`) e foram criados com palavra-passe temporária (`requiredActions: ["UPDATE_PASSWORD"]` no 1.º login). **Nenhuma password real está ou deve estar em ficheiros Git.**
+- **SMTP e recuperação de password ("Esqueceu-se da palavra-passe?")**:
+  - Configurado em `realms/promoscanner > smtpServer`: `smtp.gmail.com:587` (`STARTTLS`, `auth: true`), remetente `"Promo-Scanner Backoffice" <promoscannersupport@gmail.com>` (reutilizando o canal SMTP da aplicação; segredo guardado apenas na BD do Keycloak). As contas do Keycloak são 100% independentes da tabela `users` da app móvel no PostgreSQL.
+- **Logout OIDC HTTPS**:
+  - O client `promoscanner-backoffice` tem `https://backoffice.levelsourcelda.com` e `https://relatorios.levelsourcelda.com` (com e sem `/*`) autorizados tanto em `redirectUris` como em `attributes["post.logout.redirect.uris"]` (sincronizado também em `keycloak/realm-export.json`).
+- ⚠️ **Regra crítica para qualquer agente**: **NUNCA** executar `docker compose down -v` nem apagar `promo-scanner-backoffice_keycloak_data` em DEV. Qualquer ajuste ao realm vivo em DEV deve ser feito de forma cirúrgica via `/opt/keycloak/bin/kcadm.sh` dentro de `promoscanner_keycloak`.
 
 ---
 
@@ -317,4 +333,4 @@ Qualquer alteração ao portal tem de preservar integralmente:
 
 ---
 
-*Mantido por: equipa Promo-Scanner. Última revisão: 2026-12-10.*
+*Mantido por: equipa Promo-Scanner. Última revisão: 2026-12-17.*

@@ -48,20 +48,28 @@
       "rootUrl": "http://localhost:4200",
       "baseUrl": "http://localhost:4200",
       "redirectUris": [
+        "http://localhost:4200",
         "http://localhost:4200/*",
         "http://localhost:4200/auth-callback",
         "http://localhost:4200/silent-callback",
+        "http://159.173.143.87:4200",
         "http://159.173.143.87:4200/*",
         "http://159.173.143.87:4200/auth-callback",
-        "http://159.173.143.87:4200/silent-callback"
+        "http://159.173.143.87:4200/silent-callback",
+        "https://backoffice.levelsourcelda.com",
+        "https://backoffice.levelsourcelda.com/*",
+        "https://relatorios.levelsourcelda.com",
+        "https://relatorios.levelsourcelda.com/*"
       ],
       "webOrigins": [
         "http://localhost:4200",
         "http://159.173.143.87:4200",
+        "https://backoffice.levelsourcelda.com",
+        "https://relatorios.levelsourcelda.com",
         "+"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:4200/*##http://159.173.143.87:4200/*"
+        "post.logout.redirect.uris": "+##https://backoffice.levelsourcelda.com##https://backoffice.levelsourcelda.com/*##https://relatorios.levelsourcelda.com##https://relatorios.levelsourcelda.com/*##http://159.173.143.87:4200##http://159.173.143.87:4200/*##http://localhost:4200##http://localhost:4200/*"
       },
       "defaultClientScopes": [
         "web-origins",
