@@ -91,12 +91,14 @@
       "columns": {
         "id": "ID",
         "semana": "Week",
+        "dataRecolha": "Date",
         "username": "Shopper",
         "loja": "Store / Chain",
         "codigoArtigo": "Article Code",
         "precoRegular": "Regular Price",
         "precoPromocao": "Promo Price",
         "precoConvertido": "Conv. Price",
+        "conteudoLiquido": "Net Qty",
         "pack": "Pack",
         "semEtiqueta": "No Label",
         "observacoes": "Notes"

@@ -30,6 +30,7 @@
     <app-loading-indicator></app-loading-indicator>
   } @else {
     <div
+      (scroll)="onTableScroll($event)"
       class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
     >
       <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
