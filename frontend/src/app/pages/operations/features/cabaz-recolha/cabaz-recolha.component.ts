@@ -32,25 +32,61 @@ import { RecordFormModalComponent } from 'pages/operations/components/record-for
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
-            Semana:
-          </label>
-          <select
-            [ngModel]="selectedSemana()"
-            (ngModelChange)="onSemanaChange($event)"
-            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
-          >
-            @for (sem of semanas(); track sem) {
-              <option [value]="sem">{{ sem }}</option>
-            }
-            <option value="ALL">Todas</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+              Semana:
+            </label>
+            <select
+              [ngModel]="selectedSemana()"
+              (ngModelChange)="onSemanaChange($event)"
+              class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
+            >
+              @for (sem of semanas(); track sem) {
+                <option [value]="sem">{{ sem }}</option>
+              }
+              <option value="ALL">Todas</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+              De:
+            </label>
+            <input
+              type="date"
+              [ngModel]="dateFrom()"
+              (ngModelChange)="dateFrom.set($event || '')"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-none"
+            />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+              Até:
+            </label>
+            <input
+              type="date"
+              [ngModel]="dateTo()"
+              (ngModelChange)="dateTo.set($event || '')"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-none"
+            />
+          </div>
+
+          @if (dateFrom() || dateTo()) {
+            <button
+              type="button"
+              (click)="clearDateFilter()"
+              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100"
+            >
+              Limpar datas
+            </button>
+          }
         </div>
       </div>
 
       <app-table
-        [items]="items()"
+        [items]="filteredItems()"
         [columns]="columns"
         [actions]="actions()"
         [createLabelKey]="canWrite() ? 'operations.recolha.create' : undefined"
@@ -81,8 +117,29 @@ export class CabazRecolhaComponent implements OnInit {
   protected items = this.service.items;
   protected semanas = signal<string[]>([]);
   protected selectedSemana = signal<string>('');
+  protected dateFrom = signal<string>('');
+  protected dateTo = signal<string>('');
   protected modalOpen = signal(false);
   protected editingRecord = signal<CabazRecolha | null>(null);
+
+  protected filteredItems = computed(() => {
+    const list = this.items();
+    const from = this.dateFrom();
+    const to = this.dateTo();
+    if (!from && !to) return list;
+    return list.filter((item) => {
+      const day = (item.diaRecolha || item.dataRecolha || '').slice(0, 10);
+      if (!day) return false;
+      if (from && day < from) return false;
+      if (to && day > to) return false;
+      return true;
+    });
+  });
+
+  protected clearDateFilter(): void {
+    this.dateFrom.set('');
+    this.dateTo.set('');
+  }
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
   protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));
