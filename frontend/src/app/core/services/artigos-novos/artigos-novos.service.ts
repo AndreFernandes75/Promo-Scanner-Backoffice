@@ -46,6 +46,34 @@ export interface AprovarArtigosResponse {
   avisos?: string[];
 }
 
+export interface CabazAtualItem {
+  codigo_artigo: string;
+  descricao_artigo: string | null;
+  tipo_marca: string | null;
+  umv: string | null;
+  cabazes: string | null;
+  tem_relacao: boolean;
+}
+
+export interface CabazAtualResponse {
+  semana: string;
+  proximaSemana: string;
+  total: number;
+  items: CabazAtualItem[];
+}
+
+export interface MapearArtigoResponse {
+  status: string;
+  artigoNovoId: number;
+  codigoArtigo: string;
+  descricaoArtigo: string;
+  ean: string;
+  insignia: string;
+  semanaDestino: string;
+  ficheirosGerados?: string[];
+  avisos?: string[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -64,6 +92,34 @@ export class ArtigosNovosService {
     }
     return firstValueFrom(
       this.http.get<ArtigosNovosListResponse>(this.baseUrl, { params }),
+    );
+  }
+
+  /** Cabaz da semana atual, para relacionar o artigo novo com um artigo existente. */
+  public cabazAtual(insignia?: string | null): Promise<CabazAtualResponse> {
+    let params = new HttpParams();
+    if (insignia) {
+      params = params.set('insignia', insignia);
+    }
+    return firstValueFrom(
+      this.http.get<CabazAtualResponse>(`${this.baseUrl}/cabaz-atual`, { params }),
+    );
+  }
+
+  /** Aprova o artigo novo mapeando o EAN levantado para um artigo do cabaz atual. */
+  public mapear(
+    id: number,
+    codigoArtigo: string,
+    fatorConversao: number,
+    pesoVariavel: boolean,
+  ): Promise<MapearArtigoResponse> {
+    return firstValueFrom(
+      this.http.post<MapearArtigoResponse>(`${this.baseUrl}/${id}/mapear`, {
+        codigoArtigo,
+        fatorConversao,
+        pesoVariavel,
+        confirmacao: true,
+      }),
     );
   }
 

@@ -183,7 +183,7 @@ Base: `apiUrl` (DEV: `http://159.173.143.87:8080/api`). Todos os pedidos levam `
 | Cabaz semanal | `GET/POST {apiUrl}/cabaz-semanal`, `PUT/DELETE {apiUrl}/cabaz-semanal/{id}` |
 | Artigos concorrência | `GET/POST {apiUrl}/artigos-concorrencia`, `PUT/DELETE {apiUrl}/artigos-concorrencia/{id}` |
 | Lojas/insígnias | `GET/POST {apiUrl}/lojas-insignias`, `PUT/DELETE {apiUrl}/lojas-insignias/{id}` |
-| Artigos novos | `GET {apiUrl}/backoffice/artigos-novos`, aprovação e integração no cabaz da semana seguinte |
+| Artigos novos | `GET {apiUrl}/backoffice/artigos-novos`; aprovação por mapeamento: `GET {apiUrl}/backoffice/artigos-novos/cabaz-atual?insignia=`, `POST {apiUrl}/backoffice/artigos-novos/{id}/mapear` (relação EAN levantado → artigo do cabaz atual, só para a insígnia levantada, válida na semana seguinte) |
 | Drive (modo `backend`) | `GET {apiUrl}/drive/list`, `POST {apiUrl}/drive/folder`, `POST {apiUrl}/drive/upload` (multipart), `GET {apiUrl}/drive/download`, `DELETE {apiUrl}/drive/object` |
 | Relatório Web (Portal) | `GET {apiUrl}/backoffice/relatorio-web/semanas`, `GET {apiUrl}/backoffice/relatorio-web/dados`, `POST {apiUrl}/backoffice/relatorio-web/publicar` (isolado do Power BI) |
 | Power BI (Publicação) | `POST {apiUrl}/relatorio/publicar`, `GET {apiUrl}/relatorio/estado`, `GET {apiUrl}/relatorio/versoes`, `POST {apiUrl}/relatorio/repor` (gera 3 abas via Python `openpyxl`) |
