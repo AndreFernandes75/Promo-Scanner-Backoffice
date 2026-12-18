@@ -334,3 +334,16 @@ Qualquer alteração ao portal tem de preservar integralmente:
 ---
 
 *Mantido por: equipa Promo-Scanner. Última revisão: 2026-12-17.*
+
+---
+
+## 11. Estado atual (handoff entre agentes — atualizar no fim de cada sessão)
+
+### 2026-12-18 — Tabelas Cabaz Semanal e Artigos Concorrência sem paginação
+- **Branch:** `feat/NOTICKET-tabelas-sem-paginacao` (criado a partir de `feat/relatorio-powerbi-ui` @ `5b73b78`, já sincronizado com `origin`). Commit `c104190`. **Sem push** (aguarda autorização do utilizador; remote `origin`).
+- **O quê:** `app-table` (`frontend/src/app/pages/operations/components/table/`) ganhou o input `paginated` (default `true`). Em `false` mostra todos os `filteredItems()` e esconde os botões Anterior/Seguinte. Aplicado com `[paginated]="false"` em `cabaz-semanal.component.ts` e `artigos-concorrencia.component.ts`. Cabaz Recolha e Lojas/Insígnias mantêm paginação.
+- **Filtros:** a pesquisa global e por coluna já atuava sobre a lista completa devolvida pela API (`GET /backoffice/cabaz-semanal` e `/backoffice/artigos-concorrencia` — backend Spring no repo `Promo-Scanner`, não aqui). A paginação era só de apresentação.
+- **Validação feita:** `npx tsc -p tsconfig.app.json --noEmit` OK.
+- **Validação em falta (obrigatória, secção 4.2):** `npm run build:production`. Não correu porque a máquina local só tem Node 20.20.2 / 22.11 (nvm) e o Angular CLI exige `>= 22.22.3` ou `24.15`; Docker Desktop estava desligado. Opções: instalar Node 24 (`nvm install 24`), usar `docker run node:24-alpine`, ou build no deploy DEV (`--no-deps backoffice-frontend`).
+- **Risco conhecido:** sem paginação, o DOM renderiza ~6.400 linhas (concorrência) e ~2.000 (cabaz). Se ficar lento, considerar `@angular/cdk/scrolling` (virtual scroll) mantendo todos os registos pesquisáveis.
+- **Próximos passos:** build de produção → teste manual nas duas tabelas (pesquisa por código/descrição de qualquer artigo, export CSV, editar/apagar) → deploy DEV só do frontend → registar deploy no CHANGELOG → push/PR mediante autorização.
