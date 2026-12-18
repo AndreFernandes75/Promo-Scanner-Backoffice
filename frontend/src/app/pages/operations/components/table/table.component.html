@@ -146,6 +146,7 @@
                   }
           }}
         </span>
+        @if (paginated()) {
         <div class="flex items-center gap-2">
           <app-button
             [isSecondary]="true"
@@ -165,6 +166,7 @@
             (buttonClick)="nextPage()"
           ></app-button>
         </div>
+        }
       </div>
     </div>
   }

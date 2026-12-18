@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Tabelas **Cabaz Semanal** e **Artigos Concorrência** deixam de ter paginação: mostram todos os registos e os filtros (pesquisa global e por coluna) aplicam-se a todo o conjunto. Nova propriedade `paginated` no `app-table` (por defeito `true`; Cabaz Recolha e Lojas/Insígnias mantêm paginação).
+
 ### Added
 - Configuração de SMTP (`smtp.gmail.com:587` / `promoscannersupport@gmail.com`, sem segredos em Git) no realm `promoscanner` em DEV, ativando o fluxo *"Esqueceu-se da palavra-passe?"*.
 - Criação das 6 contas `admin` reais (`levelsource.pt` e `jeronimo-martins.com`) com alteração obrigatória de palavra-passe no 1.º login (`UPDATE_PASSWORD`) no Keycloak de DEV, documentadas em `AGENTS.md` (secção 3.1).

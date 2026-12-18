@@ -42,6 +42,8 @@ export class TableComponent {
   createLabelKey = input<string | undefined>(undefined);
   exportFileName = input<string>('export.csv');
   pageSize = input<number>(50);
+  /** false = mostra todos os registos filtrados, sem paginação. */
+  paginated = input<boolean>(true);
 
   create = output<void>();
 
@@ -97,6 +99,9 @@ export class TableComponent {
   );
 
   protected paginatedItems = computed(() => {
+    if (!this.paginated()) {
+      return this.filteredItems();
+    }
     const start = (this.safePage() - 1) * this.pageSize();
     return this.filteredItems().slice(start, start + this.pageSize());
   });
@@ -108,7 +113,7 @@ export class TableComponent {
   );
 
   protected rangeTo = computed(() =>
-    Math.min(this.safePage() * this.pageSize(), this.filteredItems().length),
+    !this.paginated() ? this.filteredItems().length : Math.min(this.safePage() * this.pageSize(), this.filteredItems().length),
   );
 
   protected activateSearch(columnKey: string): void {
