@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Configurado `Cache-Control: no-cache, must-revalidate` em `frontend/nginx.conf` para `/index.html`, `/assets/i18n/*.json` e `/config/*.json`, evitando traduções ou configs antigas em cache após deploy.
 - Título da tabela de recolhas em português alterado de `Tabela: cabaz_recolha` para `Tabela: recolhas` (`frontend/src/assets/i18n/pt.json`) para evitar confusão com o nome técnico da tabela.
 - Tabelas **Cabaz Semanal** e **Artigos Concorrência** deixam de ter paginação: mostram todos os registos e os filtros (pesquisa global e por coluna) aplicam-se a todo o conjunto. Nova propriedade `paginated` no `app-table` (por defeito `true`; Cabaz Recolha e Lojas/Insígnias mantêm paginação).
 
