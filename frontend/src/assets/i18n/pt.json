@@ -83,7 +83,7 @@
       "cancel": "Cancelar"
     },
     "recolha": {
-      "title": "Tabela: cabaz_recolha",
+      "title": "Tabela: recolhas",
       "subtitle": "Registos de preços recolhidos pelas shoppers por semana, loja e artigo.",
       "create": "Nova Recolha",
       "editTitle": "Editar Recolha #{{id}}",
