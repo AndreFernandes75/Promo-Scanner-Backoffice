@@ -15,11 +15,21 @@ import {
 } from 'core';
 import { TableComponent } from 'pages/operations/components/table/table.component';
 import { RecordFormModalComponent } from 'pages/operations/components/record-form-modal/record-form-modal.component';
+import {
+  DateRangeFilterComponent,
+  weekOverlapsDateRange,
+} from 'pages/operations/components/date-range-filter/date-range-filter.component';
 
 @Component({
   selector: 'app-cabaz-semanal',
   standalone: true,
-  imports: [FormsModule, TranslateModule, TableComponent, RecordFormModalComponent],
+  imports: [
+    FormsModule,
+    TranslateModule,
+    TableComponent,
+    RecordFormModalComponent,
+    DateRangeFilterComponent,
+  ],
   template: `
     <div class="mx-auto max-w-7xl p-6">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -32,26 +42,35 @@ import { RecordFormModalComponent } from 'pages/operations/components/record-for
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
-            Semana:
-          </label>
-          <select
-            [ngModel]="selectedSemana()"
-            (ngModelChange)="onSemanaChange($event)"
-            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
-          >
-            @for (sem of semanas(); track sem) {
-              <option [value]="sem">{{ sem }}</option>
-            }
-            <option value="ALL">Todas</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+              Semana:
+            </label>
+            <select
+              [ngModel]="selectedSemana()"
+              (ngModelChange)="onSemanaChange($event)"
+              class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
+            >
+              @for (sem of semanas(); track sem) {
+                <option [value]="sem">{{ sem }}</option>
+              }
+              <option value="ALL">Todas</option>
+            </select>
+          </div>
+
+          <app-date-range-filter
+            [dateFrom]="dateFrom()"
+            [dateTo]="dateTo()"
+            (dateFromChange)="dateFrom.set($event)"
+            (dateToChange)="dateTo.set($event)"
+          ></app-date-range-filter>
         </div>
       </div>
 
       <app-table
         [paginated]="false"
-        [items]="items()"
+        [items]="filteredItems()"
         [columns]="columns"
         [actions]="actions()"
         [createLabelKey]="canWrite() ? 'operations.cabaz.create' : undefined"
@@ -82,8 +101,18 @@ export class CabazSemanalComponent implements OnInit {
   protected items = this.service.items;
   protected semanas = signal<string[]>([]);
   protected selectedSemana = signal<string>('');
+  protected dateFrom = signal<string>('');
+  protected dateTo = signal<string>('');
   protected modalOpen = signal(false);
   protected editingRecord = signal<CabazSemanal | null>(null);
+
+  protected filteredItems = computed(() => {
+    const list = this.items();
+    const from = this.dateFrom();
+    const to = this.dateTo();
+    if (!from && !to) return list;
+    return list.filter((item) => weekOverlapsDateRange(item.semana, from, to));
+  });
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
   protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));

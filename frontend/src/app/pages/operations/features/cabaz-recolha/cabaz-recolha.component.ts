@@ -15,11 +15,18 @@ import {
 } from 'core';
 import { TableComponent } from 'pages/operations/components/table/table.component';
 import { RecordFormModalComponent } from 'pages/operations/components/record-form-modal/record-form-modal.component';
+import { DateRangeFilterComponent } from 'pages/operations/components/date-range-filter/date-range-filter.component';
 
 @Component({
   selector: 'app-cabaz-recolha',
   standalone: true,
-  imports: [FormsModule, TranslateModule, TableComponent, RecordFormModalComponent],
+  imports: [
+    FormsModule,
+    TranslateModule,
+    TableComponent,
+    RecordFormModalComponent,
+    DateRangeFilterComponent,
+  ],
   template: `
     <div class="mx-auto max-w-7xl p-6">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -49,39 +56,12 @@ import { RecordFormModalComponent } from 'pages/operations/components/record-for
             </select>
           </div>
 
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
-              De:
-            </label>
-            <input
-              type="date"
-              [ngModel]="dateFrom()"
-              (ngModelChange)="dateFrom.set($event || '')"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-none"
-            />
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
-              Até:
-            </label>
-            <input
-              type="date"
-              [ngModel]="dateTo()"
-              (ngModelChange)="dateTo.set($event || '')"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-none"
-            />
-          </div>
-
-          @if (dateFrom() || dateTo()) {
-            <button
-              type="button"
-              (click)="clearDateFilter()"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100"
-            >
-              Limpar datas
-            </button>
-          }
+          <app-date-range-filter
+            [dateFrom]="dateFrom()"
+            [dateTo]="dateTo()"
+            (dateFromChange)="dateFrom.set($event)"
+            (dateToChange)="dateTo.set($event)"
+          ></app-date-range-filter>
         </div>
       </div>
 
@@ -179,6 +159,13 @@ export class CabazRecolhaComponent implements OnInit {
       value: (item: CabazRecolha) => item.semana ?? '',
     },
     {
+      key: 'dataRecolha',
+      labelKey: 'operations.recolha.columns.dataRecolha',
+      searchable: true,
+      value: (item: CabazRecolha) =>
+        (item.diaRecolha || item.dataRecolha || '').slice(0, 10) || '—',
+    },
+    {
       key: 'username',
       labelKey: 'operations.recolha.columns.username',
       searchable: true,
@@ -221,6 +208,19 @@ export class CabazRecolhaComponent implements OnInit {
           : '—',
     },
     {
+      key: 'conteudoLiquido',
+      labelKey: 'operations.recolha.columns.conteudoLiquido',
+      searchable: true,
+      value: (item: CabazRecolha) => {
+        const qtd = (item.conteudoLiquido ?? '').trim();
+        const umv = (item.umv ?? '').trim();
+        if (!qtd) return umv || '—';
+        if (!umv) return qtd;
+        if (qtd.toUpperCase().endsWith(umv.toUpperCase())) return qtd;
+        return `${qtd} ${umv}`;
+      },
+    },
+    {
       key: 'pack',
       labelKey: 'operations.recolha.columns.pack',
       searchable: true,
@@ -254,6 +254,7 @@ export class CabazRecolhaComponent implements OnInit {
     { key: 'precoRegular', labelKey: 'operations.recolha.columns.precoRegular', type: 'number', step: '0.01' },
     { key: 'precoPromocao', labelKey: 'operations.recolha.columns.precoPromocao', type: 'number', step: '0.01' },
     { key: 'precoConvertido', labelKey: 'operations.recolha.columns.precoConvertido', type: 'number', step: '0.01' },
+    { key: 'conteudoLiquido', labelKey: 'operations.recolha.columns.conteudoLiquido', type: 'text' },
     {
       key: 'pack',
       labelKey: 'operations.recolha.columns.pack',

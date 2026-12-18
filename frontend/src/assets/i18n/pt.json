@@ -91,12 +91,14 @@
       "columns": {
         "id": "ID",
         "semana": "Semana",
+        "dataRecolha": "Data",
         "username": "Shopper",
         "loja": "Loja / Insígnia",
         "codigoArtigo": "Cód. Artigo",
         "precoRegular": "PVP Normal",
         "precoPromocao": "PVP Promo",
         "precoConvertido": "PVP Conv.",
+        "conteudoLiquido": "Qtd. Líq.",
         "pack": "Pack",
         "semEtiqueta": "Sem Etiq.",
         "observacoes": "Observações"
