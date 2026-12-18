@@ -25,5 +25,6 @@
 - Traduções PT/EN para `snackbar.keycloakError.*` sem termos técnicos expostos.
 
 ## Deploys
+- **2026-12-18** — DEV (`159.173.143.87`) — Frontend `72f3d6e` (`feat/NOTICKET-tabelas-sem-paginacao`, modo `--no-deps backoffice-frontend`): tabelas Cabaz Semanal e Artigos Concorrência sem paginação + título `Tabela: recolhas` + merge de `4251d1b` (mapeamento artigos novos).
 - **2026-12-17** — DEV (`159.173.143.87`) — Keycloak `promoscanner` atualizado em direto via `kcadm.sh` (URIs de logout HTTPS, SMTP Gmail para reset de password e 6 contas `admin` com `UPDATE_PASSWORD` no 1.º login, sem reinício de contentores).
 - **2026-12-10** — DEV (`159.173.143.87`) — Frontend `7b9e2d4` (`feat/relatorio-powerbi-ui`) + Backend `c0365e36` (`feat/relatorio-powerbi-api`) — HTTPS Cloudflare Tunnel + SSO cPanel validados ponta-a-ponta.
