@@ -145,8 +145,14 @@ export class CabazSemanalComponent implements OnInit {
     {
       key: 'quantidadeLiquida',
       labelKey: 'operations.cabaz.columns.quantidadeLiquida',
-      value: (item: CabazSemanal) =>
-        `${item.quantidadeLiquida ?? ''} ${item.umv ?? ''}`.trim(),
+      value: (item: CabazSemanal) => {
+        const qtd = (item.quantidadeLiquida ?? '').trim();
+        const umv = (item.umv ?? '').trim();
+        if (!qtd) return umv;
+        if (!umv) return qtd;
+        if (qtd.toUpperCase().endsWith(umv.toUpperCase())) return qtd;
+        return `${qtd} ${umv}`;
+      },
     },
     {
       key: 'descricaoArea',

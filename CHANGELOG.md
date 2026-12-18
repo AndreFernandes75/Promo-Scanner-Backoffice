@@ -17,6 +17,7 @@
 - Secção de funcionalidades protegidas e checklist reforçada (Git fetch, testes, deploy isolado `--no-deps`) em `AGENTS.md`.
 
 ### Fixed
+- Evitada duplicação da unidade na coluna **Qtd. Líq.** da tabela **Cabaz Semanal** (ex.: `1 UN UN` → `1 UN` quando `quantidadeLiquida` já termina com `umv`).
 - Erro `LOGOUT_ERROR` (`invalid_redirect_uri` para `https://backoffice.levelsourcelda.com`) no Keycloak de DEV corrigido ao incluir os domínios HTTPS (com e sem `/*`) em `redirectUris` e `post.logout.redirect.uris` (aplicado via `kcadm.sh` e sincronizado em `keycloak/realm-export.json`).
 - Precisão numérica IEEE 754 completa no leitor SAX do Relatório Web (`styles=null` no backend `Promo-Scanner`).
 - Legenda do gráfico de barras azuis alinhada 1-a-1 com as fatias (`Total` → `MDD` → `MDF` → `Perecíveis`).
