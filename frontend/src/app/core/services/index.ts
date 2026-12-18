@@ -9,3 +9,5 @@ export * from './cabaz-semanal/cabaz-semanal.service';
 export * from './artigo-concorrencia/artigo-concorrencia.service';
 export * from './loja-insignia/loja-insignia.service';
 export * from './drive/drive.service';
+export * from './relatorio-powerbi/relatorio-powerbi.service';
+export * from './artigos-novos/artigos-novos.service';

@@ -30,10 +30,11 @@
     <app-loading-indicator></app-loading-indicator>
   } @else {
     <div
-      class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm"
+      (scroll)="onTableScroll($event)"
+      class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
     >
       <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
-        <thead class="bg-primary-500 text-white">
+        <thead class="sticky top-0 z-10 bg-primary-500 text-white shadow-sm">
           <tr>
             @for (column of columns(); track column.key) {
               <th class="px-4 py-3 font-semibold">
@@ -146,6 +147,7 @@
                   }
           }}
         </span>
+        @if (paginated()) {
         <div class="flex items-center gap-2">
           <app-button
             [isSecondary]="true"
@@ -165,6 +167,7 @@
             (buttonClick)="nextPage()"
           ></app-button>
         </div>
+        }
       </div>
     </div>
   }

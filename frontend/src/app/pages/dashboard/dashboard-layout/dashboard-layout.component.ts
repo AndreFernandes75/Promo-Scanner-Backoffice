@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -13,6 +14,7 @@ import {
   faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
 import {
+  AppConfigurationService,
   ArtigoConcorrenciaService,
   AuthService,
   CabazRecolhaService,
@@ -42,12 +44,6 @@ import { ButtonComponent } from 'shared';
         @if (isLoggedIn) {
           <div class="flex items-center gap-2">
             <app-button
-              [isSecondary]="true"
-              [leftIcon]="faRotateLeft"
-              [label]="'dashboard.resetMock' | translate"
-              (buttonClick)="resetMockData()"
-            ></app-button>
-            <app-button
               [leftIcon]="faDatabase"
               [label]="'dashboard.goToTables' | translate"
               (buttonClick)="navigate('/operations')"
@@ -58,36 +54,57 @@ import { ButtonComponent } from 'shared';
 
       @if (!isLoggedIn) {
         <div
-          class="mb-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-primary-200 bg-primary-50 p-6 md:flex-row md:items-center"
+          class="mb-8 rounded-2xl border border-primary-200 bg-gradient-to-br from-white via-primary-50/60 to-primary-100/50 p-6 shadow-sm"
         >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white"
-            >
-              <fa-icon [icon]="faUserShield" class="text-xl"></fa-icon>
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-primary-200/70 pb-4">
+            <div class="flex items-center gap-4">
+              <img
+                src="assets/logos/levelsource.png"
+                alt="Levelsource"
+                class="h-11 object-contain"
+              />
+              <span class="h-8 w-px bg-primary-200"></span>
+              <img
+                src="assets/logos/pingo_doce.png"
+                alt="Pingo Doce"
+                class="h-10 rounded object-contain"
+              />
             </div>
-            <div>
-              <h2 class="text-lg font-bold text-primary-900">
-                {{ 'dashboard.loginBannerTitle' | translate }}
-              </h2>
-              <p class="mt-1 text-sm text-primary-800">
-                {{ 'dashboard.loginBannerText' | translate }}
-              </p>
-            </div>
+            <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary-700 shadow-sm">
+              Portal Comercial
+            </span>
           </div>
-          <div class="flex flex-shrink-0 gap-2">
-            <app-button
-              [leftIcon]="faKey"
-              [label]="'navbar.auth.loginKeycloak' | translate"
-              (buttonClick)="loginKeycloak()"
-            ></app-button>
-            @if (enableDevDemoLogin) {
+
+          <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div class="flex items-start gap-4">
+              <div
+                class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white"
+              >
+                <fa-icon [icon]="faUserShield" class="text-xl"></fa-icon>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-primary-900">
+                  {{ 'dashboard.loginBannerTitle' | translate }}
+                </h2>
+                <p class="mt-1 text-sm text-primary-800">
+                  {{ 'dashboard.loginBannerText' | translate }}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-shrink-0 gap-2">
               <app-button
-                [isSecondary]="true"
-                [label]="'navbar.auth.demoAdmin' | translate"
-                (buttonClick)="loginDemo()"
+                [leftIcon]="faKey"
+                [label]="'navbar.auth.loginKeycloak' | translate"
+                (buttonClick)="loginKeycloak()"
               ></app-button>
-            }
+              @if (enableDevDemoLogin) {
+                <app-button
+                  [isSecondary]="true"
+                  [label]="'navbar.auth.demoAdmin' | translate"
+                  (buttonClick)="loginDemo()"
+                ></app-button>
+              }
+            </div>
           </div>
         </div>
       }
@@ -126,6 +143,8 @@ import { ButtonComponent } from 'shared';
   `,
 })
 export class DashboardLayoutComponent {
+  private http = inject(HttpClient);
+  private appConfig = inject(AppConfigurationService);
   private router = inject(Router);
   private authService = inject(AuthService);
   private snackbarService = inject(SnackbarService);
@@ -140,32 +159,65 @@ export class DashboardLayoutComponent {
   protected faKey = faKey;
   protected faUserShield = faUserShield;
 
-  protected kpiCards = computed(() => [
-    {
-      labelKey: 'dashboard.cards.recolhas',
-      count: this.recolhaService.items().length,
-      icon: faBarcode,
-      route: '/operations/cabaz-recolha',
-    },
-    {
-      labelKey: 'dashboard.cards.cabaz',
-      count: this.cabazService.items().length,
-      icon: faBasketShopping,
-      route: '/operations/cabaz-semanal',
-    },
-    {
-      labelKey: 'dashboard.cards.concorrencia',
-      count: this.concorrenciaService.items().length,
-      icon: faScaleBalanced,
-      route: '/operations/artigos-concorrencia',
-    },
-    {
-      labelKey: 'dashboard.cards.lojas',
-      count: this.lojaService.items().length,
-      icon: faStore,
-      route: '/operations/lojas-insignias',
-    },
-  ]);
+  private summaryCounts = signal<{
+    recolhas: number;
+    cabaz: number;
+    concorrencia: number;
+    lojas: number;
+  } | null>(null);
+  private loadedSummary = false;
+
+  constructor() {
+    effect(() => {
+      const apiUrl = this.appConfig.appConfiguration?.apiUrl;
+      if (apiUrl && this.isLoggedIn && !this.loadedSummary) {
+        this.loadedSummary = true;
+        this.http
+          .get<{
+            recolhas: number;
+            cabaz: number;
+            concorrencia: number;
+            lojas: number;
+          }>(`${apiUrl}/backoffice/summary`)
+          .subscribe({
+            next: (s) => this.summaryCounts.set(s),
+            error: () => {
+              this.loadedSummary = false;
+            },
+          });
+      }
+    });
+  }
+
+  protected kpiCards = computed(() => {
+    const s = this.summaryCounts();
+    return [
+      {
+        labelKey: 'dashboard.cards.recolhas',
+        count: s ? s.recolhas : this.recolhaService.items().length,
+        icon: faBarcode,
+        route: '/operations/cabaz-recolha',
+      },
+      {
+        labelKey: 'dashboard.cards.cabaz',
+        count: s ? s.cabaz : this.cabazService.items().length,
+        icon: faBasketShopping,
+        route: '/operations/cabaz-semanal',
+      },
+      {
+        labelKey: 'dashboard.cards.concorrencia',
+        count: s ? s.concorrencia : this.concorrenciaService.items().length,
+        icon: faScaleBalanced,
+        route: '/operations/artigos-concorrencia',
+      },
+      {
+        labelKey: 'dashboard.cards.lojas',
+        count: s ? s.lojas : this.lojaService.items().length,
+        icon: faStore,
+        route: '/operations/lojas-insignias',
+      },
+    ];
+  });
 
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn;

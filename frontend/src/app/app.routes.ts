@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthCallbackComponent, SilentCallbackComponent } from 'core/callbacks';
+import { AuthenticationGuard } from 'core/guards';
 
 export const routes: Routes = [
   {
@@ -28,6 +29,21 @@ export const routes: Routes = [
     path: 'drive',
     loadChildren: () =>
       import('./pages/drive/drive.routes').then((m) => m.DRIVE_ROUTES),
+  },
+  {
+    path: 'relatorio',
+    canActivate: [AuthenticationGuard],
+    loadComponent: () =>
+      import('./pages/relatorio-web/relatorio-web.component').then(
+        (m) => m.RelatorioWebComponent,
+      ),
+  },
+  {
+    path: 'ver',
+    loadComponent: () =>
+      import('./pages/relatorio-web/relatorio-web.component').then(
+        (m) => m.RelatorioWebComponent,
+      ),
   },
   {
     path: '',

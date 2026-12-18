@@ -41,7 +41,9 @@ export class TableComponent {
   truncateLength = input<number>(36);
   createLabelKey = input<string | undefined>(undefined);
   exportFileName = input<string>('export.csv');
-  pageSize = input<number>(DEFAULT_PAGE_SIZE);
+  pageSize = input<number>(50);
+  /** false = mostra todos os registos filtrados, sem paginação. */
+  paginated = input<boolean>(true);
 
   create = output<void>();
 
@@ -54,6 +56,7 @@ export class TableComponent {
   protected columnFilters = signal<Record<string, string>>({});
   protected activeSearchColumns = signal<Set<string>>(new Set());
   protected currentPage = signal<number>(1);
+  protected visibleCount = signal<number>(100);
 
   protected hasActions = computed(() => this.actions().length > 0);
 
@@ -97,9 +100,24 @@ export class TableComponent {
   );
 
   protected paginatedItems = computed(() => {
+    if (!this.paginated()) {
+      return this.filteredItems().slice(0, this.visibleCount());
+    }
     const start = (this.safePage() - 1) * this.pageSize();
     return this.filteredItems().slice(start, start + this.pageSize());
   });
+
+  protected onTableScroll(event: Event): void {
+    if (this.paginated()) return;
+    const el = event.target as HTMLElement | null;
+    if (!el) return;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 250) {
+      const total = this.filteredItems().length;
+      if (this.visibleCount() < total) {
+        this.visibleCount.set(Math.min(total, this.visibleCount() + 100));
+      }
+    }
+  }
 
   protected rangeFrom = computed(() =>
     this.filteredItems().length === 0
@@ -108,7 +126,9 @@ export class TableComponent {
   );
 
   protected rangeTo = computed(() =>
-    Math.min(this.safePage() * this.pageSize(), this.filteredItems().length),
+    !this.paginated()
+      ? Math.min(this.visibleCount(), this.filteredItems().length)
+      : Math.min(this.safePage() * this.pageSize(), this.filteredItems().length),
   );
 
   protected activateSearch(columnKey: string): void {
@@ -126,6 +146,7 @@ export class TableComponent {
     delete nextFilters[columnKey];
     this.columnFilters.set(nextFilters);
     this.currentPage.set(1);
+    this.visibleCount.set(100);
   }
 
   protected setColumnFilter(columnKey: string, value: string): void {
@@ -134,11 +155,13 @@ export class TableComponent {
       [columnKey]: value,
     });
     this.currentPage.set(1);
+    this.visibleCount.set(100);
   }
 
   protected setGlobalSearch(value: string): void {
     this.globalSearch.set(value);
     this.currentPage.set(1);
+    this.visibleCount.set(100);
   }
 
   protected prevPage(): void {

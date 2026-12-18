@@ -21,15 +21,15 @@ export class LojaInsigniaService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<LojaInsignia[]>(this.loadFromStorage());
+  private itemsSignal = signal<LojaInsignia[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {
-    return this.appConfig.appConfiguration?.useMockData ?? true;
+    return false;
   }
 
   private get endpoint(): string {
-    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/lojas-insignias`;
+    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/backoffice/lojas-insignias`;
   }
 
   private loadFromStorage(): LojaInsignia[] {

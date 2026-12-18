@@ -64,15 +64,15 @@ export class ArtigoConcorrenciaService {
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigurationService);
 
-  private itemsSignal = signal<ArtigoConcorrencia[]>(this.loadFromStorage());
+  private itemsSignal = signal<ArtigoConcorrencia[]>([]);
   public readonly items = this.itemsSignal.asReadonly();
 
   private get useMock(): boolean {
-    return this.appConfig.appConfiguration?.useMockData ?? true;
+    return false;
   }
 
   private get endpoint(): string {
-    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/artigos-concorrencia`;
+    return `${this.appConfig.appConfiguration?.apiUrl ?? ''}/backoffice/artigos-concorrencia`;
   }
 
   private loadFromStorage(): ArtigoConcorrencia[] {

@@ -48,4 +48,13 @@ export const OPERATIONS_ROUTES: Routes = [
     canActivate: [AuthenticationGuard, RoleAuthorizationGuard],
     data: { roles: ['lojas-insignias'], context: 'operations' },
   },
+  {
+    path: 'artigos-novos',
+    loadComponent: () =>
+      import('./features/artigos-novos/artigos-novos.component').then(
+        (m) => m.ArtigosNovosComponent,
+      ),
+    canActivate: [AuthenticationGuard, RoleAuthorizationGuard],
+    data: { roles: ['cabaz-semanal'], context: 'operations' },
+  },
 ];

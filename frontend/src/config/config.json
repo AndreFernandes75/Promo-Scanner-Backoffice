@@ -1,6 +1,6 @@
 {
   "apiUrl": "http://159.173.143.87:8080/api",
-  "useMockData": true,
+  "useMockData": false,
   "enableDevDemoLogin": true,
   "keycloak": {
     "account": "http://localhost:8085/realms/promoscanner/account",
@@ -41,6 +41,7 @@
     "cabaz-semanal": ["admin", "operator", "viewer"],
     "artigos-concorrencia": ["admin", "operator", "viewer"],
     "lojas-insignias": ["admin", "operator"],
+    "artigos-novos-mapear": ["admin", "operator", "viewer"],
     "write": ["admin", "operator"],
     "delete": ["admin"]
   }

@@ -8,7 +8,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
 
   const apiUrl = appConfigService.appConfiguration?.apiUrl;
-  const token = authService.user?.access_token;
+  const ssoToken =
+    typeof sessionStorage !== 'undefined'
+      ? sessionStorage.getItem('report_sso_token')
+      : null;
+  const token = authService.user?.access_token || ssoToken;
 
   if (apiUrl && token && req.url.startsWith(apiUrl)) {
     const authReq = req.clone({

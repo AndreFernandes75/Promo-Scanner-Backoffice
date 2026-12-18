@@ -31,6 +31,7 @@ import { RecordFormModalComponent } from 'pages/operations/components/record-for
       </div>
 
       <app-table
+        [paginated]="false"
         [items]="items()"
         [columns]="columns"
         [actions]="actions()"

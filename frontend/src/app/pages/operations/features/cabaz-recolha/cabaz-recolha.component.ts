@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -14,24 +15,58 @@ import {
 } from 'core';
 import { TableComponent } from 'pages/operations/components/table/table.component';
 import { RecordFormModalComponent } from 'pages/operations/components/record-form-modal/record-form-modal.component';
+import { DateRangeFilterComponent } from 'pages/operations/components/date-range-filter/date-range-filter.component';
 
 @Component({
   selector: 'app-cabaz-recolha',
   standalone: true,
-  imports: [TranslateModule, TableComponent, RecordFormModalComponent],
+  imports: [
+    FormsModule,
+    TranslateModule,
+    TableComponent,
+    RecordFormModalComponent,
+    DateRangeFilterComponent,
+  ],
   template: `
     <div class="mx-auto max-w-7xl p-6">
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold text-primary-700">
-          {{ 'operations.recolha.title' | translate }}
-        </h1>
-        <p class="mt-1 text-sm text-gray-600">
-          {{ 'operations.recolha.subtitle' | translate }}
-        </p>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-primary-700">
+            {{ 'operations.recolha.title' | translate }}
+          </h1>
+          <p class="mt-1 text-sm text-gray-600">
+            {{ 'operations.recolha.subtitle' | translate }}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wide text-gray-600">
+              Semana:
+            </label>
+            <select
+              [ngModel]="selectedSemana()"
+              (ngModelChange)="onSemanaChange($event)"
+              class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 focus:border-primary-500 focus:outline-none"
+            >
+              @for (sem of semanas(); track sem) {
+                <option [value]="sem">{{ sem }}</option>
+              }
+              <option value="ALL">Todas</option>
+            </select>
+          </div>
+
+          <app-date-range-filter
+            [dateFrom]="dateFrom()"
+            [dateTo]="dateTo()"
+            (dateFromChange)="dateFrom.set($event)"
+            (dateToChange)="dateTo.set($event)"
+          ></app-date-range-filter>
+        </div>
       </div>
 
       <app-table
-        [items]="items()"
+        [items]="filteredItems()"
         [columns]="columns"
         [actions]="actions()"
         [createLabelKey]="canWrite() ? 'operations.recolha.create' : undefined"
@@ -60,8 +95,31 @@ export class CabazRecolhaComponent implements OnInit {
   private roleMapping = inject(RoleMappingService);
 
   protected items = this.service.items;
+  protected semanas = signal<string[]>([]);
+  protected selectedSemana = signal<string>('');
+  protected dateFrom = signal<string>('');
+  protected dateTo = signal<string>('');
   protected modalOpen = signal(false);
   protected editingRecord = signal<CabazRecolha | null>(null);
+
+  protected filteredItems = computed(() => {
+    const list = this.items();
+    const from = this.dateFrom();
+    const to = this.dateTo();
+    if (!from && !to) return list;
+    return list.filter((item) => {
+      const day = (item.diaRecolha || item.dataRecolha || '').slice(0, 10);
+      if (!day) return false;
+      if (from && day < from) return false;
+      if (to && day > to) return false;
+      return true;
+    });
+  });
+
+  protected clearDateFilter(): void {
+    this.dateFrom.set('');
+    this.dateTo.set('');
+  }
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
   protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));
@@ -99,6 +157,13 @@ export class CabazRecolhaComponent implements OnInit {
       labelKey: 'operations.recolha.columns.semana',
       searchable: true,
       value: (item: CabazRecolha) => item.semana ?? '',
+    },
+    {
+      key: 'dataRecolha',
+      labelKey: 'operations.recolha.columns.dataRecolha',
+      searchable: true,
+      value: (item: CabazRecolha) =>
+        (item.diaRecolha || item.dataRecolha || '').slice(0, 10) || '—',
     },
     {
       key: 'username',
@@ -143,6 +208,19 @@ export class CabazRecolhaComponent implements OnInit {
           : '—',
     },
     {
+      key: 'conteudoLiquido',
+      labelKey: 'operations.recolha.columns.conteudoLiquido',
+      searchable: true,
+      value: (item: CabazRecolha) => {
+        const qtd = (item.conteudoLiquido ?? '').trim();
+        const umv = (item.umv ?? '').trim();
+        if (!qtd) return umv || '—';
+        if (!umv) return qtd;
+        if (qtd.toUpperCase().endsWith(umv.toUpperCase())) return qtd;
+        return `${qtd} ${umv}`;
+      },
+    },
+    {
       key: 'pack',
       labelKey: 'operations.recolha.columns.pack',
       searchable: true,
@@ -176,6 +254,7 @@ export class CabazRecolhaComponent implements OnInit {
     { key: 'precoRegular', labelKey: 'operations.recolha.columns.precoRegular', type: 'number', step: '0.01' },
     { key: 'precoPromocao', labelKey: 'operations.recolha.columns.precoPromocao', type: 'number', step: '0.01' },
     { key: 'precoConvertido', labelKey: 'operations.recolha.columns.precoConvertido', type: 'number', step: '0.01' },
+    { key: 'conteudoLiquido', labelKey: 'operations.recolha.columns.conteudoLiquido', type: 'text' },
     {
       key: 'pack',
       labelKey: 'operations.recolha.columns.pack',
@@ -210,7 +289,18 @@ export class CabazRecolhaComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.service.getAll().subscribe();
+    this.service.getSemanas().subscribe((sems) => {
+      this.semanas.set(sems);
+      if (sems.length > 0 && !this.selectedSemana()) {
+        this.selectedSemana.set(sems[0]);
+      }
+      this.service.getAll(this.selectedSemana() || undefined).subscribe();
+    });
+  }
+
+  protected onSemanaChange(sem: string): void {
+    this.selectedSemana.set(sem);
+    this.service.getAll(sem).subscribe();
   }
 
   protected openCreate(): void {

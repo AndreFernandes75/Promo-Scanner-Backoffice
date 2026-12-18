@@ -105,14 +105,19 @@ body#keycloak-bg::before {
 #kc-header-wrapper.pf-v5-c-brand::before {
   content: "";
   display: block;
-  width: 60px;
-  height: 60px;
-  background-image: url('../img/logo.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  border-radius: 15px;
-  box-shadow: 0 12px 26px -6px rgba(107, 148, 53, 0.45);
+  width: 300px;
+  height: 82px;
+  background-color: #ffffff;
+  background-image:
+    url('../img/levelsource.png'),
+    linear-gradient(#e5e7eb, #e5e7eb),
+    url('../img/pingo_doce.png');
+  background-size: auto 56px, 1px 44px, auto 44px;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: 36px center, 122px center, calc(100% - 28px) center;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px -6px rgba(37, 61, 6, 0.14);
 }
 
 #kc-header-wrapper.pf-v5-c-brand::after {
@@ -233,11 +238,15 @@ body#keycloak-bg::before {
   gap: 0.5rem !important;
 }
 
-.pf-v5-c-input-group > * + *,
 .pf-v5-c-input-group__item {
-  border-inline-start: none !important;
-  border-left: none !important;
-  margin-inline-start: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.pf-v5-c-input-group__item::before,
+.pf-v5-c-input-group__item::after {
+  display: none !important;
+  border: none !important;
 }
 
 .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
@@ -342,7 +351,7 @@ body#keycloak-bg::before {
 }
 
 .pf-v5-c-login__main-footer::after {
-  content: "Promo-Scanner Backoffice · Autenticação Segura";
+  content: "Promo-Scanner Backoffice · Acesso Reservado";
   display: block;
   font-size: 0.78rem;
   font-weight: 500;
