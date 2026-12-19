@@ -18,6 +18,7 @@ import {
   faFilePdf,
   faFolder,
   faFolderPlus,
+  faPenToSquare,
   faRotate,
   faTrashCan,
   IconDefinition,
@@ -80,6 +81,7 @@ export class DriveLayoutComponent implements OnInit {
   protected faArrowUpRightFromSquare = faArrowUpRightFromSquare;
   protected faChartLine = faChartLine;
   protected faClockRotateLeft = faClockRotateLeft;
+  protected faPenToSquare = faPenToSquare;
 
   protected currentPrefix = signal<string>('');
   protected folders = signal<DriveEntry[]>([]);
@@ -88,6 +90,42 @@ export class DriveLayoutComponent implements OnInit {
   protected isLoading = signal<boolean>(false);
   protected isUploading = signal<boolean>(false);
   protected isDragging = signal<boolean>(false);
+  protected renameModalOpen = signal<boolean>(false);
+  protected renameTarget = signal<DriveEntry | null>(null);
+  protected renameValue = signal<string>('');
+  protected isRenaming = signal<boolean>(false);
+
+  protected openRenameModal(entry: DriveEntry, event?: Event): void {
+    event?.stopPropagation();
+    this.renameTarget.set(entry);
+    this.renameValue.set(entry.name);
+    this.renameModalOpen.set(true);
+  }
+
+  protected async confirmRename(): Promise<void> {
+    const target = this.renameTarget();
+    const newName = this.renameValue().trim();
+    if (!target || !newName || newName === target.name) {
+      this.renameModalOpen.set(false);
+      return;
+    }
+    this.isRenaming.set(true);
+    try {
+      await this.driveService.renameEntry(target, newName);
+      this.renameModalOpen.set(false);
+      this.snackbar.openSnackbar(
+        `Renomeado para "${newName}" com sucesso.`,
+        'success',
+        SNACKBAR_DURATION_DEFAULT,
+      );
+      await this.loadCurrentFolder();
+    } catch (err: any) {
+      const msg = err?.error?.error || err?.message || 'Erro ao renomear.';
+      this.snackbar.openSnackbar(msg, 'error', SNACKBAR_DURATION_DEFAULT);
+    } finally {
+      this.isRenaming.set(false);
+    }
+  }
   protected loadError = signal<string | null>(null);
 
   protected folderModalOpen = signal<boolean>(false);

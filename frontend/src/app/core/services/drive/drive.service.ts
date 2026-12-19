@@ -302,6 +302,23 @@ export class DriveService {
     this.triggerBrowserDownload(blob, entry.name);
   }
 
+  public async renameEntry(entry: DriveEntry, newName: string): Promise<void> {
+    const cleanName = newName.trim();
+    if (!cleanName) {
+      throw new Error('Nome inválido.');
+    }
+    if (this.minioConfig.mode === 'backend') {
+      await firstValueFrom(
+        this.http.post(`${this.backendBaseUrl}/rename`, {
+          key: entry.key,
+          newName: cleanName,
+        }),
+      );
+      return;
+    }
+    throw new Error('Renomear apenas suportado em modo backend.');
+  }
+
   public async deleteEntry(entry: DriveEntry): Promise<void> {
     if (this.minioConfig.mode === 'backend') {
       const params = new HttpParams().set('key', entry.key);
