@@ -62,8 +62,8 @@ import {
           <app-date-range-filter
             [dateFrom]="dateFrom()"
             [dateTo]="dateTo()"
-            (dateFromChange)="dateFrom.set($event)"
-            (dateToChange)="dateTo.set($event)"
+            (dateFromChange)="onDateFromChange($event)"
+            (dateToChange)="onDateToChange($event)"
           ></app-date-range-filter>
         </div>
       </div>
@@ -113,6 +113,20 @@ export class CabazSemanalComponent implements OnInit {
     if (!from && !to) return list;
     return list.filter((item) => weekOverlapsDateRange(item.semana, from, to));
   });
+
+  protected onDateFromChange(value: string): void {
+    this.dateFrom.set(value);
+    if (value && this.selectedSemana() !== 'ALL') {
+      this.onSemanaChange('ALL');
+    }
+  }
+
+  protected onDateToChange(value: string): void {
+    this.dateTo.set(value);
+    if (value && this.selectedSemana() !== 'ALL') {
+      this.onSemanaChange('ALL');
+    }
+  }
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
   protected canDelete = computed(() => this.roleMapping.userHasRole('delete'));

@@ -59,8 +59,8 @@ import { DateRangeFilterComponent } from 'pages/operations/components/date-range
           <app-date-range-filter
             [dateFrom]="dateFrom()"
             [dateTo]="dateTo()"
-            (dateFromChange)="dateFrom.set($event)"
-            (dateToChange)="dateTo.set($event)"
+            (dateFromChange)="onDateFromChange($event)"
+            (dateToChange)="onDateToChange($event)"
           ></app-date-range-filter>
         </div>
       </div>
@@ -108,7 +108,7 @@ export class CabazRecolhaComponent implements OnInit {
     const to = this.dateTo();
     if (!from && !to) return list;
     return list.filter((item) => {
-      const day = (item.diaRecolha || item.dataRecolha || '').slice(0, 10);
+      const day = this.extractIsoDate(item.dataRecolha);
       if (!day) return false;
       if (from && day < from) return false;
       if (to && day > to) return false;
@@ -116,9 +116,29 @@ export class CabazRecolhaComponent implements OnInit {
     });
   });
 
-  protected clearDateFilter(): void {
-    this.dateFrom.set('');
-    this.dateTo.set('');
+  protected extractIsoDate(value: unknown): string {
+    if (!value) return '';
+    if (Array.isArray(value) && value.length >= 3) {
+      const [y, m, d] = value;
+      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    const str = String(value).trim();
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(str);
+    return match ? match[1] : '';
+  }
+
+  protected onDateFromChange(value: string): void {
+    this.dateFrom.set(value);
+    if (value && this.selectedSemana() !== 'ALL') {
+      this.onSemanaChange('ALL');
+    }
+  }
+
+  protected onDateToChange(value: string): void {
+    this.dateTo.set(value);
+    if (value && this.selectedSemana() !== 'ALL') {
+      this.onSemanaChange('ALL');
+    }
   }
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));
@@ -163,7 +183,7 @@ export class CabazRecolhaComponent implements OnInit {
       labelKey: 'operations.recolha.columns.dataRecolha',
       searchable: true,
       value: (item: CabazRecolha) =>
-        (item.diaRecolha || item.dataRecolha || '').slice(0, 10) || '—',
+        this.extractIsoDate(item.dataRecolha) || '—',
     },
     {
       key: 'username',
