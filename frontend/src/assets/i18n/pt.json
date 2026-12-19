@@ -228,11 +228,5 @@
       "errorTitle": "Erro",
       "loadError": "Não foi possível carregar os ficheiros neste momento."
     }
-  },
-  "snackbar": {
-    "keycloakError": {
-      "title": "Autenticação Indisponível",
-      "message": "Não foi possível iniciar sessão neste momento. Por favor, tente novamente dentro de instantes."
-    }
   }
 }
