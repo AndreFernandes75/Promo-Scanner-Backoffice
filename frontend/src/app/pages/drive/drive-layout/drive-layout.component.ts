@@ -113,15 +113,17 @@ export class DriveLayoutComponent implements OnInit {
     try {
       await this.driveService.renameEntry(target, newName);
       this.renameModalOpen.set(false);
-      this.snackbar.openSnackbar(
-        `Renomeado para "${newName}" com sucesso.`,
-        'success',
-        SNACKBAR_DURATION_DEFAULT,
-      );
+      this.snackbar
+        .success('Renomeado', `Renomeado para "${newName}" com sucesso.`)
+        .during(SNACKBAR_DURATION_DEFAULT)
+        .show();
       await this.loadCurrentFolder();
     } catch (err: any) {
       const msg = err?.error?.error || err?.message || 'Erro ao renomear.';
-      this.snackbar.openSnackbar(msg, 'error', SNACKBAR_DURATION_DEFAULT);
+      this.snackbar
+        .danger('Erro', msg)
+        .during(SNACKBAR_DURATION_DEFAULT)
+        .show();
     } finally {
       this.isRenaming.set(false);
     }
