@@ -110,7 +110,7 @@ function buildZip(entries: { name: string; data: Uint8Array }[]): Blob {
   ev.setUint32(16, offset, true);
   ev.setUint16(20, 0, true);
 
-  return new Blob([...localParts, ...centralParts, eocd], {
+  return new Blob([...localParts, ...centralParts, eocd] as BlobPart[], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 }
