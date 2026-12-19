@@ -130,15 +130,23 @@ export class CabazRecolhaComponent implements OnInit {
   protected onDateFromChange(value: string): void {
     this.dateFrom.set(value);
     if (value && this.selectedSemana() !== 'ALL') {
-      this.onSemanaChange('ALL');
+      this.selectedSemana.set('ALL');
     }
+    this.reload();
   }
 
   protected onDateToChange(value: string): void {
     this.dateTo.set(value);
     if (value && this.selectedSemana() !== 'ALL') {
-      this.onSemanaChange('ALL');
+      this.selectedSemana.set('ALL');
     }
+    this.reload();
+  }
+
+  private reload(): void {
+    this.service
+      .getAll(this.selectedSemana(), this.dateFrom(), this.dateTo())
+      .subscribe();
   }
 
   protected canWrite = computed(() => this.roleMapping.userHasRole('write'));

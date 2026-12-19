@@ -242,13 +242,23 @@ export class CabazRecolhaService {
     }
   }
 
-  public getAll(semana?: string): Observable<CabazRecolha[]> {
+  public getAll(
+    semana?: string,
+    dateFrom?: string,
+    dateTo?: string,
+  ): Observable<CabazRecolha[]> {
     if (this.useMock) {
       return of(this.itemsSignal());
     }
     let params = new HttpParams();
     if (semana) {
       params = params.set('semana', semana);
+    }
+    if (dateFrom) {
+      params = params.set('dateFrom', dateFrom);
+    }
+    if (dateTo) {
+      params = params.set('dateTo', dateTo);
     }
     return this.http
       .get<CabazRecolha[]>(this.endpoint, { params })
