@@ -192,8 +192,7 @@ export class CabazSemanalComponent implements OnInit {
         const qtd = (item.quantidadeLiquida ?? '').trim();
         const umv = (item.umv ?? '').trim();
         if (!qtd) return umv;
-        if (!umv) return qtd;
-        if (qtd.toUpperCase().endsWith(umv.toUpperCase())) return qtd;
+        if (!umv || /[a-zA-Z]/.test(qtd)) return qtd;
         return `${qtd} ${umv}`;
       },
     },

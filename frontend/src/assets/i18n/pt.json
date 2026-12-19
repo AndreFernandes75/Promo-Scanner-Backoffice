@@ -27,7 +27,9 @@
       "cabaz-semanal": "Cabaz Semanal",
       "artigos-concorrencia": "Concorrência",
       "lojas-insignias": "Lojas & Insígnias",
-      "drive": "Ficheiros & Relatórios"
+      "drive": "Ficheiros & Relatórios",
+      "artigos-novos": "Artigos Novos",
+      "relatorio-web": "Relatório Web"
     },
     "descriptions": {
       "cabaz-recolha": "Consultar e corrigir preços, promoções, packs e observações das recolhas semanais.",
@@ -101,7 +103,9 @@
         "conteudoLiquido": "Qtd. Líq.",
         "pack": "Pack",
         "semEtiqueta": "Sem Etiq.",
-        "observacoes": "Observações"
+        "observacoes": "Observações",
+        "descricaoArtigo": "Artigo PD",
+        "descricaoArtigoConcorrente": "Artigo Concorrente"
       }
     },
     "cabaz": {
@@ -228,5 +232,15 @@
       "errorTitle": "Erro",
       "loadError": "Não foi possível carregar os ficheiros neste momento."
     }
+  },
+  "artigosNovos": {
+    "title": "Artigos Novos (Criados na App)",
+    "currentWeek": "Semana em curso",
+    "nextWeek": "Aprovação alimenta semana",
+    "subtitle": "Consulte artigos novos registados no terreno por semana e aprove-os, mapeando o EAN para um artigo do cabaz atual."
+  },
+  "relatorioWeb": {
+    "title": "Relatório Web",
+    "subtitle": "Análise semanal de preços, índices ponderados e levantamentos."
   }
 }

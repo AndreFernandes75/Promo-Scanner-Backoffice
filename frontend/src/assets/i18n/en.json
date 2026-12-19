@@ -27,7 +27,9 @@
       "cabaz-semanal": "Weekly Basket",
       "artigos-concorrencia": "Competitors",
       "lojas-insignias": "Stores & Chains",
-      "drive": "Files & Reports"
+      "drive": "Files & Reports",
+      "artigos-novos": "New Articles",
+      "relatorio-web": "Web Report"
     },
     "descriptions": {
       "cabaz-recolha": "View and edit collected prices, promotions, packs, and notes from weekly surveys.",
@@ -101,7 +103,9 @@
         "conteudoLiquido": "Net Qty",
         "pack": "Pack",
         "semEtiqueta": "No Label",
-        "observacoes": "Notes"
+        "observacoes": "Notes",
+        "descricaoArtigo": "PD Article",
+        "descricaoArtigoConcorrente": "Competitor Article"
       }
     },
     "cabaz": {
@@ -154,30 +158,8 @@
     }
   },
   "snackbar": {
-    "unauthorization": {
-      "error": {
-        "title": "Unauthorized Access",
-        "message": "Please sign in with an account that has permission to access this section."
-      }
-    },
-    "saved": {
-      "title": "Saved",
-      "message": "Record updated successfully."
-    },
-    "created": {
-      "title": "Created",
-      "message": "New record created successfully."
-    },
-    "deleted": {
-      "title": "Deleted",
-      "message": "Record deleted successfully."
-    },
-    "resetMock": {
-      "title": "Data Reset",
-      "message": "Sample data has been restored."
-    },
     "keycloakError": {
-      "title": "Authentication service unavailable",
+      "title": "Authentication Unavailable",
       "message": "Could not sign in at the moment. Please try again shortly."
     }
   },
@@ -229,10 +211,14 @@
       "loadError": "Could not load files at the moment."
     }
   },
-  "snackbar": {
-    "keycloakError": {
-      "title": "Authentication Unavailable",
-      "message": "Could not sign in at the moment. Please try again shortly."
-    }
+  "artigosNovos": {
+    "title": "New Articles (Created in App)",
+    "currentWeek": "Current week",
+    "nextWeek": "Approval feeds week",
+    "subtitle": "Review new articles captured in the field by week and approve them by mapping the EAN to an article in the current basket."
+  },
+  "relatorioWeb": {
+    "title": "Web Report",
+    "subtitle": "Weekly price analysis, weighted indices, and field surveys."
   }
 }

@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faCheckCircle,
@@ -26,6 +27,7 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    TranslateModule,
     FontAwesomeModule,
     ButtonComponent,
     DialogWindowComponent,
@@ -39,20 +41,20 @@ import {
         <div>
           <div class="flex flex-wrap items-center gap-3">
             <h1 class="text-2xl font-bold text-primary-700">
-              Artigos Novos (Criados na App)
+              {{ 'artigosNovos.title' | translate }}
             </h1>
             @if (semanaAtual()) {
               <span
                 class="rounded-full bg-primary-100 px-3 py-1 text-xs font-bold text-primary-800"
               >
-                Semana em curso: {{ semanaAtual() }}
+                {{ 'artigosNovos.currentWeek' | translate }}: {{ semanaAtual() }}
               </span>
             }
             @if (proximaSemana()) {
               <span
                 class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800"
               >
-                Aprovação alimenta semana: {{ proximaSemana() }}
+                {{ 'artigosNovos.nextWeek' | translate }}: {{ proximaSemana() }}
               </span>
             }
           </div>

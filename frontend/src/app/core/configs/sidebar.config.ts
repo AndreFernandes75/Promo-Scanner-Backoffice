@@ -58,7 +58,7 @@ const ALL_SIDEBAR_BUTTONS: SidebarButton[] = [
   },
   {
     icon: faCirclePlus,
-    label: 'Artigos Novos',
+    label: 'sidebar.buttons.artigos-novos',
     disabled: false,
     route: 'operations/artigos-novos',
     role: 'cabaz-semanal',
@@ -76,7 +76,7 @@ const ALL_SIDEBAR_BUTTONS: SidebarButton[] = [
   },
   {
     icon: faChartColumn,
-    label: 'Relatório Web',
+    label: 'sidebar.buttons.relatorio-web',
     disabled: false,
     route: 'relatorio',
     role: 'dashboard',

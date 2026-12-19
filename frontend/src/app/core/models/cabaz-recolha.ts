@@ -9,6 +9,7 @@ export interface CabazRecolha {
   cabazSemanalId?: number | null;
   codigoArtigo: string;
   descricaoArtigo?: string;
+  descricaoArtigoConcorrente?: string;
   precoRegular: number | null;
   precoPromocao: number | null;
   precoConvertido: number | null;

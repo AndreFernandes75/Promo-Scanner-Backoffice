@@ -212,6 +212,18 @@ export class CabazRecolhaComponent implements OnInit {
       value: (item: CabazRecolha) => item.codigoArtigo ?? '',
     },
     {
+      key: 'descricaoArtigo',
+      labelKey: 'operations.recolha.columns.descricaoArtigo',
+      searchable: true,
+      value: (item: CabazRecolha) => item.descricaoArtigo ?? '—',
+    },
+    {
+      key: 'descricaoArtigoConcorrente',
+      labelKey: 'operations.recolha.columns.descricaoArtigoConcorrente',
+      searchable: true,
+      value: (item: CabazRecolha) => item.descricaoArtigoConcorrente ?? '—',
+    },
+    {
       key: 'precoRegular',
       labelKey: 'operations.recolha.columns.precoRegular',
       value: (item: CabazRecolha) =>
@@ -243,8 +255,7 @@ export class CabazRecolhaComponent implements OnInit {
         const qtd = (item.conteudoLiquido ?? '').trim();
         const umv = (item.umv ?? '').trim();
         if (!qtd) return umv || '—';
-        if (!umv) return qtd;
-        if (qtd.toUpperCase().endsWith(umv.toUpperCase())) return qtd;
+        if (!umv || /[a-zA-Z]/.test(qtd)) return qtd;
         return `${qtd} ${umv}`;
       },
     },
