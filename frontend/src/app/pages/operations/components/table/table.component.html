@@ -29,10 +29,11 @@
   @if (isLoading()) {
     <app-loading-indicator></app-loading-indicator>
   } @else {
-    <div
-      (scroll)="onTableScroll($event)"
-      class="max-h-[68vh] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm"
-    >
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div
+        (scroll)="onTableScroll($event)"
+        class="max-h-[68vh] overflow-auto"
+      >
       <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
         <thead class="sticky top-0 z-10 bg-primary-500 text-white shadow-sm">
           <tr>
@@ -132,6 +133,7 @@
           }
         </tbody>
       </table>
+      </div>
 
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-600"
