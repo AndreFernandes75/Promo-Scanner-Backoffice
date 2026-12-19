@@ -1,6 +1,6 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faDownload,
@@ -9,6 +9,7 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { DEFAULT_PAGE_SIZE, TableAction, TableColumn } from 'core';
+import { downloadXlsx } from 'core/utils/xlsx-export';
 import {
   ButtonComponent,
   LoadingIndicatorComponent,
@@ -31,6 +32,8 @@ import {
   templateUrl: './table.component.html',
 })
 export class TableComponent {
+  private translate = inject(TranslateService);
+
   items = input.required<any[]>();
   columns = input.required<TableColumn[]>();
   actions = input<TableAction[]>([]);
@@ -40,7 +43,7 @@ export class TableComponent {
   searchPlaceholderKey = input<string>('operations.table.search.placeholder');
   truncateLength = input<number>(36);
   createLabelKey = input<string | undefined>(undefined);
-  exportFileName = input<string>('export.csv');
+  exportFileName = input<string>('export.xlsx');
   pageSize = input<number>(50);
   /** false = mostra todos os registos filtrados, sem paginação. */
   paginated = input<boolean>(true);
@@ -179,21 +182,8 @@ export class TableComponent {
   protected exportCsv(): void {
     const cols = this.columns();
     const rows = this.filteredItems();
-    const escapeCell = (val: string) =>
-      `"${String(val ?? '').replace(/"/g, '""')}"`;
-
-    const header = cols.map((c) => escapeCell(c.key)).join(';');
-    const body = rows.map((row) =>
-      cols.map((c) => escapeCell(c.value(row))).join(';'),
-    );
-    const csv = '\uFEFF' + [header, ...body].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = this.exportFileName();
-    a.click();
-    URL.revokeObjectURL(url);
+    const headers = cols.map((c) => this.translate.instant(c.labelKey));
+    const data = rows.map((row) => cols.map((c) => String(c.value(row) ?? '')));
+    downloadXlsx(headers, data, this.exportFileName());
   }
 }

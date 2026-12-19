@@ -64,7 +64,7 @@
       "search": {
         "placeholder": "Filtrar..."
       },
-      "exportCsv": "Exportar CSV",
+      "exportCsv": "Exportar Excel (.xlsx)",
       "showing": "A mostrar {{from}}–{{to}} de {{total}} registos",
       "prev": "Anterior",
       "next": "Seguinte"

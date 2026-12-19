@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
       TranslateModule.forRoot({
         loader: provideTranslateHttpLoader({
           prefix: 'assets/i18n/',
-          suffix: '.json?v=20261218b',
+          suffix: '.json?v=20261219',
         }),
         fallbackLang: 'pt',
       }),
