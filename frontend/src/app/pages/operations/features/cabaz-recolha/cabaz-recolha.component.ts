@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -65,6 +66,35 @@ import { DateRangeFilterComponent } from 'pages/operations/components/date-range
         </div>
       </div>
 
+      @if (filterShopper() || filterInsignia() || filterLoja()) {
+        <div
+          class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2.5 text-xs text-primary-900"
+        >
+          <span>
+            <strong>Submissão selecionada:</strong>
+            @if (filterShopper()) {
+              <span class="ml-1 font-semibold">{{ filterShopper() }}</span>
+            }
+            @if (filterInsignia()) {
+              <span> · {{ filterInsignia() }}</span>
+            }
+            @if (filterLoja()) {
+              <span> — {{ filterLoja() }}</span>
+            }
+            @if (dateFrom()) {
+              <span> ({{ dateFrom() }})</span>
+            }
+          </span>
+          <button
+            type="button"
+            (click)="clearSubmissionFilter()"
+            class="rounded-lg bg-white px-2.5 py-1 font-semibold text-primary-700 shadow-sm transition hover:bg-primary-100"
+          >
+            Mostrar todas
+          </button>
+        </div>
+      }
+
       <app-table
         [items]="filteredItems()"
         [columns]="columns"
@@ -89,6 +119,8 @@ import { DateRangeFilterComponent } from 'pages/operations/components/date-range
 })
 export class CabazRecolhaComponent implements OnInit {
   private service = inject(CabazRecolhaService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private confirmationDialog = inject(ConfirmationDialogService);
   private snackbar = inject(SnackbarService);
   private translate = inject(TranslateService);
@@ -99,6 +131,9 @@ export class CabazRecolhaComponent implements OnInit {
   protected selectedSemana = signal<string>('');
   protected dateFrom = signal<string>('');
   protected dateTo = signal<string>('');
+  protected filterShopper = signal<string>('');
+  protected filterInsignia = signal<string>('');
+  protected filterLoja = signal<string>('');
   protected modalOpen = signal(false);
   protected editingRecord = signal<CabazRecolha | null>(null);
 
@@ -106,15 +141,39 @@ export class CabazRecolhaComponent implements OnInit {
     const list = this.items();
     const from = this.dateFrom();
     const to = this.dateTo();
-    if (!from && !to) return list;
+    const shopper = this.filterShopper().trim().toLowerCase();
+    const insignia = this.filterInsignia().trim().toLowerCase();
+    const loja = this.filterLoja().trim().toLowerCase();
+    if (!from && !to && !shopper && !insignia && !loja) return list;
     return list.filter((item) => {
-      const day = this.extractIsoDate(item.dataRecolha);
-      if (!day) return false;
-      if (from && day < from) return false;
-      if (to && day > to) return false;
+      if (from || to) {
+        const day = this.extractIsoDate(item.dataRecolha);
+        if (!day) return false;
+        if (from && day < from) return false;
+        if (to && day > to) return false;
+      }
+      if (shopper && (item.username ?? '').trim().toLowerCase() !== shopper) {
+        return false;
+      }
+      if (insignia && (item.insignia ?? '').trim().toLowerCase() !== insignia) {
+        return false;
+      }
+      if (loja && (item.loja ?? '').trim().toLowerCase() !== loja) {
+        return false;
+      }
       return true;
     });
   });
+
+  protected clearSubmissionFilter(): void {
+    this.filterShopper.set('');
+    this.filterInsignia.set('');
+    this.filterLoja.set('');
+    this.dateFrom.set('');
+    this.dateTo.set('');
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    this.reload();
+  }
 
   protected extractIsoDate(value: unknown): string {
     if (!value) return '';
@@ -333,7 +392,25 @@ export class CabazRecolhaComponent implements OnInit {
       if (sems.length > 0 && !this.selectedSemana()) {
         this.selectedSemana.set(sems[0]);
       }
-      this.service.getAll(this.selectedSemana() || undefined).subscribe();
+      this.reload();
+    });
+
+    this.route.queryParams.subscribe((params) => {
+      const hasFilter =
+        params['shopper'] || params['insignia'] || params['loja'] || params['data'];
+      if (params['semana']) {
+        this.selectedSemana.set(params['semana']);
+      }
+      this.filterShopper.set(params['shopper'] || '');
+      this.filterInsignia.set(params['insignia'] || '');
+      this.filterLoja.set(params['loja'] || '');
+      if (params['data']) {
+        this.dateFrom.set(params['data']);
+        this.dateTo.set(params['data']);
+      }
+      if (hasFilter || params['semana']) {
+        this.reload();
+      }
     });
   }
 

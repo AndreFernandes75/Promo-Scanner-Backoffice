@@ -147,7 +147,8 @@ const LAST_SEEN_KEY = 'promoscanner_last_seen_recolha_id';
                     } @else {
                       @for (n of notifications(); track n.maxId) {
                         <a
-                          routerLink="/operations/cabaz-recolha"
+                          [routerLink]="['/operations/cabaz-recolha']"
+                          [queryParams]="notificationQueryParams(n)"
                           (click)="notificationsOpen.set(false)"
                           class="block px-4 py-2.5 transition hover:bg-primary-50/50"
                         >
@@ -294,6 +295,17 @@ export class NavbarComponent implements OnDestroy {
     }
   }
 
+  protected notificationQueryParams(n: RecolhaNotificacao): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (n.semana) params['semana'] = n.semana;
+    if (n.username) params['shopper'] = n.username;
+    if (n.insignia) params['insignia'] = n.insignia;
+    if (n.loja) params['loja'] = n.loja;
+    const day = n.lastAt ? String(n.lastAt).slice(0, 10) : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) params['data'] = day;
+    return params;
+  }
+
   protected formatTime(iso: string): string {
     if (!iso) return '';
     const d = new Date(iso);
@@ -315,7 +327,7 @@ export class NavbarComponent implements OnDestroy {
         next: (list) => {
           this.notifications.set(list ?? []);
           if (!this.lastSeenId() && list && list.length > 0) {
-            this.saveLastSeenId(list[0].maxId);
+            this.saveLastSeenId(Math.max(...list.map((n) => n.maxId)));
           }
         },
         error: () => {
@@ -327,7 +339,7 @@ export class NavbarComponent implements OnDestroy {
   private markAllRead(): void {
     const list = this.notifications();
     if (list.length > 0) {
-      this.saveLastSeenId(list[0].maxId);
+      this.saveLastSeenId(Math.max(...list.map((n) => n.maxId)));
     }
   }
 
